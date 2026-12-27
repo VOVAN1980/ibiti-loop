@@ -15,9 +15,12 @@ const u32 = v => nativeToScVal(v, { type: 'u32' })
 const u64 = v => nativeToScVal(v, { type: 'u64' })
 const i128 = v => nativeToScVal(v, { type: 'i128' })
 const addr = v => new Address(v).toScVal()
-const sleep = ms => new Promise(r => setTimeout(r, ms))
+const u64Max = 2n ** 64n - 1n
+/** Netting at any time, for rounds without an agreed day. */
+const ANY_TIME = { first: 0n, every: 0n, length: u64Max }
+export const sleep = ms => new Promise(r => setTimeout(r, ms))
 /** Public servers are busy at times. Asks up to five times before giving up. */
-async function patient(request) {
+export async function patient(request) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await request()
@@ -164,13 +167,15 @@ export class Testnet {
   /**
    * Registers invoices in one transaction, signed once by each firm.
    * `bills`: [{ debtor, creditor, amount, due }], positions in `firms`, bigint amounts.
-   * The permission to net them ends after `seconds`.
+   * The permission to net them ends after `seconds`, and holds only on `days`:
+   * { first, every, length } in unix seconds.
    */
-  async open(payer, account, firms, bills, asset = this.deployment.demoAsset, seconds = 30 * 86_400) {
+  async open(payer, account, firms, bills, asset = this.deployment.demoAsset, seconds = 30 * 86_400, days = ANY_TIME) {
     const expires = BigInt(Math.floor(Date.now() / 1000) + seconds)
     const field = (name, val) => [nativeToScVal(name, { type: 'symbol' }), val]
     const args = [
       addr(this.deployment.contract), addr(asset), u64(expires),
+      map([field('every', u64(days.every)), field('first', u64(days.first)), field('length', u64(days.length))]),
       nativeToScVal(firms.map(f => addr(f.publicKey()))),
       nativeToScVal(bills.map(b => map([
         field('amount', i128(b.amount)), field('creditor', u32(b.creditor)), field('debtor', u32(b.debtor)),
@@ -200,14 +205,23 @@ export class Testnet {
    * is a position in `firms`. Those who pay sign all of these amounts.
    */
   async finish(payer, account, firms, loops, payments) {
+    return this.together(payer, account, firms, this.finisher, 'finish', this.plan(firms, loops, payments))
+  }
+
+  /** Nets the loops only if each takes off exactly its `amount`. Needs no signature. */
+  clear(loops) {
+    return new Contract(this.finisher).call('finish', ...this.plan([], loops, []))
+  }
+
+  plan(firms, loops, payments) {
     const field = (name, val) => [nativeToScVal(name, { type: 'symbol' }), val]
-    return this.together(payer, account, firms, this.finisher, 'finish', [
+    return [
       addr(this.deployment.contract),
       nativeToScVal(loops.map(l => map([field('amount', i128(l.amount)), field('ids', idList(l.ids))]))),
       nativeToScVal(payments.map(p => map([
         field('amount', i128(p.amount)), field('debtor', addr(firms[p.debtor].publicKey())), field('id', nativeToScVal(unhex(p.id))),
       ]))),
-    ])
+    ]
   }
 
   /** Open amounts as the ledger has them now. */
@@ -218,6 +232,36 @@ export class Testnet {
 
   settle(ids) {
     return this.loop.call('settle', idList(ids))
+  }
+
+  /** Pays what is left of invoices from money their debtors set aside. Needs no signature of theirs. */
+  collect(ids) {
+    return this.loop.call('collect', idList(ids))
+  }
+
+  /** `firm` sets money aside: the contract may pay its debts up to `limit`, for about a day. */
+  async approve(firm, asset, limit) {
+    const [account, { sequence }] = await patient(() => Promise.all([this.server.getAccount(firm.publicKey()), this.server.getLatestLedger()]))
+    return this.must(firm, await this.prepare(account, new Contract(asset).call('approve',
+      addr(firm.publicKey()), addr(this.deployment.contract), i128(limit), u32(sequence + 17_280))))
+  }
+
+  revoke(firm, asset) {
+    return this.loop.call('revoke', addr(firm.publicKey()), addr(asset))
+  }
+
+  /** Asks the contract without sending anything. */
+  async read(name, ...args) {
+    const nobody = new Account('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF', '0')
+    return scValToNative((await this.simulate(this.build(nobody, this.loop.call(name, ...args)))).result.retval)
+  }
+
+  consent(firm, asset) {
+    return this.read('consent', addr(firm), addr(asset))
+  }
+
+  invoices(ids) {
+    return this.read('invoices', idList(ids))
   }
 
   /** Forgives a part of a debt. Only the one who waits for the money may do it. */
@@ -468,7 +512,7 @@ export async function rent(deployment, onStep = () => {}) {
 }
 
 /** The contract's own error number, read from the failed transaction. */
-function contractError(done) {
+export function contractError(done) {
   const text = JSON.stringify(done.diagnosticEventsXdr ?? [], (_, v) => typeof v === 'bigint' ? String(v) : v)
   return Number(/"error":\{"contract":(\d+)\}/.exec(text)?.[1] ?? NaN)
 }

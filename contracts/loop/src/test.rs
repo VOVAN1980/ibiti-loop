@@ -321,6 +321,322 @@ fn every_firm_must_have_agreed() {
     }
 }
 
+/// Netting for `length` seconds from `first`, again every `every` seconds.
+fn days(first: u64, every: u64, length: u64) -> Schedule {
+    Schedule {
+        first,
+        every,
+        length,
+    }
+}
+
+#[test]
+fn nothing_is_netted_before_the_agreed_day() {
+    let w = World::new();
+    let (f, ids) = w.cafe();
+    let monthly = days(NOW + 10 * DAY, 30 * DAY, DAY);
+    for firm in &f {
+        w.loops.allow_on(firm, &w.asset, &0, &FAR, &monthly);
+    }
+    let at = |time| {
+        w.env.ledger().set_timestamp(time);
+        w.loops.try_settle(&w.ids(&ids))
+    };
+    let first = NOW + 10 * DAY;
+    for closed in [
+        NOW,
+        first - 1,
+        first + DAY,
+        first + 30 * DAY - 1,
+        first + 31 * DAY,
+    ] {
+        assert_eq!(at(closed), Err(Ok(Error::NotClearingDay)));
+        assert_eq!(ids.map(|i| w.open(i)), [1000, 980, 970]);
+    }
+    // The last second of the second month's day.
+    assert_eq!(at(first + 31 * DAY - 1), Ok(Ok(970)));
+}
+
+#[test]
+fn the_agreed_day_opens_on_the_second_and_comes_again() {
+    let w = World::new();
+    let (f, ids) = w.cafe();
+    for firm in &f {
+        w.loops
+            .allow_on(firm, &w.asset, &0, &FAR, &days(NOW + 100, 1000, 10));
+    }
+    w.env.ledger().set_timestamp(NOW + 100);
+    assert_eq!(w.loops.settle(&w.ids(&ids)), 970);
+    // New bills, and nobody signs a permission again.
+    let more = [
+        w.owes(&f[0], &f[1], 50, NOW),
+        w.owes(&f[1], &f[2], 50, NOW),
+        w.owes(&f[2], &f[0], 50, NOW),
+    ];
+    w.env.ledger().set_timestamp(NOW + 110);
+    assert_eq!(
+        w.loops.try_settle(&w.ids(&more)),
+        Err(Ok(Error::NotClearingDay))
+    );
+    w.env.ledger().set_timestamp(NOW + 7100);
+    assert_eq!(w.loops.settle(&w.ids(&more)), 50);
+}
+
+#[test]
+fn one_firm_with_another_day_protects_only_its_own_loops() {
+    let w = World::new();
+    let (f, ids) = w.cafe();
+    w.loops
+        .allow_on(&f[1], &w.asset, &0, &FAR, &days(NOW + DAY, 0, DAY));
+    assert_eq!(
+        w.loops.try_settle(&w.ids(&ids)),
+        Err(Ok(Error::NotClearingDay))
+    );
+    // The others agreed to any time.
+    let back = w.owes(&f[0], &f[2], 70, NOW);
+    assert_eq!(w.loops.settle(&w.ids(&[ids[2], back])), 70);
+    // A new permission replaces the old one, with its days.
+    w.loops.allow(&f[1], &w.asset, &0, &FAR);
+    assert_eq!(
+        w.loops.consent(&f[1], &w.asset).unwrap().schedule,
+        Schedule::ANY_TIME
+    );
+    assert_eq!(w.loops.settle(&w.ids(&ids)), 900);
+}
+
+#[test]
+fn a_day_without_repetition_comes_once() {
+    let w = World::new();
+    let (f, ids) = w.cafe();
+    w.loops
+        .allow_on(&f[0], &w.asset, &0, &FAR, &days(NOW + DAY, 0, DAY));
+    w.env.ledger().set_timestamp(NOW + 2 * DAY);
+    assert_eq!(
+        w.loops.try_settle(&w.ids(&ids)),
+        Err(Ok(Error::NotClearingDay))
+    );
+    w.env.ledger().set_timestamp(NOW + 2 * DAY - 1);
+    assert_eq!(w.loops.settle(&w.ids(&ids)), 970);
+}
+
+#[test]
+fn days_that_make_no_sense_are_rejected() {
+    let w = World::new();
+    let firm = w.firm();
+    let try_on = |s: Schedule, until: u64| w.loops.try_allow_on(&firm, &w.asset, &0, &until, &s);
+    for bad in [
+        days(NOW, DAY, 0),
+        days(NOW, 0, 0),
+        days(NOW, DAY, DAY + 1),
+        days(NOW, DAY, DAY),
+        days(NOW - DAY, 0, DAY),
+        days(FAR, DAY, 1),
+    ] {
+        assert_eq!(try_on(bad, FAR), Err(Ok(Error::BadSchedule)));
+    }
+    // The permission of before is still there.
+    assert_eq!(
+        w.loops.consent(&firm, &w.asset).unwrap().schedule,
+        Schedule::ANY_TIME
+    );
+    assert_eq!(
+        try_on(days(NOW - DAY, DAY, 1), NOW),
+        Err(Ok(Error::ConsentAlreadyExpired))
+    );
+    assert_eq!(try_on(days(NOW, DAY, DAY - 1), FAR), Ok(Ok(())));
+    assert_eq!(try_on(days(NOW - DAY, 0, DAY + 1), FAR), Ok(Ok(())));
+    assert_eq!(try_on(days(0, 0, u64::MAX), FAR), Ok(Ok(())));
+}
+
+/// The cafe with a clearing day from NOW + 100 to NOW + 110, every 1000
+/// seconds. Every firm lets the contract pay up to `limit`, the cafe has $30.
+fn cafe_that_pays_by_itself(limit: i128) -> (World, [Address; 3], [u64; 3]) {
+    let w = World::new();
+    let (f, ids) = w.cafe();
+    for firm in &f {
+        w.loops
+            .allow_on(firm, &w.asset, &0, &FAR, &days(NOW + 100, 1000, 10));
+        w.token().approve(firm, &w.loops.address, &limit, &1000);
+    }
+    StellarAssetClient::new(&w.env, &w.asset).mint(&f[0], &30);
+    (w, f, ids)
+}
+
+impl World {
+    fn token(&self) -> TokenClient<'static> {
+        TokenClient::new(&self.env, &self.asset)
+    }
+
+    fn collect_at(&self, time: u64, ids: &[u64]) -> Result<(), Error> {
+        self.env.ledger().set_timestamp(time);
+        match self.loops.try_collect(&self.ids(ids)) {
+            Ok(done) => {
+                done.unwrap();
+                Ok(())
+            }
+            Err(error) => Err(error.unwrap()),
+        }
+    }
+}
+
+#[test]
+fn the_rest_is_paid_after_the_clearing_day_without_a_signature() {
+    let (w, f, ids) = cafe_that_pays_by_itself(30);
+    w.env.ledger().set_timestamp(NOW + 100);
+    w.loops.settle(&w.ids(&ids));
+    // The same $30 close both debts, in this order only. Nobody signs.
+    w.env.set_auths(&[]);
+    w.env.ledger().set_timestamp(NOW + 110);
+    assert!(w.loops.try_collect(&w.ids(&[ids[1], ids[0]])).is_err());
+    assert_eq!(w.collect_at(NOW + 110, &[ids[0], ids[1]]), Ok(()));
+    assert_eq!(ids.map(|i| w.open(i)), [0, 0, 0]);
+    assert_eq!(f.each_ref().map(|a| w.token().balance(a)), [0, 20, 10]);
+    assert_eq!(w.token().balance(&w.loops.address), 0);
+    // A second start changes nothing.
+    assert_eq!(w.collect_at(NOW + 111, &ids[..1]), Err(Error::WrongStatus));
+}
+
+#[test]
+fn nothing_is_collected_before_the_clearing_day_is_over() {
+    let (w, _, ids) = cafe_that_pays_by_itself(5000);
+    for early in [NOW, NOW + 99, NOW + 100, NOW + 109] {
+        assert_eq!(w.collect_at(early, &ids[..1]), Err(Error::NotPaymentDay));
+    }
+    // Not on the next clearing day either, but between the two.
+    w.env.ledger().set_timestamp(NOW + 100);
+    w.loops.settle(&w.ids(&ids));
+    for closed in [NOW + 1100, NOW + 1109] {
+        assert_eq!(w.collect_at(closed, &ids[..1]), Err(Error::NotPaymentDay));
+    }
+    assert_eq!(w.collect_at(NOW + 1099, &ids[..1]), Ok(()));
+}
+
+#[test]
+fn an_invoice_waits_for_its_date_and_for_the_clearing_day_after_it() {
+    let (w, f, _) = cafe_that_pays_by_itself(5000);
+    let on_the_last_second = w.owes(&f[0], &f[1], 3, NOW + 110);
+    let later = w.owes(&f[0], &f[1], 4, NOW + 111);
+    assert_eq!(w.collect_at(NOW + 110, &[on_the_last_second]), Ok(()));
+    // Due now, but it has not had its chance to go away in a loop.
+    for early in [NOW + 110, NOW + 111, NOW + 1109] {
+        assert_eq!(w.collect_at(early, &[later]), Err(Error::NotPaymentDay));
+    }
+    assert_eq!(w.collect_at(NOW + 1110, &[later]), Ok(()));
+}
+
+#[test]
+fn a_day_that_comes_once_is_enough_for_the_payment() {
+    let w = World::new();
+    let (f, ids) = w.cafe();
+    w.loops
+        .allow_on(&f[2], &w.asset, &0, &FAR, &days(NOW, 0, 10));
+    w.token().approve(&f[2], &w.loops.address, &970, &1000);
+    StellarAssetClient::new(&w.env, &w.asset).mint(&f[2], &970);
+    assert_eq!(w.collect_at(NOW + 9, &ids[2..]), Err(Error::NotPaymentDay));
+    assert_eq!(w.collect_at(NOW + 5000, &ids[2..]), Ok(()));
+    // Firms without agreed days always pay by themselves.
+    w.token().approve(&f[0], &w.loops.address, &1000, &1000);
+    assert_eq!(
+        w.collect_at(NOW + 5000, &ids[..1]),
+        Err(Error::NotPaymentDay)
+    );
+    assert_eq!(
+        w.loops.try_collect(&w.ids(&[])),
+        Err(Ok(Error::BadLoopLength))
+    );
+}
+
+#[test]
+fn too_little_money_or_permission_leaves_the_debt() {
+    // $29 allowed, or $30 allowed and only $29 there.
+    for (limit, spent) in [(29, 0), (30, 1), (0, 0)] {
+        let (w, f, ids) = cafe_that_pays_by_itself(limit);
+        w.env.ledger().set_timestamp(NOW + 100);
+        w.loops.settle(&w.ids(&ids));
+        w.token().transfer(&f[0], &f[2], &spent);
+        w.env.ledger().set_timestamp(NOW + 110);
+        assert!(w.loops.try_collect(&w.ids(&ids[..2])).is_err());
+        assert_eq!(ids.map(|i| w.open(i)), [30, 10, 0]);
+        assert_eq!(w.token().balance(&f[0]), 30 - spent);
+        assert_eq!(w.token().balance(&f[1]), 0);
+    }
+}
+
+#[test]
+fn taking_the_permission_back_stops_the_payment_too() {
+    let (w, f, ids) = cafe_that_pays_by_itself(5000);
+    w.env.ledger().set_timestamp(NOW + 100);
+    w.loops.settle(&w.ids(&ids));
+    w.loops.revoke(&f[0], &w.asset);
+    assert_eq!(w.collect_at(NOW + 110, &ids[..1]), Err(Error::NoConsent));
+    // Allowed again after the day: the debt first gets another clearing day.
+    let until = NOW + 1200;
+    w.loops
+        .allow_on(&f[0], &w.asset, &0, &until, &days(NOW + 100, 1000, 10));
+    assert_eq!(
+        w.collect_at(NOW + 111, &ids[..1]),
+        Err(Error::NotPaymentDay)
+    );
+    assert_eq!(w.collect_at(until, &ids[..1]), Err(Error::NoConsent));
+    assert_eq!(w.collect_at(until - 1, &ids[..1]), Ok(()));
+}
+
+#[test]
+fn a_debt_that_missed_the_day_waits_for_the_next_one() {
+    let (w, f, ids) = cafe_that_pays_by_itself(5000);
+    StellarAssetClient::new(&w.env, &w.asset).mint(&f[0], &5000);
+    let at = |time| w.env.ledger().set_timestamp(time);
+    // Confirmed on the first second of the day, one second later, and after it.
+    at(NOW + 100);
+    let in_time = w.owes(&f[0], &f[1], 1, NOW);
+    at(NOW + 101);
+    let late = w.owes(&f[0], &f[1], 2, NOW);
+    at(NOW + 110);
+    let too_late = w.owes(&f[0], &f[1], 3, NOW);
+    assert_eq!(w.collect_at(NOW + 110, &[in_time]), Ok(()));
+    for id in [late, too_late] {
+        assert_eq!(w.collect_at(NOW + 1099, &[id]), Err(Error::NotPaymentDay));
+    }
+    // Whoever hides a bill behind a dispute on the day does not get paid sooner.
+    at(NOW + 1100);
+    w.loops.dispute(&w.id(ids[0]), &f[1]);
+    at(NOW + 1110);
+    w.loops.lift_dispute(&w.id(ids[0]), &f[1]);
+    assert_eq!(
+        w.collect_at(NOW + 1110, &ids[..1]),
+        Err(Error::NotPaymentDay)
+    );
+    assert_eq!(w.collect_at(NOW + 1110, &[late, too_late]), Ok(()));
+    assert_eq!(w.collect_at(NOW + 2110, &ids[..1]), Ok(()));
+}
+
+#[test]
+fn a_day_in_the_past_does_not_count() {
+    let w = World::new();
+    let (f, ids) = w.cafe();
+    w.token().approve(&f[0], &w.loops.address, &5000, &1000);
+    StellarAssetClient::new(&w.env, &w.asset).mint(&f[0], &5000);
+    w.loops
+        .allow_on(&f[0], &w.asset, &0, &FAR, &days(NOW - 500, 1000, 10));
+    assert_eq!(w.collect_at(NOW, &ids[..1]), Err(Error::NotPaymentDay));
+    assert_eq!(
+        w.collect_at(NOW + 509, &ids[..1]),
+        Err(Error::NotPaymentDay)
+    );
+    assert_eq!(w.collect_at(NOW + 510, &ids[..1]), Ok(()));
+}
+
+#[test]
+fn a_disputed_or_unconfirmed_invoice_is_never_collected() {
+    let (w, f, ids) = cafe_that_pays_by_itself(5000);
+    let proposal = w.propose(&f[0], &f[1], 5, NOW);
+    w.loops.dispute(&w.id(ids[0]), &f[0]);
+    for id in [proposal, ids[0]] {
+        assert_eq!(w.collect_at(NOW + 110, &[id]), Err(Error::WrongStatus));
+    }
+    assert_eq!(w.token().balance(&f[0]), 30);
+}
+
 #[test]
 fn permission_expires_on_the_second() {
     let w = World::new();
@@ -952,6 +1268,19 @@ fn events_say_what_happened() {
         events::Paid {
             id: id.clone(),
             amount: 3,
+        }
+        .to_xdr(e, a)
+    });
+    // The rest goes by itself, after a clearing day.
+    w.loops
+        .allow_on(&debtor, &asset, &0, &FAR, &days(NOW, 1000, 10));
+    w.token().approve(&debtor, at, &4, &1000);
+    w.env.ledger().set_timestamp(NOW + 10);
+    w.loops.collect(&Vec::from_array(&w.env, [id.clone()]));
+    last(&|e, a| {
+        events::Paid {
+            id: id.clone(),
+            amount: 4,
         }
         .to_xdr(e, a)
     });

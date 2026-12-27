@@ -18,7 +18,14 @@ use soroban_sdk::{
 /// The part of IBITI Loop used here.
 #[contractclient(name = "LoopClient")]
 pub trait Loop {
-    fn allow(env: Env, firm: Address, asset: Address, max_shift: u64, expires_at: u64);
+    fn allow_on(
+        env: Env,
+        firm: Address,
+        asset: Address,
+        max_shift: u64,
+        expires_at: u64,
+        schedule: Schedule,
+    );
     fn propose(
         env: Env,
         creditor: Address,
@@ -29,6 +36,15 @@ pub trait Loop {
         doc_hash: BytesN<32>,
     ) -> BytesN<32>;
     fn accept(env: Env, id: BytesN<32>, amount: i128, due: u64);
+}
+
+/// The agreed clearing days, as in IBITI Loop.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Schedule {
+    pub first: u64,
+    pub every: u64,
+    pub length: u64,
 }
 
 /// One invoice. `debtor` and `creditor` are positions in the list of firms.
@@ -56,13 +72,14 @@ pub struct RoundContract;
 #[contractimpl]
 impl RoundContract {
     /// Every firm allows netting in `asset` until `expires_at`, without any
-    /// maturity shift, and all bills are issued and accepted. Returns the
+    /// maturity shift, on the days of `schedule`, and all bills are issued and accepted. Returns the
     /// invoice ids in the order of `bills`. All or nothing.
     pub fn open(
         env: Env,
         registry: Address,
         asset: Address,
         expires_at: u64,
+        schedule: Schedule,
         firms: Vec<Address>,
         bills: Vec<Bill>,
     ) -> Result<Vec<BytesN<32>>, Error> {
@@ -70,7 +87,7 @@ impl RoundContract {
         for firm in firms.iter() {
             // The root of the firm's one signature. The calls below are part of it.
             firm.require_auth();
-            registry.allow(&firm, &asset, &0, &expires_at);
+            registry.allow_on(&firm, &asset, &0, &expires_at, &schedule);
         }
         let mut ids = Vec::new(&env);
         for bill in bills.iter() {

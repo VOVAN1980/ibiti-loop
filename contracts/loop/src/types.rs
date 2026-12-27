@@ -37,8 +37,31 @@ pub struct Invoice {
     /// SHA-256 of the off-chain document. The document itself stays private.
     pub doc_hash: BytesN<32>,
     pub status: Status,
+    /// When it last became Active: confirmed, or released after a dispute.
+    pub since: u64,
     /// Who froze the invoice, while `status` is `Disputed`.
     pub disputed_by: Option<Address>,
+}
+
+/// The clearing days a firm agreed on. Netting is possible from `first` for
+/// `length` seconds, and again every `every` seconds. `every` = 0 means once.
+/// A firm has one permission per asset, so one calendar per asset.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Schedule {
+    /// Start of the first clearing day, unix seconds.
+    pub first: u64,
+    pub every: u64,
+    pub length: u64,
+}
+
+impl Schedule {
+    /// No agreed days: netting is possible at any time.
+    pub const ANY_TIME: Schedule = Schedule {
+        first: 0,
+        every: 0,
+        length: u64::MAX,
+    };
 }
 
 /// Standing permission of one firm to net its invoices in one asset.
@@ -51,6 +74,10 @@ pub struct Consent {
     pub max_shift: u64,
     /// The permission is void from this moment, unix seconds.
     pub expires_at: u64,
+    /// Nobody can net this firm's invoices outside these days.
+    pub schedule: Schedule,
+    /// When the firm signed this permission.
+    pub since: u64,
 }
 
 /// Running totals of one firm in one asset.
@@ -105,4 +132,11 @@ pub enum Error {
     DuplicateInvoice = 16,
     /// More than `MAX_PAGE` ids in one read.
     PageTooLong = 17,
+    /// A firm in the loop agreed to another clearing day.
+    NotClearingDay = 18,
+    /// The days last no time, leave no time between them, are over already, or
+    /// start after the permission ends.
+    BadSchedule = 19,
+    /// The invoice is not due, or its debtor's clearing day comes first.
+    NotPaymentDay = 20,
 }

@@ -36,8 +36,12 @@ seconds you see the story happen on Stellar Testnet, with a receipt for every pa
 5. Jessica passes $10 of them on to John. Everybody is even.
 6. A cheat sends the same bills again. **Refused.**
 
-Three more things to try on the same page:
+Four more things to try on the same page:
 
+- **Nobody presses a button.** Anna, Jessica and John sign their bills and agree on
+  12 January. A calendar runs, two seconds a day. Somebody tries to clear the circle
+  before the day: **refused.** On the 12th the program clears it, on the 13th it pays
+  the rest from their own wallets, as they allowed beforehand, up to $100. What Jessica owes John in summer stays.
 - **Anna's phone.** You are Anna. Confirm your bills, clear the circle, pay Jessica
   $30: three taps, three real signatures on Testnet. The phone is a demonstration
   wallet drawn by the page. Its key is made in your browser for one round.
@@ -55,18 +59,21 @@ Three more things to try on the same page:
 The same page on your computer: `node scripts/serve.mjs`. It needs only Node.js.
 
 **Recorded on Stellar.** Contract
-[`CD73QSIW…H65DUH`](https://testnet.steexp.com/contract/CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH)
+[`CANAKW42…66VJ5G`](https://testnet.steexp.com/contract/CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G)
 on Testnet:
 
 | What happened | Transaction |
 |---|---|
-| Anna, Jessica and John: $2,950 becomes $40, which Anna's $30 then close | [8448a172](https://vovan1980.github.io/ibiti-loop/receipt.html#en/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
-| 30 firms in one circle, one transaction | [1cfeb5f3](https://vovan1980.github.io/ibiti-loop/receipt.html#en/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
-| Four firms, five bills: two circles cleared **and** the last $120 paid by the mechanic, one transaction | [f67c2514](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f67c25148b5c64520c506244bc08b766c42a847e223a617b4c6cd904b9347303) |
-| The same bills cleared twice: **refused**, error 5 | [12857d66](https://vovan1980.github.io/ibiti-loop/receipt.html#en/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
-| Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://vovan1980.github.io/ibiti-loop/receipt.html#en/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
-| My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
-| Jessica tries to wipe out her own debt: **refused**, only the creditor may | [2d44bb6a](https://vovan1980.github.io/ibiti-loop/receipt.html#en/2d44bb6a5e2ca2325809ff5050e7212fac7d6dae9e32c85024f0f16488bdcb52) |
+| Anna, Jessica and John: $2,950 becomes $40, which Anna's $30 then close | [7a282305](https://vovan1980.github.io/ibiti-loop/receipt.html#en/7a282305a87a9d40a9e9c935495277e2e94dae8153b753d1d68c7e792640c9d6) |
+| 30 firms in one circle, one transaction | [de4cdd45](https://vovan1980.github.io/ibiti-loop/receipt.html#en/de4cdd45f1c9998b52e97f606a03e61187ad3ecf46a04338caf3f90047106e8c) |
+| Four firms, five bills: two circles cleared **and** the last $120 paid by the mechanic, one transaction | [71cb2c7e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/71cb2c7e886ef83ba11b3a8ae41ce09a62b63bbf19dd7c9a95edf8c9d7ced8f7) |
+| The same bills cleared twice: **refused**, error 5 | [40ed5a69](https://vovan1980.github.io/ibiti-loop/receipt.html#en/40ed5a691504d03a8b9de2de9489b1fd9e942799930425aad99c43718bb1435a) |
+| Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [bc84bc2e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/bc84bc2ec5a6cc7f07682e6e9036e275262f72fce414d6419e3c143ab5c31440) |
+| Somebody calls the contract before the agreed day: **refused**, error 18 | [3b3b61b0](https://vovan1980.github.io/ibiti-loop/receipt.html#en/3b3b61b0acf889fcedafc3489ceb5dc4d17d4323c566058049d31fb49f5e9a92) |
+| The agreed day comes: the program clears the circle, nobody presses anything | [f502761e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f502761e533cc204e38aa8ed2087719179f10585b2f111ed1d2cb8758679a397) |
+| The day after: the program pays the rest, as the firms allowed beforehand | [808005a4](https://vovan1980.github.io/ibiti-loop/receipt.html#en/808005a4e5de3a3309123c9326a9b670453d4e0ce8356233b396298b1f251812) |
+| My money today against a debt due in half a year: **refused**, error 14 | [4dc84f7f](https://vovan1980.github.io/ibiti-loop/receipt.html#en/4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d) |
+| Jessica tries to wipe out her own debt: **refused**, only the creditor may | [c062233a](https://vovan1980.github.io/ibiti-loop/receipt.html#en/c062233aa2c3b048bda6bfa895632735a4ba295489536417f8e45dd5550226a3) |
 
 Each link opens a receipt in plain words: "Successful" or "Refused", and how much
 money moved. Your browser reads it from Stellar's own server, not from us, and the
@@ -75,14 +82,15 @@ receipt links to three independent explorers.
 The story and the firms are invented, the document hashes are random, and the
 dollars are our own test token. The transactions are real. Built for Stellar
 Hacks: Full Orbit; all our code was written from 26 December 2026 on, and the
-contract was [created on Stellar](https://vovan1980.github.io/ibiti-loop/receipt.html#en/edb8a899d32862d55adf48b56eed7840b1384e37e31eadbed90f03a8d6a69242)
+first version of the contract was [created on Stellar](https://vovan1980.github.io/ibiti-loop/receipt.html#en/edb8a899d32862d55adf48b56eed7840b1384e37e31eadbed90f03a8d6a69242)
 that evening.
 
 ## Who it is for
 
-**Who presses the button first:** the organiser of a cooperative or a supplier
-network. The members already buy from each other. Once a month they put in their
-bills, and the organiser clears the circles before anyone looks for cash.
+**Who brings the firms together:** the organiser of a cooperative or a supplier
+network. The members already buy from each other. They agree on a clearing day,
+for example once a month, and put in their bills whenever they come. On that day
+the program clears the circles, before anyone looks for cash.
 
 **The idea works in real life.** In Slovenia a state office has done this for companies
 since the early 1990s. In 2025 about 1,000 firms a month sent in their bills, and
@@ -99,6 +107,43 @@ in 2025 ([EU Payment Observatory](https://single-market-economy.ec.europa.eu/doc
 **Who pays for it?** The contract takes no fee. We expect the organiser to pay the
 network costs measured below. No real group has tested this yet.
 
+## The clearing day, without a button
+
+1. **Once:** each firm signs one permission: until when, on which days, and how much
+   time it may lose. If it wants its leftovers paid by themselves, it also allows the
+   contract to take up to a limit from its wallet, with the token's own `approve`.
+2. **Every day:** bills come in, each with its own date. Both sides confirm.
+3. **On the agreed day** `scripts/robot.mjs` finds the circles of everything that is
+   due and clears them. **After it** the program pays what is left, from the debtor's
+   own wallet to the one who waits.
+
+The program is a process of its own: no page, no key of a firm, no rights. It finds
+the groups and their bills on Stellar. **It cannot cheat, and nobody can get past it:**
+the contract itself checks the day, so a direct call on any other day is refused.
+It pays a bill only when it is due, after one whole clearing day, only to the
+creditor both sides confirmed, and only within the limit. Too little money? Then the
+debt stays. One `revoke` stops everything.
+
+```sh
+node scripts/robot.mjs --seconds 120    # works for two minutes; without the option, until you stop it
+node scripts/testnet.mjs auto           # eight cases in three minutes, the program as a second process
+```
+
+| Case | What happened | Receipt |
+|---|---|---|
+| The day comes: $300, $39 and $50 owed in a circle | $39 off each, then the program pays the $11 and $261 that are left. $3,000 due next summer is not touched | [f502761e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f502761e533cc204e38aa8ed2087719179f10585b2f111ed1d2cb8758679a397), [808005a4](https://vovan1980.github.io/ibiti-loop/receipt.html#en/808005a4e5de3a3309123c9326a9b670453d4e0ce8356233b396298b1f251812) |
+| Before the day | refused, error 18 | [3b3b61b0](https://vovan1980.github.io/ibiti-loop/receipt.html#en/3b3b61b0acf889fcedafc3489ceb5dc4d17d4323c566058049d31fb49f5e9a92) |
+| No circle | nothing cleared; both bills paid after the day | [515513b5](https://vovan1980.github.io/ibiti-loop/receipt.html#en/515513b53f78d02f210eefc761474d3a06f18b5ddfb4b8787bf51967adab7747) |
+| One firm took its permission back | refused, error 13, the debts stay | [86092c78](https://vovan1980.github.io/ibiti-loop/receipt.html#en/86092c782234f042b37772d466de48d2c58abb4efec99060b4b9e6e2c9e7f278) |
+| A bill changed after the plan was made | old plan refused, error 1; a new plan clears the smaller amount | [d0dd2d3e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/d0dd2d3e33d2bea800a989b58168cb6e327013c5563a07d8fad85f1d30686fe7), [fc2a6185](https://vovan1980.github.io/ibiti-loop/receipt.html#en/fc2a618541e9cd51dd419a91352b5ee52ca238faa856fc68d5d507cd68b44518) |
+| Not enough money for the rest | the circle is cleared, the rest stays a debt | [a7e3ce80](https://vovan1980.github.io/ibiti-loop/receipt.html#en/a7e3ce801bb9ed890b41e45250630bac83fe79d1cd006fe8ed467b1223e51291) |
+| The same circle again, and a second start of the program | refused, error 5; the program finds nothing to do | [9b3907f3](https://vovan1980.github.io/ibiti-loop/receipt.html#en/9b3907f3e065caf492826823156c88e56995e1f9a8f84828fc4348951366466a) |
+| No browser | the program ran as a process of its own in all of these | `deployments/runs/auto.json` |
+
+**Not there yet:** a server that runs the program round the clock, a screen where firms
+join a group, real money, accounting software. The program plans for up to 32 firms
+that have due bills at once.
+
 ## What is new here
 
 Netting is an old idea, and other teams build it on Stellar too. We read the
@@ -112,13 +157,13 @@ outside Stellar.
 | [NetCircle](https://github.com/Fatihmaull/bridgehack) | every participant consents to each cycle | only bills with the same period label are netted together | an admin decides disputes; deposits go back if one firm does not pay |
 | [Nodus](https://github.com/mansep12/nodus) | every party signs each settlement | stored, not checked when settling | an app where firms sign with a passkey; a separate key for the accountant |
 | [KLIRING](https://github.com/unuserv01-lab/kliring) | each firm signs a grant for one fixed set of invoices | none | programs compete and the contract keeps the best plan; each firm caps its amount |
-| **IBITI Loop** | each firm permits netting once per asset, until a date or until it takes that back; every new invoice is still confirmed by both sides | **each firm sets how much time it may lose, and the contract enforces it** | |
+| **IBITI Loop** | each firm permits netting once per asset, on agreed days, until a date or until it takes that back; every new invoice is still confirmed by both sides | **each firm sets how much time it may lose, and the contract enforces it** | |
 
 1. **Time is money, and the contract knows it.** We found this rule in none of the
    others. Where every firm signs each settlement, it can turn down a bad date by not
    signing; here the contract does it, so one permission is safe. If I am owed $10,000 today and owe $10,000 in half a year, netting
    would take my cash now for a debt I do not have to pay yet. The contract refuses, unless I have set how long a shift I
-   accept: [refused on Testnet](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
+   accept: [refused on Testnet](https://vovan1980.github.io/ibiti-loop/receipt.html#en/4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d),
    error 14. The page shows the refusal live, and `node scripts/testnet.mjs early` shows both answers. With an allowed shift of zero, which all runs use until Jessica says yes, a loop nets once
    all its invoices are due, or if they share one due date.
 2. **Say yes to netting once,** as in OneStroke, but with your own end date and
@@ -131,8 +176,8 @@ outside Stellar.
 ## Why a ledger, and why Stellar
 
 Netting has traditionally needed an operator whom all firms trust with their
-books and with the power to change them. Here the organiser presses the button but
-cannot cheat, because the rules are in a contract that every member can check:
+books and with the power to change them. Here a program does the work and cannot
+cheat, because the rules are in a contract that every member can check:
 
 - **The caller cannot cheat on the numbers.** Anyone may submit a loop, but only
   by naming invoices. The contract checks every link and computes the amount. The
@@ -153,13 +198,14 @@ the same token through the same contract.
 
 1. **Propose and accept.** The creditor issues an invoice, the debtor confirms
    the exact amount and date. Of the document itself only a hash is stored.
-2. **Allow.** Each firm permits netting in one asset, with an expiry date.
+2. **Allow.** Each firm permits netting in one asset, with an expiry date, at any
+   time or only on agreed days.
 3. **Find loops.** Off chain, by anyone. `web/solver.js` computes the
    mathematical maximum and looks for loops that come close to it. In the network
    below it reaches the maximum. On 60 other networks from the same generator it
    cleared 99.4% of it on average and 95.7% at worst: `node web/sixty.mjs`.
 4. **Settle.** The contract takes the smallest open amount off every invoice.
-5. **Pay the rest.** In Anna's story, her $30 close the last $40 of debt.
+5. **Pay the rest.** By hand, or by the program after the clearing day. In Anna's story, her $30 close the last $40 of debt.
    The payments can follow one by one, or together with the circles in a single
    transaction: `contracts/finish`. Each firm that pays signs once, for exactly these
    amounts. If one payment fails, or a bill has changed since the signing, no circle
@@ -172,9 +218,9 @@ the same token through the same contract.
 | | Firms | Invoices | Debt before | After | Netting transactions | Netting fee, XLM |
 |---|---|---|---|---|---|---|
 | Café | 3 | 3 | $2,950 | $40 | 1 | 0.0014 |
-| One long loop | 30 | 30 | $34,350 | $4,350 | 1 | 0.0127 |
+| One long loop | 30 | 30 | $34,350 | $4,350 | 1 | 0.0128 |
 | Ten loops | 30 | 30 | $34,350 | $4,350 | 1 | 0.0132 |
-| Uneven network, 42 overlapping loops | 30 | 96 | $139,528 | $64,691 | 4 | 0.0594 |
+| Uneven network, 42 overlapping loops | 30 | 96 | $139,528 | $64,691 | 4 | 0.0598 |
 
 Money moved by netting: $0 in every row. What is left each firm pays from its own money. In the last row the $74,837 that
 disappeared is the mathematical maximum for reducing existing invoices without
@@ -182,13 +228,13 @@ creating new debts. The networks are synthetic, and all their invoices were
 already due; for the uneven network the due dates were moved back 20 days.
 
 Registering permissions and invoices costs more than netting them, mostly rent
-for half a year of storage: about 0.76 XLM in total for the café, 16.2 XLM for
-the 96 invoices. At the price of 27 December 2026 ($0.115) that is about 9 cents
-and $1.86. On top of that the first invoice on a new contract pays the rent
-of the contract itself, 27.8 XLM on Testnet. In our recorded café run three firms
-proposed at the same moment and each was charged this. Whoever runs a group can
-pay it for everybody instead: `node scripts/testnet.mjs renew`, every two months.
-We did, and all three contracts are paid for until about the end of June 2027. Links
+for half a year of storage: about 0.89 XLM in total for the café, 17.9 XLM for
+the 96 invoices. At the price of 27 December 2026 ($0.115) that is about 10 cents
+and $2.06. On top of that somebody has to pay the rent of the contracts themselves,
+about 40 XLM on Testnet for all three and half a year. Whoever runs a group can pay
+it for everybody: `node scripts/testnet.mjs renew`, every two months. If nobody does,
+the next invoice pays it. We did, and all three contracts are paid for until about
+the end of June 2027. Links
 to every run are in `deployments/runs/`.
 
 ## How to run
@@ -209,13 +255,14 @@ node scripts/serve.mjs
 npm --prefix scripts install
 node scripts/testnet.mjs live      # Anna's story, 30 seconds
 node scripts/testnet.mjs group     # five bills of four firms: circles and leftovers in one transaction
+node scripts/testnet.mjs auto      # the agreed day: eight cases, the program clears and pays, three minutes
 node scripts/testnet.mjs early     # our own rule about due dates: refused, then allowed by the one who waits
 node scripts/testnet.mjs cafe      # Anna's story with two cheats, about a minute
 node scripts/testnet.mjs ledger    # reads five recorded runs back from Stellar, sends nothing
 ```
 
-**The 48 contract tests.** The first time they build for 2 to 3 minutes and take
-about 1 GB of disk. At the end you see "8 passed", "36 passed" and "4 passed":
+**The 63 contract tests.** The first time they build for 2 to 3 minutes and take
+about 1 GB of disk. At the end you see "8 passed", "50 passed" and "5 passed":
 
 ```sh
 cargo test
@@ -241,14 +288,16 @@ deployments` brings ours back.
 
 ## What is checked
 
-- **48 tests.** In 3,600 random attempts the contract's answer is compared with a
-  second, separately written model. The 36 tests of the main contract also pass
+- **63 tests.** In 3,600 random attempts the contract's answer is compared with a
+  second, separately written model. The 50 tests of the main contract also pass
   on the contract downloaded from Stellar. `node scripts/testnet.mjs download`
   saves it; then set `LOOP_WASM` to the full path of `target/onchain/ibiti_loop.wasm`
   and run `cargo test -p ibiti-loop`.
-- **28 planted bugs.** `python check/mutants.py` puts them into a copy of the
+- **47 planted bugs.** `python check/mutants.py` puts them into a copy of the
   contract one by one. The tests catch all of them: `check/mutants.log`. It
   needs Python 3 and about 10 minutes.
+- **The program.** `node scripts/day-test.mjs` checks its rules against the same edges as
+  the contract's tests, without a network.
 - **The contract on Stellar is this code.** On every push GitHub builds all three
   contracts and compares their SHA-256 with the ones on Testnet.
 - **The page.** `web/page-test.mjs` presses its buttons with good and bad input, and
@@ -266,13 +315,20 @@ deployments` brings ours back.
   that minds has to wait for confidential amounts.
 - The contract knows that both sides confirmed an invoice, not that it is genuine
   or that the goods were delivered.
-- It does not collect money. When a bill falls due, the debtor has to pay it; the
-  contract keeps the signed debt on record and does not let the debtor erase it.
+- It cannot force anybody to pay. It takes only money a debtor allowed it to take. Without
+  that the debtor has to pay; the contract keeps the signed debt on record and does not
+  let the debtor erase it.
+- The contract can check that a clearing day has passed, not that somebody used it. If
+  no program ran that day, the full bills are paid afterwards.
+- A firm has one permission per token, so one calendar per token. A bill due after
+  a day that comes only once is never paid by itself. The permission given with `approve`
+  ends after at most half a year; the firm then signs again.
+- If a debtor's money is not enough for two creditors, whoever is asked for first is paid.
 - Either side can freeze an invoice by disputing it, and only that side can lift it.
   The contract has no judge and no time limit: the two firms have to agree.
 - Permission covers every accepted invoice in that asset, also ones not yet due.
   Netting is final: dispute or revoke before it happens.
-- Anyone can settle first. The maximum is reached only if the best plan is.
+- On the agreed day anyone can settle first. The maximum is reached only if the best plan is.
 - Whether netting legally discharges a debt depends on the country and on the
   contract between the firms. Insolvency of a member is not handled.
 - No audit, no mainnet, no real users yet.
@@ -284,7 +340,7 @@ deployments` brings ours back.
 | `contracts/loop` | the register and the netting, all the rules |
 | `contracts/round` | optional helper: a group signs up with one signature each |
 | `contracts/finish` | optional helper: circles cleared and the rest paid in one transaction |
-| `scripts` | Testnet deployment and runs, the live round used by the page |
+| `scripts` | the program of the clearing day (`robot.mjs`, `day.mjs`), Testnet deployment and runs, the live rounds of the page |
 | `web` | the pages, the solver, recorded results; `web/live.js` is a generated bundle with the Stellar JavaScript SDK |
 | `check` | the independent checker and the planted bugs |
 | `docs/INTERFACE.md` | functions, errors and data formats |

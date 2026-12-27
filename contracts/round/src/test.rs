@@ -8,6 +8,11 @@ use soroban_sdk::{
 };
 
 const NOW: u64 = 1_800_000_000;
+const ANY_TIME: Schedule = Schedule {
+    first: 0,
+    every: 0,
+    length: u64::MAX,
+};
 
 struct World {
     env: Env,
@@ -57,6 +62,7 @@ fn one_signature_per_firm_and_the_loop_is_ready() {
         &w.registry.address,
         &w.asset,
         &(NOW + 1),
+        &ANY_TIME,
         &w.firms,
         &cafe(&w),
     );
@@ -78,6 +84,7 @@ fn a_firm_that_did_not_sign_stops_the_round() {
         &w.registry.address,
         &w.asset,
         &(NOW + 1),
+        &ANY_TIME,
         &w.firms,
         &cafe(&w),
     );
@@ -93,9 +100,14 @@ fn unknown_firm_undoes_everything() {
     let w = world();
     let mut bills = cafe(&w);
     bills.push_back(bill(&w, 0, 3, 5));
-    let result = w
-        .round
-        .try_open(&w.registry.address, &w.asset, &(NOW + 1), &w.firms, &bills);
+    let result = w.round.try_open(
+        &w.registry.address,
+        &w.asset,
+        &(NOW + 1),
+        &ANY_TIME,
+        &w.firms,
+        &bills,
+    );
     assert_eq!(result, Err(Ok(Error::UnknownFirm)));
     assert_eq!(
         w.registry.consent(&w.firms.get_unchecked(0), &w.asset),
@@ -111,6 +123,7 @@ fn the_same_round_cannot_be_opened_twice() {
             &w.registry.address,
             &w.asset,
             &(NOW + 1),
+            &ANY_TIME,
             &w.firms,
             &cafe(&w),
         )
@@ -121,4 +134,28 @@ fn the_same_round_cannot_be_opened_twice() {
         w.registry.invoice(&ids.get_unchecked(0)).status,
         Status::Active
     );
+}
+
+#[test]
+fn a_round_with_an_agreed_day_waits_for_it() {
+    let w = world();
+    let day = Schedule {
+        first: NOW + 60,
+        every: 600,
+        length: 60,
+    };
+    let ids = w.round.open(
+        &w.registry.address,
+        &w.asset,
+        &(NOW + 3600),
+        &day,
+        &w.firms,
+        &cafe(&w),
+    );
+    assert_eq!(
+        w.registry.try_settle(&ids),
+        Err(Ok(ibiti_loop::Error::NotClearingDay))
+    );
+    w.env.ledger().set_timestamp(NOW + 60);
+    assert_eq!(w.registry.settle(&ids), 970);
 }

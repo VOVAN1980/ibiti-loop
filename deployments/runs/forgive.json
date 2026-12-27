@@ -1,8 +1,8 @@
 {
-  "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
-  "registered": "https://stellar.expert/explorer/testnet/tx/b658a6311480bee16cf8938384170629391adc65187164c93a63bda9b3ca3e1c",
+  "contract": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+  "registered": "https://stellar.expert/explorer/testnet/tx/4fee2f65c38420bd106ad9859df4e4e4812cefa1544fc41023ce63097f908abc",
   "refusedForgiving": {
-    "tx": "https://stellar.expert/explorer/testnet/tx/2d44bb6a5e2ca2325809ff5050e7212fac7d6dae9e32c85024f0f16488bdcb52"
+    "tx": "https://stellar.expert/explorer/testnet/tx/c062233aa2c3b048bda6bfa895632735a4ba295489536417f8e45dd5550226a3"
   },
   "stillOwed": 500
 }

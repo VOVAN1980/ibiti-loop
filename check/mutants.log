@@ -1,17 +1,35 @@
 no maturity rule                         caught by everything_already_due_nets_without_any_shift and 5 more
-maturity rule off by one                 caught by anyone_can_settle_without_a_single_signature and 21 more
+maturity rule off by one                 caught by a_day_without_repetition_comes_once and 29 more
 unlimited shift overflows                caught by unlimited_shift_does_not_overflow
 unlimited shift wraps around             caught by unlimited_shift_does_not_overflow
-permission lives one second longer       caught by permission_expires_on_the_second
+permission lives one second longer       caught by permission_expires_on_the_second and 1 more
 different assets net                     caught by different_assets_never_net
 loop does not have to close              caught by random_networks_match_the_model_1 and 4 more
 a firm may appear twice                  caught by random_networks_match_the_model_2 and 4 more
 last amount instead of the smallest      caught by any_starting_point_gives_the_same_result and 5 more
+the agreed day is ignored                caught by a_day_without_repetition_comes_once and 3 more
+the day lasts one second longer          caught by a_day_in_the_past_does_not_count and 8 more
+the day does not come again              caught by nothing_is_collected_before_the_clearing_day_is_over and 2 more
+a day of no length                       caught by days_that_make_no_sense_are_rejected
+days leave no time between them          caught by days_that_make_no_sense_are_rejected
+a single day that is over                caught by days_that_make_no_sense_are_rejected
+days after the end of the permission     caught by days_that_make_no_sense_are_rejected
+collected before the date                caught by an_invoice_waits_for_its_date_and_for_the_clearing_day_after_it
+collected one second too early           caught by an_invoice_waits_for_its_date_and_for_the_clearing_day_after_it
+collected although the day was missed    caught by a_debt_that_missed_the_day_waits_for_the_next_one and 1 more
+the last part of a day is enough         caught by a_debt_that_missed_the_day_waits_for_the_next_one and 1 more
+a new permission counts for old days     caught by taking_the_permission_back_stops_the_payment_too
+a new invoice counts for old days        caught by a_debt_that_missed_the_day_waits_for_the_next_one
+a dispute hides a bill on the day        caught by a_debt_that_missed_the_day_waits_for_the_next_one
+collected on the clearing day            caught by nothing_is_collected_before_the_clearing_day_is_over
+collected before any clearing day        caught by a_day_in_the_past_does_not_count and 4 more
+collected after a later day by mistake   caught by a_debt_that_missed_the_day_waits_for_the_next_one and 1 more
+collecting forgets the ledger            caught by a_disputed_or_unconfirmed_invoice_is_never_collected and 1 more
 debtor need not sign the debt            caught by each_action_needs_the_right_signature
 signed numbers are not compared          caught by debtor_signature_covers_the_numbers
 anyone can make the debtor pay           caught by events_say_what_happened and 1 more
 withdraw works after acceptance          caught by invoice_life_cycle
-creditor cannot dispute                  caught by either_side_can_dispute_and_lifting_leaves_no_trace and 1 more
+creditor cannot dispute                  caught by a_debt_that_missed_the_day_waits_for_the_next_one and 2 more
 a proposal can be disputed into a debt   caught by only_an_active_invoice_can_be_disputed
 either side lifts the dispute            caught by disputed_invoice_is_frozen_until_the_same_side_lifts_it
 lifted dispute leaves a trace            caught by either_side_can_dispute_and_lifting_leaves_no_trace
@@ -26,4 +44,5 @@ contract expires early                   caught by entries_live_as_long_as_possi
 netting reports a wrong amount           caught by events_say_what_happened
 proposal is not announced                caught by events_say_what_happened
 payment is not announced                 caught by events_say_what_happened
-28 of 28 caught
+collected payment is not announced       caught by events_say_what_happened
+47 of 47 caught

@@ -40,4 +40,5 @@ jobs:
       - run: node web/sixty.mjs
       # live.js and the pages are built from these sources.
       - run: npm --prefix scripts ci && npm --prefix scripts run bundle
+      - run: node scripts/day-test.mjs
       - run: node web/build.mjs && git diff --exit-code web

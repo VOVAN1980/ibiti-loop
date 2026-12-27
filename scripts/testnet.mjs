@@ -9,6 +9,7 @@
 //   node testnet.mjs finish    uploads the helper that nets and pays the rest in one go
 //   node testnet.mjs group     five bills of four firms: loops and leftovers in one transaction
 //   node testnet.mjs forgive   somebody who owes tries to forgive the debt herself: refused
+//   node testnet.mjs auto      the agreed day: eight cases, cleared and paid by robot.mjs, a program of its own
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
 //   node testnet.mjs ledger    reads our five recorded runs back from Stellar, sends nothing
@@ -26,7 +27,11 @@ import {
   Account, Address, Asset, BASE_FEE, Contract, Keypair, Networks, Operation, SorobanDataBuilder,
   TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk'
-import { Refused, Testnet, dates, idList, liveRound, ownBills } from './live.mjs'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { Refused, Testnet, contractError, dates, idList, liveRound, ownBills, sleep } from './live.mjs'
+import { foundGroup, look, planLoops, readWith, tick } from './day.mjs'
+import { solve } from './solve.mjs'
 
 const server = new rpc.Server('https://soroban-testnet.stellar.org')
 const network = Networks.TESTNET
@@ -457,6 +462,100 @@ async function overlapping() {
   finish('network30', rows, { asset: net.deployment.demoAsset, firms: names.length, dueDatesMovedBackDays: days, opened, settled })
 }
 
+/**
+ * The agreed day, eight cases. The groups are founded here. Then robot.mjs runs as a
+ * program of its own: no page, no key of a firm, no plan. It learns everything from Stellar.
+ */
+async function auto() {
+  readWith(scValToNative)
+  const net = new Testnet(load('deployments/testnet.json')), DAY = 3, LENGTH = 40, CENT = UNIT / 100n
+  const now = async () => Number((await server.getLatestLedger()).closeTime)
+  const until = async time => { while (await now() < time) await sleep(1000) }
+  const left = async g => (await net.invoices(g.group.ids)).map(i => Number(i.open / CENT) / 100)
+  const expect = (what, got, wanted) => {
+    if (JSON.stringify(got) !== JSON.stringify(wanted)) throw Error(`${what}: ${JSON.stringify(got)} instead of ${JSON.stringify(wanted)}`)
+  }
+  const program = (...options) => new Promise((resolve, reject) => {
+    const log = `target/robot/auto-${options.length}.json`
+    const child = spawn(process.execPath, [fileURLToPath(new URL('robot.mjs', import.meta.url)), '--log', log, ...options.map(String)], { stdio: 'inherit' })
+    child.on('exit', code => code === 0 ? resolve(load(log)) : reject(Error('robot.mjs ended with ' + code)))
+  })
+  /** A transaction the contract refuses, with its receipt. */
+  const refused = async (what, g, tx, wanted) => {
+    const sent = await net.send(g.payer, tx)
+    if (sent.ok) throw Error(what + ' was not refused: ' + explorer(sent.hash))
+    const code = contractError(sent.done)
+    expect(what, code, wanted)
+    say(`${what}. REFUSED, error ${code}: ${explorer(sent.hash)}`)
+    return { tx: explorer(sent.hash), contractError: code }
+  }
+  const fresh = async key => server.getAccount(key.publicKey())
+  const directly = async g => net.doomed(await fresh(g.payer), g.group.ids.slice(0, 3), g.keys, g.group.asset)
+
+  // One owes two $300 by 1 January, two owes three $39 by the 7th, three owes one $50 by the
+  // 12th, the clearing day. A "day" lasts three seconds here, the clearing day 40.
+  const circle = [[0, 1, 300, 1], [1, 2, 39, 7], [2, 0, 50, 12]].map(([debtor, creditor, dollars, day]) => ({ debtor, creditor, amount: dollars * 100, due: day * DAY }))
+  const summer = { debtor: 1, creditor: 0, amount: 300_000, due: 180 * 86_400 }
+  const days = time => ({ start: time + 30, first: time + 30 + 12 * DAY, every: 3600, length: LENGTH })
+  const found = (name, bills, cash) => foundGroup(net, { bills, cash: cash.map(c => c * 100), limits: [30_000, 30_000, 30_000], days })
+    .then(g => { say(`${name}. Bills, day and permissions signed: ${explorer(g.opened)}`); return g })
+  say('Five groups of three new firms. The whole run takes about three minutes.')
+  const [due, none, revoked, changed, poor] = await Promise.all([
+    found('A, a circle, and a debt of next summer', [...circle, summer], [250, 0, 11]),
+    found('B, no circle', circle.slice(0, 2), [300, 0, 0]),
+    found('C, one firm will take its permission back', circle, [0, 0, 0]),
+    found('D, a bill will change at the last moment', circle, [0, 0, 0]),
+    found('E, not enough money for the rest', circle, [100, 0, 0]),
+  ])
+  const signed = Object.fromEntries(Object.entries({ due, none, revoked, changed, poor }).map(([k, g]) => [k, explorer(g.opened)]))
+
+  // Somebody calls the contract directly, past our program, before the day.
+  const tooEarly = await refused('Before the agreed day', due, await directly(due), 18)
+  const second = revoked.keys[1]
+  const takenBack = await net.must(second, await net.prepare(await fresh(second), net.revoke(second, revoked.group.asset)))
+
+  const last = Math.max(...[due, none, revoked, poor].map(g => g.days.first)) + LENGTH
+  const work = program('--only', [due, none, revoked, poor].map(g => g.group.asset).join(), '--seconds', last - await now() + 45)
+
+  const afterRevoking = until(revoked.days.first).then(async () => refused('On the day, but a permission was taken back', revoked, await directly(revoked), 13))
+  // The plan is ready, then a creditor forgives $20 of a bill. The old plan must not go through.
+  const lateChange = until(changed.days.first).then(async () => {
+    const plan = planLoops(await look(net, changed.group), solve)
+    expect('the plan', plan.map(l => Number(l.amount / CENT)), [3900])
+    const old = await net.prepare(await fresh(changed.payer), net.clear(plan))
+    const creditor = changed.keys[0]
+    await net.must(creditor, await net.prepare(await fresh(creditor), net.writeOff(changed.group.ids[2], 20n * UNIT)))
+    const answer = await refused('A bill changed after the plan was made', changed, old, 1)
+    let again
+    await tick(net, changed.payer, changed.group, solve, (name, data) => { if (name === 'cleared') again = data })
+    return { ...answer, newPlan: again.tx }
+  })
+  const [early, late, log] = await Promise.all([afterRevoking, lateChange, work])
+
+  const twice = await refused('The same circle once more', due, await directly(due), 5)
+  const repeated = await program('--only', due.group.asset, '--seconds', 15, '--again', 'yes')
+  expect('a second start of the program', repeated.history, [])
+  const rest = { due: await left(due), none: await left(none), revoked: await left(revoked), changed: await left(changed), poor: await left(poor) }
+  expect('what is left', rest, { due: [0, 0, 0, 3000], none: [0, 0], revoked: [300, 39, 50], changed: [270, 9, 0], poor: [261, 0, 11] })
+  const did = (g, what) => log.history.filter(h => h.group === g.group.asset && h.what === what)
+  expect('circles cleared', [due, none, revoked, poor].map(g => did(g, 'cleared').length), [1, 0, 0, 1])
+  expect('debts without money', [due, none, poor].map(g => did(g, 'unpaid').length), [0, 0, 2])
+  say('All eight cases ended as they should.')
+  record('auto', {
+    contract: net.deployment.contract, finish: net.deployment.finish, note: 'dollars; bills: one owes two 300, two owes three 39, three owes one 50', signed,
+    dayCame: { cleared: did(due, 'cleared')[0], paid: did(due, 'paid') },
+    beforeTheDay: tooEarly,
+    noCircle: { cleared: 0, paid: did(none, 'paid') },
+    permissionTakenBack: { revoked: explorer(takenBack.hash), ...early },
+    billChanged: late,
+    notEnoughMoney: { cleared: did(poor, 'cleared')[0], unpaidBills: did(poor, 'unpaid').length },
+    startedAgain: { ...twice, programDid: repeated.history.length },
+    withoutBrowser: 'robot.mjs ran as a process of its own, without any key of a firm',
+    leftAtTheEnd: rest,
+    invoices: Object.fromEntries(Object.entries({ due, none, revoked, changed, poor }).flatMap(([k, g]) => g.group.ids.map((id, i) => [k + (i + 1), id]))),
+  })
+}
+
 /** The rule about time, the same round as on the page. */
 async function early() {
   const deployment = load('deployments/testnet.json'), steps = {}
@@ -533,7 +632,7 @@ async function renew() {
   console.log(explorer(done.hash))
 }
 
-const commands = { ledger, download, renew, deploy, round, finish: finisher, group, forgive, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
+const commands = { ledger, download, renew, deploy, round, finish: finisher, group, forgive, early, auto, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)

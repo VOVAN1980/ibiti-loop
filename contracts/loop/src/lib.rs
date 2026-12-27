@@ -74,6 +74,7 @@ impl LoopContract {
                 due,
                 doc_hash: doc_hash.clone(),
                 status: Status::Proposed,
+                since: env.ledger().timestamp(),
                 disputed_by: None,
             },
         );
@@ -100,6 +101,7 @@ impl LoopContract {
             return Err(Error::TermsMismatch);
         }
         inv.status = Status::Active;
+        inv.since = env.ledger().timestamp();
         save_invoice(&env, &id, &inv);
         shift_positions(&env, &inv, inv.open);
         events::Accepted { id }.publish(&env);
@@ -142,6 +144,7 @@ impl LoopContract {
             return Err(Error::NotTheDisputer);
         }
         inv.status = Status::Active;
+        inv.since = env.ledger().timestamp();
         inv.disputed_by = None;
         save_invoice(&env, &id, &inv);
         events::DisputeLifted { id }.publish(&env);
@@ -169,10 +172,49 @@ impl LoopContract {
         Ok(())
     }
 
+    /// Pays what is left of invoices, out of money their debtors set aside for
+    /// it. All or nothing, in the given order. Anyone may call it: the money
+    /// can only go from the debtor to the creditor of a debt both confirmed.
+    ///
+    /// A debtor agrees beforehand with `approve` on the token, naming this
+    /// contract and a limit. Nothing is taken before the invoice is due and one
+    /// whole clearing day of the debtor has passed, with the invoice and the
+    /// permission in place. So every debt first has its chance to go away in a
+    /// loop. An invoice due after the last clearing day is never collected.
+    /// `revoke` stops this too.
+    pub fn collect(env: Env, ids: Vec<BytesN<32>>) -> Result<(), Error> {
+        if ids.is_empty() {
+            return Err(Error::BadLoopLength);
+        }
+        let now = env.ledger().timestamp();
+        for id in ids.iter() {
+            let mut inv = load_invoice(&env, &id)?;
+            let consent = valid_consent(&env, now, &inv.debtor, &inv.asset)?;
+            let days = consent.schedule;
+            let in_place = consent.since.max(inv.since);
+            let ready = last_day_ended(&days, now)
+                .is_some_and(|end| inv.due <= end && in_place <= end - days.length);
+            if !ready || is_clearing_day(&days, now) {
+                return Err(Error::NotPaymentDay);
+            }
+            let amount = inv.open;
+            reduce(&env, &id, &mut inv, amount)?;
+            token::TokenClient::new(&env, &inv.asset).transfer_from(
+                &env.current_contract_address(),
+                &inv.debtor,
+                &inv.creditor,
+                &amount,
+            );
+            events::Paid { id, amount }.publish(&env);
+        }
+        Ok(())
+    }
+
     // ---- Permission -------------------------------------------------------
 
-    /// A firm allows its invoices in `asset` to be netted until `expires_at`.
-    /// Calling it again replaces the earlier permission.
+    /// A firm allows its invoices in `asset` to be netted until `expires_at`,
+    /// at any time. Calling it again, or `allow_on`, replaces the earlier
+    /// permission.
     pub fn allow(
         env: Env,
         firm: Address,
@@ -180,27 +222,29 @@ impl LoopContract {
         max_shift: u64,
         expires_at: u64,
     ) -> Result<(), Error> {
-        firm.require_auth();
-        if expires_at <= env.ledger().timestamp() {
-            return Err(Error::ConsentAlreadyExpired);
+        set_consent(&env, firm, asset, max_shift, expires_at, Schedule::ANY_TIME)
+    }
+
+    /// The same permission, but only for the agreed clearing days. On any other
+    /// day nobody can net this firm's invoices, whoever asks.
+    pub fn allow_on(
+        env: Env,
+        firm: Address,
+        asset: Address,
+        max_shift: u64,
+        expires_at: u64,
+        schedule: Schedule,
+    ) -> Result<(), Error> {
+        let Schedule {
+            first,
+            every,
+            length,
+        } = schedule;
+        let over = every == 0 && first.saturating_add(length) <= env.ledger().timestamp();
+        if length == 0 || (every != 0 && length >= every) || over || first >= expires_at {
+            return Err(Error::BadSchedule);
         }
-        let key = DataKey::Consent(firm.clone(), asset.clone());
-        env.storage().persistent().set(
-            &key,
-            &Consent {
-                max_shift,
-                expires_at,
-            },
-        );
-        extend(&env, &key);
-        events::ConsentSet {
-            firm,
-            asset,
-            max_shift,
-            expires_at,
-        }
-        .publish(&env);
-        Ok(())
+        set_consent(&env, firm, asset, max_shift, expires_at, schedule)
     }
 
     /// A firm takes its permission back. Works immediately.
@@ -218,7 +262,8 @@ impl LoopContract {
     ///
     /// `ids` must be ordered so that the creditor of every invoice is the
     /// debtor of the next one, and the last closes on the first. Anyone may
-    /// call it: the firms agreed beforehand through `allow`.
+    /// call it: the firms agreed beforehand through `allow` or `allow_on`.
+    /// So a program can do it on the agreed day, and it needs no rights.
     pub fn settle(env: Env, ids: Vec<BytesN<32>>) -> Result<i128, Error> {
         net_loop(&env, &ids)
     }
@@ -317,8 +362,77 @@ fn net_loop(env: &Env, ids: &Vec<BytesN<32>>) -> Result<i128, Error> {
     Ok(amount)
 }
 
+fn set_consent(
+    env: &Env,
+    firm: Address,
+    asset: Address,
+    max_shift: u64,
+    expires_at: u64,
+    schedule: Schedule,
+) -> Result<(), Error> {
+    firm.require_auth();
+    if expires_at <= env.ledger().timestamp() {
+        return Err(Error::ConsentAlreadyExpired);
+    }
+    let key = DataKey::Consent(firm.clone(), asset.clone());
+    env.storage().persistent().set(
+        &key,
+        &Consent {
+            max_shift,
+            expires_at,
+            schedule: schedule.clone(),
+            since: env.ledger().timestamp(),
+        },
+    );
+    extend(env, &key);
+    events::ConsentSet {
+        firm,
+        asset,
+        max_shift,
+        expires_at,
+        schedule,
+    }
+    .publish(env);
+    Ok(())
+}
+
+fn valid_consent(env: &Env, now: u64, firm: &Address, asset: &Address) -> Result<Consent, Error> {
+    let key = DataKey::Consent(firm.clone(), asset.clone());
+    let consent: Consent = env
+        .storage()
+        .persistent()
+        .get(&key)
+        .ok_or(Error::NoConsent)?;
+    if consent.expires_at <= now {
+        return Err(Error::NoConsent);
+    }
+    Ok(consent)
+}
+
+/// When the latest clearing day that is over ended. Without agreed days there
+/// is none.
+fn last_day_ended(schedule: &Schedule, now: u64) -> Option<u64> {
+    let first_end = schedule.first.checked_add(schedule.length)?;
+    let passed = now.checked_sub(first_end)?;
+    match schedule.every {
+        0 => Some(first_end),
+        every => Some(now - passed % every),
+    }
+}
+
+/// Is `now` inside one of the clearing days?
+fn is_clearing_day(schedule: &Schedule, now: u64) -> bool {
+    let Some(mut passed) = now.checked_sub(schedule.first) else {
+        return false;
+    };
+    if schedule.every != 0 {
+        passed %= schedule.every;
+    }
+    passed < schedule.length
+}
+
 /// The firm in the middle gives up `receivable` and is freed from `payable`.
-/// It must have agreed, and the payable must not fall due later than the
+/// It must have agreed, today must be one of its days, and the payable must not fall due later than the
 /// receivable by more than the firm allows. A date in the past counts as now,
 /// so everything already due nets without any shift.
 fn check_consent(
@@ -327,14 +441,9 @@ fn check_consent(
     receivable: &Invoice,
     payable: &Invoice,
 ) -> Result<(), Error> {
-    let key = DataKey::Consent(payable.debtor.clone(), payable.asset.clone());
-    let consent: Consent = env
-        .storage()
-        .persistent()
-        .get(&key)
-        .ok_or(Error::NoConsent)?;
-    if consent.expires_at <= now {
-        return Err(Error::NoConsent);
+    let consent = valid_consent(env, now, &payable.debtor, &payable.asset)?;
+    if !is_clearing_day(&consent.schedule, now) {
+        return Err(Error::NotClearingDay);
     }
     let gives_up = receivable.due.max(now);
     let is_freed_from = payable.due.max(now);

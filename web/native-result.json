@@ -1,10 +1,10 @@
 {
   "hashes": {
-    "lib.rs": "e24fffc9b994263c73c56b53098074031974cdbcee127350b6b16f31cdedbb1b",
-    "types.rs": "0af1aafedb0a82604aebb963cfe7094a822018327cd8072d2d15a1864394fcdf",
-    "events.rs": "e500b18286c852aa7a8996c41dd80e4d2a0cd86e9f9885c89a85157b3eaf74d4"
+    "lib.rs": "8b3a2f3fb8648e7540165bcb9c8af0276ca22a1160b86a00290581efbac53ca6",
+    "types.rs": "95e332fcf96ef81849f6cd0b7b320dd62df0090b548990a31293beb8abc0ecf3",
+    "events.rs": "c8e764d77f4c444b9c656f235875ddb26eaebebfe7f6b159033de0fa32b88547"
   },
-  "wasmHash": "dc4bf9d78457ef09477e3975cb80cabda2ed9165d16f569588aad7c5e54ed3f1",
+  "wasmHash": "3d4d8b4c4f05451edc3d608d36d48105f0cd129940834c0ffd7ce1766d122e0c",
   "refusal": {
     "mode": "native",
     "call": "settle",

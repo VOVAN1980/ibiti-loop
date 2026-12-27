@@ -1,10 +1,12 @@
 {
-  "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
-  "owedToMeToday": 10000,
-  "iOweIn180Days": 10000,
-  "registered": "https://stellar.expert/explorer/testnet/tx/ce75fc4248c0eb245d2ce40b56c5f1c19a46fbafb397e1580d05d01b05e2cb6d",
+  "contract": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+  "owedToJessicaToday": 500,
+  "sheOwesIn180Days": 500,
+  "registered": "https://stellar.expert/explorer/testnet/tx/ed993bf46dfb564c1245ba7fe6c6b8d3d44ef6ee669389f900dfc50eabe156ab",
   "refusedEarlyNetting": {
-    "tx": "https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b",
+    "tx": "https://stellar.expert/explorer/testnet/tx/4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d",
     "contractError": 14
-  }
+  },
+  "sheAgreed": "https://stellar.expert/explorer/testnet/tx/8a239d3b70611df6173b552070ac8b4c6bbfd631991f5901be101e93af5d0632",
+  "netted": "https://stellar.expert/explorer/testnet/tx/4e6976160a681850eb9b2b4561cbd67e556858a3991677758c6152788ebed2d4"
 }

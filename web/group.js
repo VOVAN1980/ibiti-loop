@@ -43,11 +43,12 @@ const ready=[
 ['Permission that can be taken back','Разрешение, которое можно забрать'],
 ['Clearing debts in a circle','Погашение долгов по кругу'],
 ['Protection of the payment dates','Защита сроков оплаты'],
-['Paying what is left','Оплата остатка']
+['Paying what is left, with permission given beforehand','Оплата остатка, с заранее данного разрешения'],
+['A program that waits for the agreed day and does it all by itself','Программа, которая сама ждёт назначенного дня и всё делает']
 ]
 const ahead=[
 ['Registration of real firms','Регистрация настоящих фирм'],
-['Clearing by itself on the agreed day: today it is started with a button','Запуск сам собой в назначенный день: сейчас зачёт запускают кнопкой'],
+['A server that runs the program round the clock','Сервер, на котором программа работает круглые сутки'],
 ['Managing a group: invite, accept, leave','Управление группой: пригласить, принять, выйти'],
 ['Filling the wallet with real money','Пополнение кошелька настоящими деньгами'],
 ['Connection to accounting programs','Связь с бухгалтерскими программами']

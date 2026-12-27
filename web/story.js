@@ -31,6 +31,9 @@ groupLead:['<strong>IBITI Loop is for firms that buy from each other all the tim
 again:['↻ And so again every month','↻ И так снова каждый месяц'],
 secretTitle:['The main secret: in here nobody can trick the others','Главный секрет: схитрить здесь не получится'],
 secretLimit:['And if somebody does not pay what is left? The program cannot force them. But the debt stays written down, and it cannot be hidden.','А если кто-то не заплатит остаток? Заставить его программа не может. Но долг останется записан, и спрятать его не выйдет.'],
+monthTitle:['See it: the day comes, and nobody presses anything','Посмотрите: день наступает, и никто ничего не нажимает'],
+monthLead:['Anna, Jessica and John sign their bills and agree on 12 January. <strong>Then the program waits for that day, clears the circle and pays what is left.</strong>','Анна, Джессика и Джон подписывают счета и договариваются о 12 января. <strong>Дальше программа сама ждёт этого дня, убирает круг и платит остаток.</strong>'],
+monthProof:['On this page the program runs in your browser. <strong>It works without a browser too:</strong> we ran it as a program of its own through eight cases, also with a permission taken back, a changed bill and too little money. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">All eight, with receipts</a>','На этой странице программа работает в вашем браузере. <strong>Без браузера она работает тоже:</strong> мы прогнали её отдельно через восемь случаев, в том числе когда разрешение забрали, счёт изменился и денег не хватило. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">Все восемь, с чеками</a>'],
 whoTitle:['Who needs this?','Кому это нужно?'],
 fact:['<strong>It already works in real life.</strong> In Slovenia the state clears such circles every month. In 2025 about €58 million of debt went away like that (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to people who have no such office.<br>And Anna is not alone: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни это уже работает.</strong> В Словении такие круги каждый месяц гасит государство. В 2025 году так исчезло около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это тем, у кого такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -82,7 +85,7 @@ const who=[
 const why=[
 [['You say yes once','Сказал «да» один раз'],['No collecting signatures every month. One is on holiday, the others do not wait.','Не нужно каждый месяц собирать подписи. Один уехал в отпуск, остальные не ждут.']],
 [['Nobody cheats','Никто не подменит'],['Everybody sees the amounts, and nobody can change them in secret. We never hold your money.','Суммы видят все, и тайком их не изменить. А чужих денег мы не держим.']],
-[['Almost free','Почти бесплатно'],['Writing down three bills: about 9 cents. Clearing the circle: less than a cent.','Записать три счёта: около 9 центов. Погасить круг: меньше цента.']]
+[['Almost free','Почти бесплатно'],['Writing down three bills: about 10 cents. Clearing the circle: less than a cent.','Записать три счёта: около 10 центов. Погасить круг: меньше цента.']]
 ]
 const honest=[
 ['It is test money. There are no real customers and no security audit yet.','Деньги тестовые. Настоящих клиентов и проверки безопасности пока нет.'],
@@ -202,7 +205,7 @@ function render(){
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://testnet.steexp.com/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
-  drawScene();drawSteps();drawTry();drawWhat();drawGroup();drawOwn(true);drawDates()
+  drawScene();drawSteps();drawTry();drawWhat();drawGroup();drawMonth();drawOwn(true);drawDates()
 }
 function loadLive(){
   if(window.IBITILive)return Promise.resolve()

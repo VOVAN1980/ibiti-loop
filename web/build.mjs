@@ -22,8 +22,8 @@ const examples=[cafe,batch,JSON.parse(read('ring30.json'))].map(({before,plan,lo
 const {before,seed,now}=JSON.parse(read('network30.json'))
 const native=JSON.parse(read('native-result.json'))
 const ledger=JSON.parse(read('ledger.json'))
-const live=JSON.parse(read('../deployments/runs/live.json')),early=JSON.parse(read('../deployments/runs/early.json')),forgive=JSON.parse(read('../deployments/runs/forgive.json'))
-if([live,early,forgive].some(run=>run.contract!==ledger.contract))throw Error('Runs of another contract')
+const live=JSON.parse(read('../deployments/runs/live.json')),early=JSON.parse(read('../deployments/runs/early.json')),forgive=JSON.parse(read('../deployments/runs/forgive.json')),auto=JSON.parse(read('../deployments/runs/auto.json'))
+if([live,early,forgive,auto].some(run=>run.contract!==ledger.contract))throw Error('Runs of another contract')
 if(native.wasmHash&&ledger.wasmHash!==native.wasmHash)throw Error('Different WASM builds. Refresh the local probe.')
 const data=values=>'const {'+Object.keys(values)+'}='+JSON.stringify(values).replaceAll('<','\\u003c')+';'
 const page=(out,template,style,...logic)=>fs.writeFileSync(out,read(template).replace('<!--style-->',()=>read(style)).replace('/*logic*/',()=>logic.join('\n')))
@@ -33,7 +33,7 @@ const portrait=name=>'data:image/webp;base64,'+fs.readFileSync('art/'+name+'.web
 const faces=Object.fromEntries(['anna','jessica','john'].flatMap(who=>['worry','happy'].map(mood=>[who+'-'+mood,portrait(who+'-'+mood)])))
 const {altered,repeat}=ledger.runs.cafe
 page('index.html','story.html','story.css',
-  data({liveVersion:createHash('sha256').update(read('live.js')).digest('hex').slice(0,8),faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx,forgive:forgive.refusedForgiving.tx}}),read('solver.js'),read('own.js'),read('story.js'),read('phone.js'),read('what.js'),read('group.js'),read('play.js'))
+  data({liveVersion:createHash('sha256').update(read('live.js')).digest('hex').slice(0,8),faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx,forgive:forgive.refusedForgiving.tx,auto:auto.dayCame.cleared.tx}}),read('solver.js'),read('own.js'),read('story.js'),read('phone.js'),read('what.js'),read('group.js'),read('month.js'),read('play.js'))
 fs.writeFileSync('index.html',read('index.html').replace('art:film',()=>portrait('film')))
 
 // receipt.html: one transaction in plain words, read from Stellar by the visitor's browser.

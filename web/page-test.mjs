@@ -12,11 +12,11 @@ function open(language='#en',search=''){
     setAttribute(k,v){this.attributes[k]=v},getAttribute(k){return this.attributes[k]??'M0 0'},scrollIntoView(){},focus(){},beginElement(){},append(){},
     getBoundingClientRect:()=>({top:0,bottom:100}),querySelector:()=>element()})
   const $=id=>{assert(ids.has(id)||/^why\d$/.test(id),'no element #'+id);return elements[id]??=element()}
-  const world={$,location:{hash:language,search},navigator:{languages:['en']},innerWidth:1200,innerHeight:900,history:{replaceState(){}},setTimeout,clearTimeout,console,AbortController,
+  const world={$,location:{hash:language,search},navigator:{languages:['en']},innerWidth:1200,innerHeight:900,history:{replaceState(){}},setTimeout,clearTimeout,setInterval,clearInterval,console,AbortController,
     matchMedia:()=>({matches:true}),IntersectionObserver:class{observe(){}},
     document:{documentElement:{},head:{append(){}},getElementById:$,createElementNS:element,querySelector:element,querySelectorAll:()=>[]}}
   world.window=world
-  vm.runInNewContext(script+';Object.assign(window,{own,run,when,me})',world)
+  vm.runInNewContext(script+';Object.assign(window,{own,run,when,me,month})',world)
   const type=(row,key,value)=>$('ownRows').oninput({target:{closest:()=>({dataset:{row}}),dataset:{k:key},value}})
   const paste=(row,text)=>$('ownRows').onpaste({target:{closest:()=>({dataset:{row}})},clipboardData:{getData:()=>text},preventDefault(){}})
   return Object.assign(world,{type,paste})
@@ -28,7 +28,7 @@ test('starts in both languages, the example has two circles',()=>{
 test('every step says something, in both languages',()=>{
   for(const language of ['#en','#ru']){
     const p=open(language)
-    for(const id of ['steps','ownSteps','datesSteps']){
+    for(const id of ['steps','ownSteps','datesSteps','monthSteps']){
       const lines=[...p.$(id).innerHTML.matchAll(/<strong>(.*?)<\/strong><p>(.*?)<\/p>/g)]
       assert(lines.length>2)
       for(const [,title,detail] of lines)assert(title.length>9&&detail.length>4,id+': '+title+' / '+detail)
@@ -48,6 +48,7 @@ test('no sum without an owner: every picture says how much each person has',()=>
   const p=open(),purses=id=>[...p.$(id).innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
   assert.deepEqual(purses('people'),['$30','$0','$0'])
   assert.deepEqual(purses('datesPicture'),['$500','$0'])
+  assert.deepEqual(purses('monthPicture'),['$30','$0','$0'])
   assert.deepEqual(purses('t_people'),['$30','$0','$0'])
   assert.deepEqual(purses('ownPicture'),['$0','$0','$120','$0']) // Baker, Farmer, Mechanic, Tailor
   assert.match(p.$('ownResult').innerHTML,/the mechanic pays it from the till/)
@@ -138,6 +139,36 @@ test('Anna’s phone: nothing goes on before a tap, and “No” stops it',async
   press('start');await wait();press('no');await wait()
   assert.match(screen(),/You tapped/)
   assert.equal(signed.length,3)
+})
+test('the month: the calendar follows the ledger, and only a finished month is a success',async()=>{
+  const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'d'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80)),day=()=>/class="now[^"]*"><rect[^>]*><text[^>]*>(\d+)</.exec(p.$('calendar').innerHTML)?.[1]
+  assert.equal(day(),undefined)
+  assert.match(p.$('monthRun').textContent,/Sign and wait for 12 January/)
+  let go,seen=[]
+  const round=last=>async(step,solve)=>{
+    assert.equal(typeof solve,'function')
+    const now=5000 // the ledger's clock, far from ours
+    step('opened',{tx,now,start:now-4*2,day:2,first:now+14,length:20,seconds:9});seen.push(day())
+    step('refused',{tx,code:18,seconds:14})
+    assert.match(p.$('monthSteps').innerHTML,/Refused! They agreed on 12 January/)
+    await new Promise(r=>go=r)
+    step('cleared',{tx,open:[30,10,0,500],seconds:40});seen.push(day())
+    step('paid',{tx,open:last,seconds:60});seen.push(day())
+  }
+  p.IBITILive={month:round([0,0,0,500])}
+  p.$('monthRun').onclick();await wait()
+  assert.equal(p.$('monthRun').disabled,true)
+  assert.match(p.$('monthHead').textContent,/Days until the clearing: [67]/)
+  go();await wait()
+  assert.deepEqual(seen,['5','12','13'])
+  assert.equal(p.month.state,'done')
+  assert.match(p.$('monthCaption').textContent,/Nobody pressed anything/)
+  assert.deepEqual([...p.$('monthPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$0','$20','$10'])
+  p.IBITILive.month=round([0,0,0,0]) // the debt of summer must stay
+  p.$('monthRun').onclick();await wait();go();await wait()
+  assert.equal(p.month.state,'failed')
+  assert.match(p.$('monthProblem').innerHTML,/Our recorded clearing/)
+  assert.doesNotMatch(p.$('monthCaption').textContent,/even/)
 })
 test('a name is only text',()=>{
   const p=open()

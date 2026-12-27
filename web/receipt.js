@@ -18,6 +18,9 @@ settle:[['The same amount came off every bill of the circle, all at once.','Со
 settle_batch:[['Several circles of bills were cleared, all at once.','Несколько кругов счетов погашены сразу.']],
 finish:[['The circles were cleared and the rest was paid, all at once.','Круги погашены, и остаток заплачен, всё сразу.']],
 pay:[['A bill was paid.','Счёт оплачен.']],
+collect:[['The rest was paid from the debtor’s own wallet, as allowed beforehand. Nobody had to press anything.','Остаток заплачен из кошелька того, кто должен, с его заранее данного разрешения. Нажимать ничего не пришлось.'],['Somebody tried to collect a debt too early or without permission, and was refused.','Кто-то пробовал списать долг раньше времени или без разрешения, но ему отказали.']],
+approve:[['A firm allowed its debts to be paid from its wallet, up to a limit.','Фирма разрешила платить её долги из её кошелька, но не больше предела.']],
+revoke:[['A firm took its permission back.','Фирма забрала своё разрешение.']],
 allow:[['A firm gave its permission.','Фирма дала своё согласие.']],
 write_off:[['A debt was forgiven by the one who waited for the money.','Долг простил тот, кому были должны.'],['Somebody tried to wipe out their own debt, and was refused.','Кто-то хотел стереть свой собственный долг, но ему отказали.']],
 accept:[['A bill was confirmed by the one who owes.','Тот, кто должен, подтвердил счёт.'],['Somebody tried to confirm a bill with another amount, and was refused.','Кто-то пробовал подтвердить счёт с другой суммой, но ему отказали.']]
@@ -75,8 +78,9 @@ function draw(){
     row(tr('Address','Адрес'),'<code>'+esc(account.account_id)+'</code>')+row(tr('Money on it','Деньги на нём'),account.balances.map(b=>amount(b.balance,b.asset_code)).join('<br>'))+'</dl>'+elsewhere()
   else{
     const call=operations.find(o=>o.type==='invoke_host_function'),name=call?.parameters?.[1]?.type==='Sym'?atob(call.parameters[1].value).slice(8).replace(/\0/g,''):''
-    const ours=contractOf(call?.parameters?.[0]),said=ours&&words[name]?.[tx.successful?0:1]
-    const moved=tx.successful?operations.flatMap(o=>o.asset_balance_changes??[]).filter(c=>c.type==='transfer'):[]
+    const ours=contractOf(call?.parameters?.[0]),moved=tx.successful?operations.flatMap(o=>o.asset_balance_changes??[]).filter(c=>c.type==='transfer'):[]
+    // The program of the clearing day uses the same function as a group, but without payments.
+    const said=ours&&words[name==='finish'&&!moved.length?'settle':name]?.[tx.successful?0:1]
     $('slip').innerHTML='<p class="stampBig '+(tx.successful?'yes':'no')+'">'+(tx.successful?'✓ '+tr('SUCCESSFUL','УСПЕШНО'):'✕ '+tr('REFUSED','ОТКАЗАНО'))+'</p><h1>'+(said?tr(...said):tx.successful?tr('This transaction went through.','Эта операция прошла.'):tr('This transaction was refused.','В этой операции отказано.'))+'</h1><dl>'+
       row(tr('Money moved','Переведено денег'),moved.length?moved.map(c=>amount(c.amount,c.asset_code)+' <small>'+small(esc(c.from))+' → '+small(esc(c.to))+'</small>').join('<br>'):'<b>$0</b>'+(tx.successful?'':' '+tr('Nothing changed on any bill.','Ни один счёт не изменился.')))+
       row(tr('When','Когда'),new Date(tx.created_at).toLocaleString(ru?'ru-RU':'en-GB',{dateStyle:'long',timeStyle:'medium'}))+

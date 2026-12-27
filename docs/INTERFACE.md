@@ -4,8 +4,8 @@ Source of truth: `contracts/loop/src/lib.rs`, `contracts/loop/src/types.rs`.
 
 | | |
 |---|---|
-| Contract | `CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH` |
-| Sign-up helper | `CDMU3MYWW7WB4PHPTLCLQ6DZCGQOO6QTVQFS3GSWPM6O4KKTHIKFFRVE`, `contracts/round` |
+| Contract | `CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G` |
+| Sign-up helper | `CA67CZZCKA3FLMW7AXYMWSSVUE7XGLVYKQ3O33XYQEOUKPEECHDWNHYB`, `contracts/round` |
 | Finishing helper | `CAOQZOQDNNCS2LO6IMHNUGSM7PLMYYHX3AWMMR3Z5FOIROUTJBLLZ7EJ`, `contracts/finish` |
 | Network | Testnet, RPC `https://soroban-testnet.stellar.org` |
 | Machine-readable | `deployments/testnet.json`, `deployments/runs/*.json` |
@@ -30,9 +30,11 @@ contract. There is no way to submit altered amounts.
 | `write_off(id, amount)` | creditor (paid elsewhere or forgiven) | |
 | `pay(id, amount)` | debtor, moves real tokens to the creditor | |
 | `allow(firm, asset, max_shift: u64, expires_at: u64)` | firm | |
+| `allow_on(firm, asset, max_shift, expires_at, schedule: Schedule)` | firm; `Schedule { first: u64, every: u64, length: u64 }` | |
 | `revoke(firm, asset)` | firm | |
 | `settle(ids: Vec<BytesN<32>>)` | nobody, any fee payer | amount taken off each invoice |
 | `settle_batch(loops: Vec<Vec<BytesN<32>>>)` | nobody, all or nothing | amount of each loop |
+| `collect(ids)` | nobody, any fee payer; uses the allowance the debtor gave to the contract | all or nothing, in order |
 | `invoice(id)`, `invoices(ids)`, `position(firm, asset)`, `consent(firm, asset)` | view | `invoices` takes at most 50 ids |
 
 Loop order: `ids[i].creditor == ids[i+1].debtor`, the last closes on the first.
@@ -72,13 +74,33 @@ and P the invoice it is freed from (money it owes):
 With `max_shift = 0` a firm never swaps earlier money for later money: a loop nets
 once all its invoices are due, or if they share one due date.
 
+## 3a. Clearing days and paying the rest
+
+`allow` permits netting at any time. `allow_on` permits it only while
+
+    now >= first  and  (now - first) mod every < length
+
+`every = 0` means one day that does not come again. Outside its days nobody can net a
+firm's invoices, whoever calls: error 18. In a loop every firm's own days count.
+
+`collect(ids)` moves the whole open amount of each invoice from the debtor to the
+creditor with the token's `transfer_from`. It needs, for each invoice:
+
+- status Active, and a valid permission of the debtor with agreed days
+- `due <= end` of the debtor's latest clearing day that is over, and today is none
+- the permission and the invoice were both in place when that day began: `since` of the
+  invoice is set by `accept` and by `lift_dispute`, `since` of the permission by `allow_on`
+- an allowance of the debtor for the contract: `approve(debtor, loop contract, limit, until)`
+
+Otherwise error 20, 13 or 5, or the token's own refusal, and nothing changes.
+
 ## 4. Errors
 
 1 InvoiceNotFound, 2 AmountNotPositive, 3 SelfInvoice, 4 TermsMismatch,
 5 WrongStatus, 6 NotAParty, 7 NotTheDisputer, 8 AmountExceedsOpen,
 9 BadLoopLength, 10 LoopNotClosed, 11 AssetMismatch, 12 RepeatedFirm,
 13 NoConsent, 14 MaturityShift, 15 ConsentAlreadyExpired, 16 DuplicateInvoice,
-17 PageTooLong.
+17 PageTooLong, 18 NotClearingDay, 19 BadSchedule, 20 NotPaymentDay.
 
 ## 5. File format
 
@@ -116,10 +138,10 @@ to `target/loop-check/`; `node check/check.mjs target/loop-check/cafe.json`.
 
 | Run | Firms | Debt before | After | Money moved by netting | CPU instructions | Entries written | Fee, XLM |
 |---|---|---|---|---|---|---|---|
-| `cafe` | 3 | 2,950 | 40 | 0 | 2.2 M | 6 | 0.0014 |
-| `ring30`, one loop | 30 | 34,350 | 4,350 | 0 | 24.7 M | 60 | 0.0127 |
-| `batch30`, ten loops | 30 | 34,350 | 4,350 | 0 | 23.7 M | 60 | 0.0132 |
-| `network30`, 42 overlapping loops | 30 | 139,528 | 64,691 | 0 | 171 M in 4 transactions | 253 | 0.0594 |
+| `cafe` | 3 | 2,950 | 40 | 0 | 2.3 M | 6 | 0.0014 |
+| `ring30`, one loop | 30 | 34,350 | 4,350 | 0 | 25.4 M | 60 | 0.0128 |
+| `batch30`, ten loops | 30 | 34,350 | 4,350 | 0 | 24.3 M | 60 | 0.0132 |
+| `network30`, 42 overlapping loops | 30 | 139,528 | 64,691 | 0 | 177 M in 4 transactions | 253 | 0.0598 |
 
 The first three are one transaction each. `check.mjs` accepts the ledger state
 of all four. 74,837 is the mathematical maximum for `network30` without creating new debts.
@@ -136,6 +158,7 @@ Evidence in `deployments/runs/`, in `cafe.json` where no other file is named:
 - money due today against a debt due in 180 days, refused with error 14:
   `deployments/runs/early.json`
 - the last $40 of debt paid with $30 of cash: `remainderPaidInCash`
+- the agreed day, eight cases with their receipts: `deployments/runs/auto.json`
 - circles and leftovers in one transaction, $1,260 to $0 with $120 of cash:
   `deployments/runs/group.json`
 

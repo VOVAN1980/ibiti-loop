@@ -1,5 +1,7 @@
 use soroban_sdk::{contractevent, Address, BytesN, Vec};
 
+use crate::Schedule;
+
 #[contractevent]
 pub struct Proposed {
     #[topic]
@@ -46,6 +48,7 @@ pub struct ConsentSet {
     pub asset: Address,
     pub max_shift: u64,
     pub expires_at: u64,
+    pub schedule: Schedule,
 }
 
 #[contractevent]
