@@ -124,8 +124,11 @@ fieldset:disabled{opacity:.75}
 #ownResult button,.note button{border:2px solid var(--blue);color:var(--blue);border-radius:12px;font-weight:700;padding:9px 16px;margin-top:10px}
 #ownResult button:hover{background:#edf2ff}.note button{border-color:var(--mint);color:var(--mint);display:block}
 #datesPicture .when rect{stroke:none}
-#datesPicture .today rect{fill:#c6392b}#datesPicture .later rect{fill:#5b6b88}
+#datesPicture .today .when rect{fill:#c6392b}#datesPicture .later .when rect{fill:#8a97ae}
 #datesPicture .when text{font-size:18px;font-weight:750;fill:#fff}
+#datesPicture .later .bills rect{stroke:#9aa7bf}#datesPicture .later .bills text{fill:#6a768c}#datesPicture .crossed .bills text{fill:#7b879d}#datesPicture .cross{stroke:#c22f22;stroke-width:6;stroke-linecap:round}
+#datesPicture .rent rect{fill:#fff1ef;stroke:#c6392b;stroke-width:3;stroke-dasharray:7 5}#datesPicture .rent text{font-size:19px;font-weight:750;fill:#a3271b}#datesPicture .rent.paid rect{fill:#e2fbf2;stroke:#159574;stroke-dasharray:none}#datesPicture .rent.paid text{fill:var(--green)}
+.rule{margin:16px 0 0;color:var(--ink)}
 #datesPicture .say rect,#datesPicture .say path{fill:#e9eefc}
 #datesPicture .say text{font-size:20px;font-weight:650}
 #datesPicture .no rect{fill:#fff;stroke:#c22f22;stroke-width:5}#datesPicture .no text{font-size:32px;font-weight:850;fill:#c22f22}
@@ -198,7 +201,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:
 body{font-size:16px}.cards.four,.cards.three{grid-template-columns:1fr}
 .scene .name{font-size:26px}.scene .purse,.scene .small,.scene .has{font-size:22px}.bills text{font-size:29px}.scene svg{margin-top:12px}#chain .name{font-size:28px}#chain .does text{font-size:24px}h1{font-size:27px;letter-spacing:-1px}
 .card.block{padding:22px 18px}.play{padding:20px 18px 14px}.block{margin-top:32px}
-.form{order:-1}#ownPicture .who{font-size:25px}#ownPicture .bills text{font-size:26px}#ownResult{padding:4px 14px 18px}#datesPicture .say text{font-size:23px}#datesPicture .when text{font-size:21px}.under{font-size:16px}
+.form{order:-1}#ownPicture .who{font-size:25px}#ownPicture .bills text{font-size:26px}#ownResult{padding:4px 14px 18px}#datesPicture .say text{font-size:21.5px}#datesPicture .when text{font-size:21px}#datesPicture .rent text{font-size:21px}.under{font-size:16px}
 .hero p{font-size:16px;margin-top:8px}.caption{font-size:16.5px;padding:4px 14px 14px;min-height:0}.stage{gap:12px}
 }
 

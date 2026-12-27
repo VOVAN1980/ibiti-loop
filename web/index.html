@@ -125,8 +125,11 @@ fieldset:disabled{opacity:.75}
 #ownResult button,.note button{border:2px solid var(--blue);color:var(--blue);border-radius:12px;font-weight:700;padding:9px 16px;margin-top:10px}
 #ownResult button:hover{background:#edf2ff}.note button{border-color:var(--mint);color:var(--mint);display:block}
 #datesPicture .when rect{stroke:none}
-#datesPicture .today rect{fill:#c6392b}#datesPicture .later rect{fill:#5b6b88}
+#datesPicture .today .when rect{fill:#c6392b}#datesPicture .later .when rect{fill:#8a97ae}
 #datesPicture .when text{font-size:18px;font-weight:750;fill:#fff}
+#datesPicture .later .bills rect{stroke:#9aa7bf}#datesPicture .later .bills text{fill:#6a768c}#datesPicture .crossed .bills text{fill:#7b879d}#datesPicture .cross{stroke:#c22f22;stroke-width:6;stroke-linecap:round}
+#datesPicture .rent rect{fill:#fff1ef;stroke:#c6392b;stroke-width:3;stroke-dasharray:7 5}#datesPicture .rent text{font-size:19px;font-weight:750;fill:#a3271b}#datesPicture .rent.paid rect{fill:#e2fbf2;stroke:#159574;stroke-dasharray:none}#datesPicture .rent.paid text{fill:var(--green)}
+.rule{margin:16px 0 0;color:var(--ink)}
 #datesPicture .say rect,#datesPicture .say path{fill:#e9eefc}
 #datesPicture .say text{font-size:20px;font-weight:650}
 #datesPicture .no rect{fill:#fff;stroke:#c22f22;stroke-width:5}#datesPicture .no text{font-size:32px;font-weight:850;fill:#c22f22}
@@ -199,7 +202,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:
 body{font-size:16px}.cards.four,.cards.three{grid-template-columns:1fr}
 .scene .name{font-size:26px}.scene .purse,.scene .small,.scene .has{font-size:22px}.bills text{font-size:29px}.scene svg{margin-top:12px}#chain .name{font-size:28px}#chain .does text{font-size:24px}h1{font-size:27px;letter-spacing:-1px}
 .card.block{padding:22px 18px}.play{padding:20px 18px 14px}.block{margin-top:32px}
-.form{order:-1}#ownPicture .who{font-size:25px}#ownPicture .bills text{font-size:26px}#ownResult{padding:4px 14px 18px}#datesPicture .say text{font-size:23px}#datesPicture .when text{font-size:21px}.under{font-size:16px}
+.form{order:-1}#ownPicture .who{font-size:25px}#ownPicture .bills text{font-size:26px}#ownResult{padding:4px 14px 18px}#datesPicture .say text{font-size:21.5px}#datesPicture .when text{font-size:21px}#datesPicture .rent text{font-size:21px}.under{font-size:16px}
 .hero p{font-size:16px;margin-top:8px}.caption{font-size:16.5px;padding:4px 14px 14px;min-height:0}.stage{gap:12px}
 }
 
@@ -316,7 +319,7 @@ a.brand{color:inherit;text-decoration:none}
 <p class="under" data-t="datesLead"></p>
 <div class="stage">
 <article class="card scene">
-<svg id="datesPicture" viewBox="0 48 640 322" role="img" aria-labelledby="datesAlt"></svg>
+<svg id="datesPicture" viewBox="0 48 640 392" role="img" aria-labelledby="datesAlt"></svg>
 <p id="datesCaption" class="caption" aria-live="polite"></p>
 </article>
 <article class="card play">
@@ -327,6 +330,7 @@ a.brand{color:inherit;text-decoration:none}
 <ol id="datesSteps" class="steps"></ol>
 </article>
 </div>
+<p class="under rule" data-t="datesRule"></p>
 </section>
 
 <section class="block">
@@ -565,8 +569,9 @@ ownLead:['Change any name or amount, or start again from zero. Invented names ar
 ownFrom:['Who owes','Кто должен'],
 ownTo:['To whom','Кому'],
 ownSum:['How much','Сколько'],
-datesTitle:['“We are even!” Not so fast.','«Мы в расчёте!» Не так быстро.'],
-datesLead:['John has $500 and owes them to Jessica <strong>today</strong>. She has nothing. She owes him $500 too, but only <strong>in half a year</strong>. Cancel both, and John keeps his $500, while Jessica is left without the money she needs today. <strong>Our contract says no, unless she agrees herself.</strong> We read five similar projects. None has this rule in its contract.','У Джона есть $500, и он должен отдать их Джессике <strong>сегодня</strong>. У неё пусто. Она тоже должна ему $500, но только <strong>через полгода</strong>. Если всё зачеркнуть, Джон оставит $500 себе, а Джессика останется без денег, которые нужны ей сегодня. <strong>Наш контракт говорит «нет», пока она сама не согласится.</strong> Мы изучили пять похожих проектов. Ни у одного такого правила в контракте нет.'],
+datesTitle:['Sly John: “Let’s cross both out!”','Хитрый Джон: «Давай зачеркнём!»'],
+datesLead:['<strong>Today</strong> John has to give Jessica $500 for flyers. She needs them today, to pay her rent. <strong>In summer</strong> she has to give him $500 for deliveries. John wants to cross out both bills now. Then he keeps his $500, and she cannot pay the rent.','<strong>Сегодня</strong> Джон должен отдать Джессике $500 за листовки. Они нужны ей сегодня: платить за аренду. <strong>Летом</strong> она должна отдать ему $500 за доставку. А Джон хочет зачеркнуть оба счёта прямо сейчас. Тогда $500 останутся у него, а ей нечем платить за аренду.'],
+datesRule:['<strong>Our contract does not let him, unless Jessica agrees herself.</strong> We read five similar projects. None has this rule in its contract.','<strong>Наш контракт не даёт так сделать, пока Джессика сама не согласится.</strong> Мы изучили пять похожих проектов. Ни у одного такого правила в контракте нет.'],
 whoTitle:['Who needs this, and what do they get?','Кому это нужно и что это даёт?'],
 fact:['<strong>The idea works in real life.</strong> In Slovenia a state office clears such circles every month. In 2025 about 1,000 firms a month sent in their bills, and about €58 million of debt was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to groups that have no such office.<br>And it is not only Anna: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея уже работает.</strong> В Словении такие круги каждый месяц гасит государственная служба. В 2025 году около 1 000 фирм в месяц подавали свои счета, и погашено около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это группам, у которых такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -1191,31 +1196,33 @@ $('ownRun').onclick=async()=>{
 const when={state:'idle',steps:{}}
 const dateSteps=['opened','refused','agreed','netted']
 const dateText={
-opened:[['Both bills are written down','Оба счёта записаны'],['John owes $500 today, Jessica $500 in half a year.','Джон должен $500 сегодня, Джессика $500 через полгода.']],
-refused:[['John tries to cancel them','Джон пробует их зачеркнуть'],['Refused! Jessica did not agree to wait.','Отказано! Джессика не соглашалась ждать.'],['Let us see what the contract says.','Посмотрим, что ответит контракт.']],
-agreed:[['Jessica changes her mind and signs','Джессика передумала и подписывает'],['It is her money, so only she can say yes. Her yes lasts 30 days, and she can take it back.','Это её деньги, поэтому «да» может сказать только она. Согласие действует 30 дней, его можно отозвать.']],
-netted:[['John tries again','Джон пробует ещё раз'],['Now it works. Both bills are closed.','Теперь получилось. Оба счёта закрыты.'],['And now, with her yes?','А теперь, с её согласием?']]
+opened:[['Both bills are written down','Оба счёта записаны'],['John pays today, Jessica pays in summer.','Джону платить сегодня, Джессике летом.']],
+refused:[['John tries to cross both out','Джон пробует зачеркнуть оба'],['Refused! Jessica needs her money today.','Отказано! Деньги нужны Джессике сегодня.'],['Let us see what the contract says.','Посмотрим, что ответит контракт.']],
+agreed:[['Now Jessica agrees herself','Теперь Джессика согласна сама'],['Another customer paid her, and the rent is paid. Her yes lasts 30 days, and she can take it back.','Ей заплатил другой клиент, и аренда уже оплачена. Согласие действует 30 дней, его можно отозвать.'],['Only she can say yes.','Сказать «да» может только она.']],
+netted:[['John tries again','Джон пробует ещё раз'],['Now it works. Both bills are crossed out.','Теперь можно. Оба счёта зачёркнуты.'],['And now, with her yes?','А теперь, с её согласием?']]
 }
 const dateCaptions={
-idle:['Is that fair? Jessica needs the money today. Her own debt can wait for half a year.','Разве это справедливо? Деньги нужны Джессике сегодня, а свой долг она должна вернуть только через полгода.'],
-opened:['Now John tries to cancel both bills…','Сейчас Джон попробует зачеркнуть оба счёта…'],
-refused:['The contract said no. John still has to give his $500 to Jessica today.','Контракт сказал «нет». Джон по-прежнему должен отдать Джессике свои $500 сегодня.'],
-agreed:['Jessica signed: “I agree to this.” John may try again.','Джессика подписала: «Я согласна». Джон может попробовать ещё раз.'],
-netted:['John keeps his $500, and Jessica owes him nothing any more. Only because she said yes.','Джон оставил свои $500 себе, а Джессика ему больше ничего не должна. Только потому, что она сказала «да».']
+idle:['If both are crossed out, Jessica cannot pay her rent today.','Если зачеркнуть оба счёта, Джессике сегодня нечем платить за аренду.'],
+opened:['Now John tries to cross both out…','Сейчас Джон попробует зачеркнуть оба счёта…'],
+refused:['The contract said no. John has to give Jessica her $500 today.','Контракт сказал «нет». Джон должен отдать Джессике $500 сегодня.'],
+agreed:['Another customer paid Jessica, and she paid the rent. Now she can wait, and she says yes.','Джессике заплатил другой клиент, и она оплатила аренду. Теперь она может подождать и говорит «да».'],
+netted:['Both bills are crossed out, and nobody is hurt: Jessica agreed herself.','Оба счёта зачёркнуты, и никто не обижен: Джессика согласилась сама.']
 }
 function drawDates(){
-  const step=dateSteps.filter(n=>when.steps[n]).at(-1)??'idle',busy=when.state==='running',done=when.state==='done',closed=step==='netted'
-  const says={idle:[['We are even!','Мы в расчёте!'],['No! I need it today','Нет! Нужно сегодня']],refused:[['Oh…','Эх…'],['He must pay me today','Он заплатит мне сегодня']],agreed:[['Really?','Правда?'],['OK, now I agree','Ладно, я согласна']],netted:[['Thank you!','Спасибо!'],['Fine with me','Меня устраивает']]}
+  const step=dateSteps.filter(n=>when.steps[n]).at(-1)??'idle',busy=when.state==='running',done=when.state==='done',closed=step==='netted',rent=step==='agreed'||closed
+  const says={idle:[['Let’s cross both out!','Давай зачеркнём оба!'],['And my rent today?','А чем платить аренду?']],refused:[['Oh…','Эх…'],['Pay me today!','Плати сегодня!']],agreed:[['And now?','А теперь?'],['Rent is paid. I agree','Аренда есть. Согласна']],netted:[['Thank you!','Спасибо!'],['Fine with me','Меня устраивает']]}
   const [john,jessica]=says[step]??says.idle
-  const face=(x,key,name,mood,has)=> // John keeps his $500 in every case here: nothing is paid, bills are only cancelled
+  const face=(x,key,name,mood,has)=> // John keeps his $500 in every case here: nothing is paid, bills are only crossed out
     '<g transform="translate('+x+' 238)"><circle r="62" fill="'+(mood==='happy'?'#159574':'#f0a020')+'"/><image href="'+faces[key+'-'+mood]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="90" class="name">'+tr(...name)+'</text>'+pocket(money(has),has,115)+'</g>'
   const say=(x,words,tip)=>'<g class="say" transform="translate('+x+' 96)"><rect x="-138" y="-28" width="276" height="56" rx="18"/><path d="M'+(tip-14)+' 26h28l-14 24Z"/><text y="7">'+tr(...words)+'</text></g>'
-  const bill=(y,cls,label)=>'<g transform="translate(320 '+y+')"><g class="bills"><g class="'+(closed?'done':'')+'"><rect x="-58" y="-23" width="116" height="46" rx="14"/><text y="9">'+(closed?'✓ $0':'$500')+'</text></g></g><g class="when '+cls+'" transform="translate(0 '+(cls==='today'?-40:40)+')"><rect x="-96" y="-15" width="192" height="30" rx="8"/><text y="6">'+label+'</text></g></g>'
-  $('datesPicture').innerHTML='<title id="datesAlt">'+tr('John owes Jessica $500 today. Jessica owes John $500 in half a year.','Джон должен Джессике $500 сегодня. Джессика должна Джону $500 через полгода.')+'</title>'+
-    '<path class="way'+(closed?' done':'')+'" d="M176 208Q320 176 460 206"/><path class="way'+(closed?' done':'')+'" d="M464 276Q320 312 180 278"/>'+
+  // The bill of today is big and red, the one of summer is pale: it is far away.
+  const bill=(y,cls,label)=>'<g transform="translate(320 '+y+')" class="'+cls+(closed?' crossed':'')+'"><g class="bills"><rect x="-58" y="-23" width="116" height="46" rx="14"/><text y="9">$500</text></g>'+(closed?'<path class="cross" d="M-50 14L50 -14"/>':'')+'<g class="when" transform="translate(0 '+(cls==='today'?-40:40)+')"><rect x="-76" y="-15" width="152" height="30" rx="8"/><text y="6">'+label+'</text></g></g>'
+  $('datesPicture').innerHTML='<title id="datesAlt">'+tr('Today John has to give Jessica $500, she needs them for the rent. In summer she has to give him $500.','Сегодня Джон должен отдать Джессике $500, они нужны ей на аренду. Летом она должна отдать ему $500.')+'</title>'+
+    '<path class="way'+(closed?' done':'')+'" d="M176 208Q320 176 460 206"/><path class="way'+(closed?' done':' idle')+'" d="M464 276Q320 312 180 278"/>'+
     face(110,'john',['John','Джон'],step==='idle'||step==='opened'||closed?'happy':'worry',500)+face(530,'jessica',['Jessica','Джессика'],step==='idle'||step==='opened'?'worry':'happy',0)+
     say(146,john,-34)+say(494,jessica,34)+
-    bill(192,'today',tr('TODAY','СЕГОДНЯ'))+bill(296,'later',tr('IN 6 MONTHS','ЧЕРЕЗ ПОЛГОДА'))+
+    bill(192,'today',tr('TODAY','СЕГОДНЯ'))+bill(296,'later',tr('IN SUMMER','ЛЕТОМ'))+
+    '<g class="rent'+(rent?' paid':'')+'" transform="translate(530 398)"><rect x="-100" y="-29" width="200" height="58" rx="8"/><text y="-5">'+tr('RENT $500','АРЕНДА $500')+'</text><text y="19">'+(rent?tr('✓ paid','✓ оплачена'):tr('pay today!','платить сегодня!'))+'</text></g>'+
     (step==='refused'?'<g class="no" transform="translate(320 244) rotate(-7)"><rect x="-124" y="-33" width="248" height="66" rx="12"/><text y="12">'+tr('REFUSED','ОТКАЗАНО')+'</text></g>':'')
   $('datesCaption').textContent=tr(...dateCaptions[step])
   $('datesHead').textContent=done?tr('Her yes made the difference','Всё решило её «да»'):busy?tr('Happening right now','Происходит прямо сейчас'):tr('Let John try it','Пусть Джон попробует')
