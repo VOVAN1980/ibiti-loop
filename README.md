@@ -27,6 +27,10 @@ firm that waits: an end to the waiting. Whoever runs the group: less cash needed
 for the same business. Stellar: everyday firms whose bills and payments are
 transactions on its network.
 
+**Two words that matter here.** *Cancel* or *clear*: the same sum comes off every bill of a
+circle, and nobody pays. That happens only on the agreed day. *Pay*: real money moves from
+one wallet to another. Anybody may do that on any day, also earlier.
+
 ## Check it in five minutes
 
 | | What you do | What you see |
@@ -55,10 +59,10 @@ seconds you see the story happen on Stellar Testnet, with a receipt for every pa
 Four more things to try on the same page:
 
 - **Nobody presses a button.** Anna, Jessica and John sign their bills and agree on
-  12 January. A calendar runs, two seconds a day. Somebody tries to clear the circle
-  before the day: **refused.** On the 12th the program clears it, on the 13th it pays
+  12 January. A calendar runs, two seconds a day. Somebody asks to cancel the debts
+  before the day: **refused.** On the 12th the program cancels them, on the 13th it pays
   the rest from their own wallets, as they allowed beforehand, up to $100. What Jessica owes John in summer stays.
-- **Anna's phone.** You are Anna. Confirm your bills, clear the circle, pay Jessica
+- **Anna's phone.** You are Anna. Confirm your bills, cancel the debts, pay Jessica
   $30: three taps, three real signatures on Testnet. The phone is a demonstration
   wallet drawn by the page. Its key is made in your browser for one round.
 - **Your own bills.** Type in who owes whom and how much, or paste three columns

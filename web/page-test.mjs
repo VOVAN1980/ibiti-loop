@@ -58,7 +58,7 @@ test('no sum without an owner: every picture says how much each person has',()=>
   assert.match(p.$('ownResult').innerHTML,/from own pocket: Mechanic \$120\. That is enough/)
   p.type(0,'sum','300')
   assert.match(p.$('ownResult').innerHTML,/Mechanic has \$120 and pays it/)
-  assert.match(p.$('ownResult').innerHTML,/Mechanic owes \$500 and gets \$380/)
+  assert.match(p.$('ownResult').innerHTML,/Mechanic owes \$500 and is owed \$380/)
 })
 test('start from zero empties the picture, also when the language changes',()=>{
   const p=open()
@@ -128,7 +128,7 @@ test('Anna’s phone: nothing goes on before a tap, and “No” stops it',async
   assert.deepEqual(signed,[])
   press('yes');await wait()
   assert.deepEqual(signed,['bills'])
-  assert.match(screen(),/2 \/ 3.*Clear the circle/s)
+  assert.match(screen(),/2 \/ 3.*Cancel the debts in the circle/s)
   press('yes');await wait()
   assert.deepEqual(signed,['bills','clear'])
   assert.match(p.$('t_people').innerHTML,/Anna = you/)
@@ -150,7 +150,7 @@ test('the month: the calendar follows the ledger, and only a finished month is a
     const now=5000 // the ledger's clock, far from ours
     step('opened',{tx,now,start:now-4*2,day:2,first:now+14,length:20,seconds:9});seen.push(day())
     step('refused',{tx,code:18,seconds:14})
-    assert.match(p.$('monthSteps').innerHTML,/Refused! They agreed on 12 January/)
+    assert.match(p.$('monthSteps').innerHTML,/Refused! They agreed to do that on 12 January/)
     await new Promise(r=>go=r)
     step('cleared',{tx,open:[30,10,0,500],seconds:40});seen.push(day())
     step('paid',{tx,open:last,seconds:60});seen.push(day())
@@ -158,17 +158,17 @@ test('the month: the calendar follows the ledger, and only a finished month is a
   p.IBITILive={month:round([0,0,0,500])}
   p.$('monthRun').onclick();await wait()
   assert.equal(p.$('monthRun').disabled,true)
-  assert.match(p.$('monthHead').textContent,/Days until the clearing: [67]/)
+  assert.match(p.$('monthHead').textContent,/Days until 12 January: [67]/)
   go();await wait()
   assert.deepEqual(seen,['5','12','13'])
   assert.equal(p.month.state,'done')
-  assert.match(p.$('monthCaption').textContent,/Nobody pressed anything/)
+  assert.match(p.$('monthCaption').textContent,/nobody pressed anything/)
   assert.deepEqual([...p.$('monthPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$0','$20','$10'])
   p.IBITILive.month=round([0,0,0,0]) // the debt of summer must stay
   p.$('monthRun').onclick();await wait();go();await wait()
   assert.equal(p.month.state,'failed')
-  assert.match(p.$('monthProblem').innerHTML,/Our recorded clearing/)
-  assert.doesNotMatch(p.$('monthCaption').textContent,/even/)
+  assert.match(p.$('monthProblem').innerHTML,/Our recorded run/)
+  assert.doesNotMatch(p.$('monthCaption').textContent,/nobody pressed/)
 })
 test('the short way: three buttons under the first story lead to blocks that exist',()=>{
   for(const language of ['#en','#ru']){
@@ -217,5 +217,5 @@ test('the live rounds end well, and a wrong answer is never shown as success',as
   assert.doesNotMatch(p.$('ownResult').innerHTML,/Everybody is even/)
   p.IBITILive.own=async()=>{throw Object.assign(Error('no answer'),{tx})}
   await p.$('ownRun').onclick()
-  assert.match(p.$('ownProblem').innerHTML,/The debts are cleared.*receipt\.html/)
+  assert.match(p.$('ownProblem').innerHTML,/The debts are cancelled.*receipt\.html/)
 })

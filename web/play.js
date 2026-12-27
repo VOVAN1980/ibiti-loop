@@ -115,9 +115,9 @@ function drawOwnResult(){
         (!cash?'':cash<plan.left?tr(' '+usd(plan.left)+' is left. Who pays it from own pocket: '+pockets+'. That is enough, the same money goes from hand to hand.',' Останется '+usd(plan.left)+'. Кто платит из своих: '+pockets+'. Этого хватит, одни и те же деньги пройдут через несколько рук.'):
           !own.touched?tr(' '+usd(plan.left)+' is left, and the mechanic pays it from the till.',' Останется '+usd(plan.left)+', их механик заплатит из своей кассы.'):one?tr(' '+usd(plan.left)+' is left. '+one.name+' has '+usd(one.sum)+' and pays it.',' Останется '+usd(plan.left)+'. Столько и лежит в кармане: '+one.name+' '+usd(one.sum)+'.'):tr(' '+usd(plan.left)+' is left. Who pays it from own pocket: '+pockets+'.',' Останется '+usd(plan.left)+'. Кто платит из своих: '+pockets+'.')))+'</p><ul>'+
     plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+usd(plan.cuts[i])+' on each bill','−'+usd(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+
-    payers.map(x=>'<li>'+tr(x.name+' owes '+usd(owes(x.p))+' and gets '+usd(gets(x.p))+'. The difference, ',x.name+': отдать '+usd(owes(x.p))+', получить '+usd(gets(x.p))+'. Разница ')+'<b>'+usd(x.sum)+'</b>'+tr(', is own money.',', это свои деньги.')+'</li>').join('')+
+    payers.map(x=>'<li>'+tr(x.name+' owes '+usd(owes(x.p))+' and is owed '+usd(gets(x.p))+'. The difference, ',x.name+': долг '+usd(owes(x.p))+', а ждёт '+usd(gets(x.p))+'. Разница, ')+'<b>'+usd(x.sum)+'</b>'+tr(', comes from this person’s own pocket.',', из своего кармана.')+'</li>').join('')+
     (plan.payments.length?'<li>'+tr('Then paid: ','Потом платят: ')+plan.payments.map(({bill,amount})=>esc(plan.names[plan.bills[bill].debtor])+' → '+esc(plan.names[plan.bills[bill].creditor])+' <b>'+usd(amount)+'</b>').join(', ')+'</li>':'')+
-    '<li class="most">'+(gone===plan.most?tr('Without cash, more is not possible. The program proves it.','Без денег больше убрать нельзя. Программа это доказывает.'):tr('The most possible without cash is '+usd(plan.most)+'.','Самое большее без денег: '+usd(plan.most)+'.'))+'</li></ul>'
+    '<li class="most">'+(gone===plan.most?tr('That is all that can be cancelled without money. The program has checked it.','Это всё, что можно убрать без денег. Программа это проверила.'):tr('The most that can be cancelled without money: '+usd(plan.most)+'.','Самое большее без денег: '+usd(plan.most)+'.'))+'</li></ul>'
   // Said before any other number: who has money at all, and where it comes from.
   $('ownMoney').innerHTML=!plan.loops.length||plan.tooMany?'':!payers.length?tr('Nobody here has any money. And nobody will need it!','Денег нет ни у кого. И они не понадобятся!'):
     own.touched?tr('Money: <b>'+pockets+'</b>, the others have nothing. We give this test money, just as much as is missing.','Деньги: <b>'+pockets+'</b>, у остальных пусто. Эти тестовые деньги даём мы, ровно столько, сколько не хватает.'):
@@ -143,7 +143,7 @@ function drawOwn(form){
   $('ownAdd').disabled=own.rows.length>=OWN.bills
   $('ownReset').textContent=own.touched?tr('Back to the example','Вернуть пример'):tr('Start from zero','Начать с нуля')
   $('ownRun').disabled=busy||!ready
-  $('ownRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Clear it live on Stellar','Погасить вживую в Stellar')
+  $('ownRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Cancel the debts live on Stellar','Убрать долги вживую в Stellar')
   $('ownNote').innerHTML=(own.message?'<p class="tell">'+tr(...own.message)+'</p>':'')+'<p>'+(
     done?tr('Done in '+own.seconds+' seconds. Stellar confirmed: in this test nobody owes anybody anything.','Готово за '+own.seconds+' с. Stellar подтвердил: в этой пробе все долги закрыты, никто никому не должен.')+'</p>':
     plan.tooMany?tooMany()+'</p>':
@@ -153,7 +153,7 @@ function drawOwn(form){
     tr('Free. No wallet. About 20 seconds. Test money: no real money moves, and real debts stay as they are.','Бесплатно. Без кошелька. Около 20 секунд. Деньги тестовые: настоящие не двигаются, и настоящие долги остаются как есть.')+'</p>')
   $('ownSteps').innerHTML=stepList(ownSteps,ownText,own)
   $('ownProblem').hidden=own.state!=='failed'
-  $('ownProblem').innerHTML=own.tx?tr('The debts are cleared. Only our last question to Stellar got no answer. ','Долги погашены. Только на наш последний вопрос Stellar не ответил. ')+receipt(own.tx,tr('Receipt','Чек')):esc(tr(...silent)+(own.error??''))
+  $('ownProblem').innerHTML=own.tx?tr('The debts are cancelled. Only our last question to Stellar got no answer. ','Долги погашены. Только на наш последний вопрос Stellar не ответил. ')+receipt(own.tx,tr('Receipt','Чек')):esc(tr(...silent)+(own.error??''))
   drawOwnResult()
   return drawOwnPicture()
 }

@@ -7,7 +7,7 @@ const me={state:'idle',mode:'phone',steps:{},seconds:0,balance:null,ask:'',tap:n
 // What the picture says here instead of the words of the story above.
 const herself={
 accounts:['Anna’s new address is ready. It is yours now.','Новый адрес Анны готов. Теперь он ваш.'],
-opened:['All three bills are confirmed by both sides. Now the circle can be cleared.','Все три счёта подтвердили обе стороны. Теперь круг можно погасить.']
+opened:['All three bills are confirmed by both sides. Now the debts in the circle can be cancelled.','Все три счёта подтвердили обе стороны. Теперь долги по кругу можно убрать.']
 }
 // The visitor's own wallet: what it asks, in order, and why a round may stop.
 const walletRules=[
@@ -19,7 +19,7 @@ const walletRules=[
 const asks=[
 ['Look at your wallet','Посмотрите в кошелёк','May this page see your address? Say yes there.','Можно ли странице видеть ваш адрес? Подтвердите там.'],
 ['Signature 1 of 3','Подпись 1 из 3','You agree to hold our test dollar.','Вы соглашаетесь хранить наш тестовый доллар.'],
-['Signature 2 of 3','Подпись 2 из 3','You confirm Anna’s bills and allow the circle to be cleared. This holds only for our test dollar and ends by itself in one hour.','Вы подтверждаете счета Анны и разрешаете погасить круг. Это только для нашего тестового доллара и само закончится через час.'],
+['Signature 2 of 3','Подпись 2 из 3','You confirm Anna’s bills and allow the debts in the circle to be cancelled. This holds only for our test dollar and ends by itself in one hour.','Вы подтверждаете счета Анны и разрешаете убрать долги по кругу. Это только для нашего тестового доллара и само закончится через час.'],
 ['Signature 3 of 3','Подпись 3 из 3','You pay Jessica the last $30, in test money.','Вы платите Джессике последние $30, тестовыми деньгами.']
 ]
 const walletStops={
@@ -44,15 +44,15 @@ start:()=>'<h3>'+tr('You are Anna','Вы Анна')+'</h3><p>'+tr('You owe $1,00
 bills:()=>'<h3>'+tr('Confirm your bills?','Подтвердить ваши счета?')+'</h3><ul>'+
   '<li><span>'+tr('You owe Jessica','Вы должны Джессике')+'</span><b>'+money(1000)+'</b></li>'+
   '<li><span>'+tr('John owes you','Джон должен вам')+'</span><b>'+money(970)+'</b></li>'+
-  '<li><span>'+tr('The circle may be cleared','Круг можно погасить')+'</span><b>'+tr('for 1 hour','1 час')+'</b></li></ul>'+button('yes',tr('Confirm','Подтвердить'))+button('no',tr('No','Нет')),
-clear:()=>'<h3>'+tr('Clear the circle?','Погасить круг?')+'</h3><p>'+tr('$970 comes off all three bills at once. Nobody pays anything. Anybody may press this button, today it is you.','Со всех трёх счетов сразу снимется $970. Никто ничего не платит. Нажать эту кнопку может любой, сегодня это вы.')+'</p>'+button('yes',tr('Clear it','Погасить'))+button('no',tr('No','Нет')),
+  '<li><span>'+tr('I allow my debts in the circle to be cancelled','Разрешаю убирать мои долги по кругу')+'</span><b>'+tr('for 1 hour','на 1 час')+'</b></li></ul>'+button('yes',tr('Confirm','Подтвердить'))+button('no',tr('No','Нет')),
+clear:()=>'<h3>'+tr('Cancel the debts in the circle?','Убрать долги по кругу?')+'</h3><p>'+tr('Each of the three debts gets $970 smaller at once. Nobody pays anything. All three have said yes. Today you press the button.','Каждый из трёх долгов сразу станет меньше на $970. Никто ничего не платит. Все трое уже согласились. Сегодня кнопку нажимаете вы.')+'</p>'+button('yes',tr('Cancel them','Убрать'))+button('no',tr('No','Нет')),
 pay:()=>'<h3>'+tr('Pay Jessica $30?','Заплатить Джессике $30?')+'</h3><p>'+tr('Your debt fell from $1,000 to $30. And $30 is just what you have!','Ваш долг уменьшился с $1 000 до $30. И у вас есть как раз $30!')+'</p>'+button('yes',tr('Pay $30','Заплатить $30'))+button('no',tr('No','Нет'))
 }
 function tryWaiting(){
   const {steps,balance}=me
   return me.mode==='wallet'&&!steps.accounts?tr('Looking for your wallet…','Ищем ваш кошелёк…'):!steps.accounts?tr('Making a new test wallet…','Создаём новый тестовый кошелёк…'):
     !steps.opened?tr('Stellar is writing down your bills…','Stellar записывает ваши счета…'):
-    !steps.netted?!me.said?tr('Your bills are written down.','Ваши счета записаны.'):tr('Look at the picture! Stellar is clearing the circle…','Смотрите на картинку! Stellar погашает круг…'):
+    !steps.netted?!me.said?tr('Your bills are written down.','Ваши счета записаны.'):tr('Look at the picture! Stellar is cancelling the debts…','Смотрите на картинку! Stellar убирает долги по кругу…'):
     !steps.paid?balance===null&&me.mode==='phone'?tr('We are sending you $30 of test money…','Присылаем вам тестовые $30…'):!me.said?tr('Gone! $970 off every bill.','Исчезло! С каждого счёта −$970.'):(tr('Your $30 are going to Jessica…','Ваши $30 идут к Джессике…')):
     !steps.even?tr('Jessica is paying John…','Джессика платит Джону…'):tr('A cheat tries the same bills again…','Обманщик пробует те же счета ещё раз…')
 }

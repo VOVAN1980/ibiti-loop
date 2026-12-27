@@ -1,15 +1,15 @@
 const $=id=>document.getElementById(id)
 const labels={
 ring:['One big circle','Один большой круг'],batch:['10 small circles','10 маленьких кругов'],network:['Big tangle','Большой клубок'],
-maximum:['The most that can be cleared','Можно погасить, не больше'],
+maximum:['The most debt that can be cancelled','Можно убрать, не больше'],
 guide:['How it works','Как это работает'],title:['30 companies, one tangle of bills','30 компаний, один клубок счетов'],
 map:['Who owes whom','Кто кому должен'],
 gross:['Owed before','Было долгов'],left:['Still owed after','Осталось долгов'],moved:['Money moved','Переведено денег'],
-invoices:['Bills','Счета'],positions:['Balance of each company','Баланс каждой компании'],
+invoices:['Bills','Счета'],positions:['Is owed minus owes','Сколько ждёт минус сколько должна'],
 dismiss:['Got it','Понятно'],
-run:['Clear the circles','Погасить круги'],reset:['Start again','Начать заново'],
-before:['Before','До'],after:['After','После'],complete:['Cleared','Погашено'],
-unchanged:['Change','Изменение'],cut:['Cleared','Погашено'],forecast:['To clear','Можно погасить'],
+run:['Show how the debts go','Показать, как уходят долги'],reset:['Start again','Начать заново'],
+before:['Before','До'],after:['After','После'],complete:['Cancelled','Убрано'],
+unchanged:['Change','Изменение'],cut:['Cancelled','Убрано'],forecast:['Can be cancelled','Можно убрать'],
 download:['Download data','Скачать данные'],start:['Who owes whom','Кто кому должен'],
 firm:['Company','Компания'],prev:['Previous circle','Предыдущий круг'],next:['Next circle','Следующий круг'],
 close:['Close','Закрыть'],loop:['Circle','Круг']
@@ -96,9 +96,9 @@ function render(){
   $('home').textContent=tr('← Anna’s story','← История Анны')
   $('home').href='./'+(ru?'#ru':'#en')
   $('subtitle').textContent={
-    3:tr('30 invented companies, 96 bills, everybody waits for somebody. The program found 42 circles in this tangle. Four transactions on the Stellar test network cleared them.','30 выдуманных компаний, 96 счетов, и каждый кого-то ждёт. Программа нашла в клубке 42 круга. Четыре операции в тестовой сети Stellar их погасили.'),
-    2:tr('Each company owes the next one, and the last owes the first. One transaction clears the whole circle.','Каждая компания должна следующей, а последняя первой. Одна операция гасит весь круг.'),
-    1:tr('Ten circles of three companies, like Anna, Jessica and John. One transaction clears all ten.','Десять кругов по три компании, как Анна, Джессика и Джон. Одна операция гасит все десять.')
+    3:tr('30 invented companies, 96 bills, everybody waits for somebody. The program found 42 circles in this tangle. Four transactions on the Stellar test network cancelled those debts.','30 выдуманных компаний, 96 счетов, и каждый кого-то ждёт. Программа нашла в клубке 42 круга. Четыре операции в тестовой сети Stellar убрали эти долги.'),
+    2:tr('Each company owes the next one, and the last owes the first. One transaction cancels the debts of the whole circle.','Каждая компания должна следующей, а последняя первой. Одна операция убирает долги по всему кругу.'),
+    1:tr('Ten circles of three companies, like Anna, Jessica and John. One transaction cancels the debts in all ten.','Десять кругов по три компании, как Анна, Джессика и Джон. Одна операция убирает долги во всех десяти.')
   }[choice]
   $('ceiling').hidden=choice!==3
   if(choice===3)$('upper').textContent=money(model.upper)
@@ -129,9 +129,9 @@ function dialog(title,paragraphs){
 }
 $('how').onclick=()=>dialog(t('guide'),[
   tr('<strong>1. Follow the arrows.</strong> Each one goes from a company that owes to a company that waits.','<strong>1. Идите по стрелкам.</strong> Каждая ведёт от того, кто должен, к тому, кто ждёт.'),
-  tr('<strong>2. Find a circle.</strong> When the arrows come back to the start, everybody in the circle waits for himself.','<strong>2. Найдите круг.</strong> Если стрелки вернулись к началу, каждый в круге ждёт самого себя.'),
-  tr('<strong>3. Take the smallest bill off every bill.</strong> Everybody gets less and pays less by the same amount. What is left still has to be paid.','<strong>3. Снимите со всех счетов сумму самого маленького.</strong> Каждый получит меньше и заплатит меньше на одну и ту же сумму. Остаток всё ещё нужно заплатить.'),
-  tr('<strong>What you see here</strong> is a recording. The circles were cleared on the Stellar test network, the links lead to those transactions. The page finds the same circles again and checks that its numbers are equal.','<strong>Здесь показана запись.</strong> Круги погасили в тестовой сети Stellar, ссылки ведут на эти операции. Страница заново находит те же круги и проверяет, что её цифры совпали.')
+  tr('<strong>2. Find a circle.</strong> When the arrows come back to the start, everybody in the circle is waiting for their own payment.','<strong>2. Найдите круг.</strong> Если стрелки вернулись к началу, каждый в круге ждёт своих же денег.'),
+  tr('<strong>3. Make every debt in the circle smaller by the smallest one.</strong> Everybody gets less and pays less by the same amount. What is left still has to be paid.','<strong>3. Уменьшите каждый долг в круге на сумму самого маленького из них.</strong> Каждый получит меньше и заплатит меньше на одну и ту же сумму. Остаток всё ещё нужно заплатить.'),
+  tr('<strong>What you see here</strong> is a recording. The debts were cancelled on the Stellar test network, the links lead to those transactions. The page finds the same circles again and checks that its numbers are equal.','<strong>Здесь показана запись.</strong> Долги убрали в тестовой сети Stellar, ссылки ведут на эти операции. Страница заново находит те же круги и проверяет, что её цифры совпали.')
 ])
 $('run').onclick=()=>{
   if(done)return choose(choice)

@@ -17,8 +17,8 @@ const small=address=>address.slice(0,4)+'…'+address.slice(-4)
 const words={
 open:[['The bills were written down. Both sides of every bill signed.','Счета записаны. Каждый счёт подписали обе стороны.']],
 settle:[['The same amount came off every bill of the circle, all at once.','Со всех счетов круга сразу сняли одну и ту же сумму.'],['Somebody tried to make these debts disappear in a circle, without paying, and was refused.','Кто-то пробовал убрать эти долги по кругу, не платя, но ему отказали.']],
-settle_batch:[['Several circles of bills were cleared, all at once.','Несколько кругов счетов погашены сразу.']],
-finish:[['The circles were cleared and the rest was paid, all at once.','Круги погашены, и остаток заплачен, всё сразу.']],
+settle_batch:[['The debts in several circles were cancelled, all at once.','Долги сразу по нескольким кругам убраны.']],
+finish:[['The debts in the circles were cancelled and the rest was paid, all at once.','Долги по кругу убраны, и остаток заплачен, всё сразу.']],
 pay:[['A bill was paid.','Счёт оплачен.']],
 collect:[['The rest was paid from the debtor’s own wallet, as allowed beforehand. Nobody had to press anything.','Остаток заплачен из кошелька того, кто должен, с его заранее данного разрешения. Нажимать ничего не пришлось.'],['Somebody tried to collect a debt too early or without permission, and was refused.','Кто-то пробовал списать долг раньше времени или без разрешения, но ему отказали.']],
 approve:[['A firm allowed its debts to be paid from its wallet, up to a limit.','Фирма разрешила платить её долги из её кошелька, но не больше предела.']],
@@ -106,8 +106,8 @@ function draw(){
     const reason=!tx.successful&&detail?.refused&&call&&ours?why[detail.refused]:null,off=tx.successful?detail?.off??[]:[]
     const copy=detail?.copy?' <small>'+tr('(from our saved copy of Stellar’s answer; the network itself keeps it for a week)','(наша сохранённая копия ответа Stellar: сама сеть хранит его неделю)')+'</small>':''
     $('slip').innerHTML='<p class="stampBig '+(tx.successful?'yes':'no')+'">'+(tx.successful?'✓ '+tr('SUCCESSFUL','УСПЕШНО'):'✕ '+tr('REFUSED','ОТКАЗАНО'))+'</p><h1>'+(said?tr(...said):tx.successful?tr('This transaction went through.','Эта операция прошла.'):tr('This transaction was refused.','В этой операции отказано.'))+'</h1><dl>'+
-      (reason?row(tr('Why','Почему'),tr(...reason)+(typeof detail.refused==='number'?' <small>'+tr('error ','ошибка ')+detail.refused+'</small>':'')+copy):'')+
-      (off.length?row(tr('Debt cleared','Убрано долга'),off.map(o=>'<b>$'+number(o.amount)+'</b> '+tr('off each of '+o.bills+' bills','с каждого из '+o.bills+' счетов')).join('<br>')+copy):'')+
+      (reason?row(tr('Why','Почему'),tr(...reason)+(typeof detail.refused==='number'?' <small>'+tr('reason no. ','причина № ')+detail.refused+'</small>':'')+copy):'')+
+      (off.length?row(tr('Debt cancelled','Убрано долга'),off.map(o=>'<b>$'+number(o.amount)+'</b> '+tr('off each of '+o.bills+' bills','с каждого из '+o.bills+' счетов')).join('<br>')+copy):'')+
       row(tr('Money moved','Переведено денег'),moved.length?moved.map(c=>amount(c.amount,c.asset_code)+' <small>'+small(esc(c.from))+' → '+small(esc(c.to))+'</small>').join('<br>'):'<b>$0</b>'+(tx.successful?'':' '+tr('Nothing changed on any bill.','Ни один счёт не изменился.')))+
       row(tr('When','Когда'),new Date(tx.created_at).toLocaleString(ru?'ru-RU':'en-GB',{dateStyle:'long',timeStyle:'medium'}))+
       row(tr('Network fee','Плата сети'),number(tx.fee_charged/1e7)+' XLM')+
