@@ -140,13 +140,14 @@ test('the live rounds end well, and a wrong answer is never shown as success',as
   let open_=[0,0,0,0,0]
   p.IBITILive={
     own:async(plan,step)=>{step('accounts',{seconds:1});step('opened',{tx,seconds:2});step('even',{tx,open:open_,seconds:3})},
-    dates:async step=>{step('opened',{tx,seconds:1});step('refused',{tx,code:14,seconds:2});step('agreed',{tx,seconds:3});step('netted',{tx,open:[0,0],seconds:4})},
+    rent:async step=>{step('opened',{tx,seconds:1});step('refused',{tx,code:14,seconds:2});step('paid',{tx,open:[0,500],seconds:3});step('rent',{tx,seconds:4})},
     run:async step=>{step('accounts',{seconds:1});step('opened',{tx,open:[1000,980,970],seconds:2});step('netted',{tx,open:[30,10,0],seconds:3});step('paid',{tx,seconds:4});step('even',{tx,open:[0,0,0],seconds:5});step('refused',{tx,code:5,seconds:6})}
   }
   for(const id of ['live','ownRun','datesRun'])await p.$(id).onclick()
   await wait()
   assert.deepEqual([p.run.state,p.own.state,p.when.state],['done','done','done'])
   assert.match(p.$('ownResult').innerHTML,/Paid from own pocket: Mechanic \$120/)
+  assert.match(p.$('datesPicture').innerHTML,/RENT \$500.*✓ paid/)
   assert.match(p.$('steps').innerHTML,/receipt\.html#en\/a{64}/)
   assert.deepEqual([...p.$('ownPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$100','$0','$0','$20'])
   open_=[0,0,0,5,0]

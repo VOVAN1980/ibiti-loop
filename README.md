@@ -46,8 +46,8 @@ Two more things to try on the same page:
   This runs with test money: no real money moves and no real debt is paid.
 - **John does not want to pay.** Jessica has to pay her rent today. John owes her
   $500, but she will owe him $500 in summer, so he says: "Nobody pays anybody!" He
-  would keep his money, and she could not pay the rent. **Refused.** Later another
-  customer pays Jessica, the rent is paid, and she agrees herself: now it works.
+  would keep his money, and she could not pay the rent. **Refused.** So John gives her
+  the $500, and she pays her rent. In summer she has to give him his $500.
 
 The same page on your computer: `node scripts/serve.mjs`. It needs only Node.js.
 
@@ -115,7 +115,7 @@ outside Stellar.
    signing; here the contract does it, so one permission is safe. If I am owed $10,000 today and owe $10,000 in half a year, netting
    would take my cash now for a debt I do not have to pay yet. The contract refuses, unless I have set how long a shift I
    accept: [refused on Testnet](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
-   error 14. The page has a button that shows both answers live. With an allowed shift of zero, which all runs use until Jessica says yes, a loop nets once
+   error 14. The page shows the refusal live, and `node scripts/testnet.mjs early` shows both answers. With an allowed shift of zero, which all runs use until Jessica says yes, a loop nets once
    all its invoices are due, or if they share one due date.
 2. **Say yes to netting once,** as in OneStroke, but with your own end date and
    the right to take it back. Every new invoice is still confirmed by both sides.

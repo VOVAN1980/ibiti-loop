@@ -424,6 +424,44 @@ export async function dates(deployment, onStep = () => {}) {
   return { ids, open, code }
 }
 
+/**
+ * John does not want to pay. He owes Jessica today, she owes him in summer, and
+ * he asks to cancel both. Refused. So he pays her, and she pays her rent.
+ */
+export async function rent(deployment, onStep = () => {}) {
+  const started = Date.now()
+  const net = new Testnet(deployment)
+  const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
+  const day = 86_400, now = Math.floor(Date.now() / 1000), amount = 500n * UNIT
+
+  const [payer, issuer, john, jessica, landlord] = await net.accounts(5)
+  const account = await patient(() => net.server.getAccount(payer.publicKey()))
+  const dollar = net.dollar(issuer)
+  // John's $500 are prepared in the background, he needs them after the refusal.
+  const ready = net.issue(issuer, dollar.asset, [john, jessica, landlord], [500]).then(() => null, error => error)
+  const { hash, ids } = await net.open(payer, account, [john, jessica], [
+    { debtor: 0, creditor: 1, amount, due: BigInt(now - day) },
+    { debtor: 1, creditor: 0, amount, due: BigInt(now + 180 * day) },
+  ], dollar.id)
+  step('opened', { tx: net.link(hash) })
+
+  const refused = await net.send(payer, net.doomed(account, ids, [john, jessica], dollar.id))
+  const code = refused.ok ? 0 : contractError(refused.done)
+  if (code !== 14) throw Error('Expected a refusal for the dates: ' + net.link(refused.hash))
+  step('refused', { tx: net.link(refused.hash), code })
+
+  const failure = await ready
+  if (failure) throw failure
+  const paid = await net.pay(john, ids[0], amount)
+  const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT))
+  step('paid', { tx: net.link(paid.hash), open })
+
+  const hers = await patient(() => net.server.getAccount(jessica.publicKey()))
+  const done = await net.must(jessica, net.build(hers, Operation.payment({ asset: dollar.asset, amount: '500', destination: landlord.publicKey() })))
+  step('rent', { tx: net.link(done.hash) })
+  return { ids, open, code }
+}
+
 /** The contract's own error number, read from the failed transaction. */
 function contractError(done) {
   const text = JSON.stringify(done.diagnosticEventsXdr ?? [], (_, v) => typeof v === 'bigint' ? String(v) : v)
