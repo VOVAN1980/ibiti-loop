@@ -61,8 +61,8 @@ const who=[
 ['stellar',['Stellar','Сеть Stellar'],['Everyday firms whose bills and payments happen on its network.','Обычные фирмы, чьи счета и платежи проходят в её сети.']]
 ]
 const why=[
-[['One yes is enough','Одного «да» хватает'],['Each firm signs once and picks an end date. Later bills are covered too, so nobody holds up the others.','Фирма подписывает один раз и выбирает дату окончания. Разрешение действует и на новые счета, поэтому никто не задерживает остальных.']],
-[['No boss','Нет хозяина'],['The rules are in a contract that nobody owns and nobody can change. It never holds anyone’s money.','Правила записаны в контракте. У него нет владельца, изменить его нельзя, и чужих денег он не держит.']],
+[['One yes is enough','Одного «да» хватает'],['Each firm allows clearing once and picks an end date. New bills are covered too, as soon as both sides confirm them. So nobody holds up the others.','Фирма один раз разрешает погашать круги и выбирает дату окончания. Новые счета тоже подходят, как только их подтвердят обе стороны. Поэтому никто не задерживает остальных.']],
+[['No boss','Нет хозяина'],['The rules are a program on Stellar that nobody owns and nobody can change. It never holds anyone’s money.','Правила записаны в программе внутри Stellar. У неё нет владельца, изменить её нельзя, и чужих денег она не держит.']],
 [['Almost free','Почти бесплатно'],['Clearing Anna’s circle cost 0.0014 XLM. Writing down the three bills cost about 0.76 XLM.','Погасить круг Анны стоило 0,0014 XLM. Записать три счёта стоило около 0,76 XLM.']]
 ]
 const honest=[
