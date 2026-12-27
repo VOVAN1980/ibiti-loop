@@ -35,6 +35,15 @@ test('every step says something, in both languages',()=>{
     }
   }
 })
+test('what it is and how a group uses it: complete in both languages',()=>{
+  for(const [language,first,next] of [['#en',/Once.*Every day.*Once a month/s,/not there yet/],['#ru',/Один раз.*Каждый день.*Раз в месяц/s,/этого пока нет/]]){
+    const p=open(language),all=['what','phases','answers','today'].map(id=>p.$(id).innerHTML).join('').replace(/data:image[^"]*/g,'')
+    assert.match(p.$('phases').innerHTML,first)
+    assert.deepEqual([...p.$('phases').innerHTML.matchAll(/<i>(\d)<\/i>/g)].map(m=>m[1]).join(''),'123456')
+    assert.match(p.$('today').innerHTML,next)
+    assert.doesNotMatch(all,/undefined|NaN/)
+  }
+})
 test('no sum without an owner: every picture says how much each person has',()=>{
   const p=open(),purses=id=>[...p.$(id).innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
   assert.deepEqual(purses('people'),['$30','$0','$0'])

@@ -176,6 +176,24 @@ h3{font-size:18px;line-height:1.3;font-weight:700}
 .frames .night{background:#121f3a;border:0;color:white}.frames .night p{color:#cdd8f0;font-size:19px}
 @media(max-width:1020px){.frames{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.frames{grid-template-columns:1fr}}
+.under strong{color:var(--ink)}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.phases article{position:relative;background:white;border:1px solid var(--line);border-radius:22px;padding:20px 22px 22px}
+.phases article+article:before{content:'→';position:absolute;left:-31px;top:130px;font-size:28px;line-height:1;font-weight:800;color:var(--blue)}
+.when{display:block;width:max-content;margin:auto;background:var(--blue);color:white;border-radius:20px;padding:4px 18px;font-size:18px}
+.phases svg{display:block;width:100%;margin:12px 0 14px}
+.phases text,.answers text{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle}
+.phases .role{font-size:18px;font-weight:700;fill:var(--ink)}.phases .ticks{font-size:17px;font-weight:800;fill:#159574}
+.phases ol{list-style:none;padding:0}.phases li{display:grid;grid-template-columns:32px 1fr;gap:12px}.phases li+li{margin-top:16px}
+.phases i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#e2e9ff;color:#1c48c4;display:grid;place-items:center;font-weight:800}
+.phases h3{font-size:20px}.phases p{font-size:16.5px;color:var(--gray);margin-top:3px}
+.again{text-align:center;font-size:20px;font-weight:700;color:var(--blue);margin:16px 0 0}
+.answers .bar{font-size:23px;font-weight:800;fill:#6f4300}.answers .white{fill:#fff}
+.today{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.today article{background:white;border:2px dashed #b9c3d4;border-radius:22px;padding:20px 24px}.today .works{border:2px solid #159574;background:#f0fdf8}
+.today h3{font-size:20px}.today ul{list-style:none;padding:0;margin-top:10px}.today li{display:flex;gap:10px;margin-top:6px}
+.today i{font-style:normal;font-weight:800;color:#6a768c}.today .works i{color:var(--green)}
+@media(max-width:1020px){.phases,.today{grid-template-columns:1fr;gap:18px}.phases article+article:before{display:none}.phases svg{max-width:420px;margin-inline:auto}}
 .fact{margin-top:16px}
 .dark{background:#121f3a;color:white;border:0}
 .lead{font-size:20px;margin-top:12px;color:#dfe8fb;max-width:43em}
@@ -351,6 +369,15 @@ a.brand{color:inherit;text-decoration:none}
 <section class="block">
 <h2 data-t="whatTitle"></h2>
 <div class="frames" id="what"></div>
+</section>
+
+<section class="block" id="group">
+<h2 data-t="groupTitle"></h2>
+<p class="under" data-t="groupLead"></p>
+<div class="phases" id="phases"></div>
+<p class="again" data-t="again"></p>
+<div class="frames answers" id="answers"></div>
+<div class="today" id="today"></div>
 </section>
 
 <section class="block">
@@ -593,6 +620,9 @@ datesTitle:['John does not want to pay','Джон не хочет платить
 datesLead:['Jessica has to pay her rent today. John owes her $500, but he says: “In summer you have to give me $500 too. So let’s say nobody pays anybody!” He would keep his money. And her rent?','Джессике сегодня платить за аренду. Джон должен ей $500, но говорит: «Ты ведь летом тоже обязана отдать мне $500. Давай никто никому не платит!» Деньги останутся у него. А как же аренда?'],
 datesRule:['<strong>IBITI Loop does not cancel a debt against the will of the one who waits for the money.</strong> We looked at five similar projects: none of them watches out for this by itself.','<strong>IBITI Loop не отменит долг, если против тот, кто ждёт денег.</strong> Мы посмотрели пять похожих проектов: ни один сам за этим не следит.'],
 whatTitle:['So what is it?','Так что же это такое?'],
+groupTitle:['How will firms use it?','Как фирмы будут этим пользоваться?'],
+groupLead:['<strong>IBITI Loop is for firms that buy from each other all the time.</strong> For example, 30 firms of one trading district make one group and settle up together.','<strong>IBITI Loop нужен фирмам, которые всё время покупают друг у друга.</strong> Например, 30 фирм одного торгового района создают одну группу и рассчитываются вместе.'],
+again:['↻ And so again every month','↻ И так снова каждый месяц'],
 whoTitle:['Who needs this?','Кому это нужно?'],
 fact:['<strong>It already works in real life.</strong> In Slovenia the state clears such circles every month. In 2025 about €58 million of debt went away like that (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to people who have no such office.<br>And Anna is not alone: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни это уже работает.</strong> В Словении такие круги каждый месяц гасит государство. В 2025 году так исчезло около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это тем, у кого такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -764,7 +794,7 @@ function render(){
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://testnet.steexp.com/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
-  drawScene();drawSteps();drawTry();drawWhat();drawOwn(true);drawDates()
+  drawScene();drawSteps();drawTry();drawWhat();drawGroup();drawOwn(true);drawDates()
 }
 function loadLive(){
   if(window.IBITILive)return Promise.resolve()
@@ -1008,6 +1038,68 @@ const frames=[
 ]
 function drawWhat(){
   $('what').innerHTML=frames.map(({picture,line,more,dark})=>'<article'+(dark?' class="night"':'')+'><svg viewBox="0 0 360 214" aria-hidden="true">'+picture()+'</svg><h3>'+tr(...line)+'</h3><p>'+tr(...more)+'</p></article>').join('')
+}
+
+// "How will firms use it?": a group of firms, from joining to the monthly clearing.
+// Says openly which parts work today and which are the next steps.
+const shop=color=>'<path d="M-24 -4V24H24V-4" fill="#fff" stroke="'+color+'" stroke-width="3.500"/><path d="M-30 -4L-23 -24H23L30 -4Z" fill="'+color+'"/><path d="M-10 -24L-12 -4M10 -24L12 -4" stroke="#fff" stroke-width="3"/><rect x="-15" y="6" width="12" height="18" fill="'+color+'"/><rect x="4" y="6" width="13" height="9" fill="'+color+'" opacity=".35"/>'
+const paper='<rect x="-22" y="-29" width="44" height="58" rx="5" fill="#fff" stroke="#b9c3d4" stroke-width="3"/><path d="M-12 -15H12M-12 -4H6" stroke="#9fb4e8" stroke-width="4" stroke-linecap="round"/><text y="21" class="ticks">✓✓</text>'
+const wallet=color=>'<rect x="-33" y="-22" width="66" height="46" rx="9" fill="'+color+'"/><path d="M-33 -8H33" stroke="#fff" stroke-width="3" opacity=".55"/><rect x="12" y="-2" width="24" height="15" rx="7" fill="#fff" stroke="'+color+'" stroke-width="3"/>'
+const line=([x1,y1],[x2,y2],color,width)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>'
+const ring=(cx,links,color,width)=>{
+  const dots=Array.from({length:8},(_,i)=>[cx+58*Math.cos(i*Math.PI/4),100+58*Math.sin(i*Math.PI/4)].map(Math.round))
+  return links.map(([a,b])=>line(dots[a],dots[b],color,width)).join('')+dots.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="10" fill="#2456de"/>').join('')
+}
+const phases=[
+{when:['Once','Один раз'],picture:()=>{
+  const spots=[[56,52],[56,148],[180,170],[304,148],[304,52]]
+  return spots.map(p=>line([180,82],p,'#b9c8ee',3)).join('')+
+    at(56,52,.5,portrait('anna'))+at(304,52,.5,portrait('john'))+at(180,166,.5,portrait('jessica'))+at(56,148,1,shop('#7a3fd0'))+at(304,148,1,shop('#d9820b'))+
+    '<circle cx="180" cy="66" r="33" fill="#2456de"/><circle cx="180" cy="55" r="11" fill="#fff"/><path d="M160 85c0-13 9-18 20-18s20 5 20 18z" fill="#fff"/><text x="180" y="20" class="role">'+tr('Organiser','Организатор')+'</text>'},
+ steps:[
+ [['They join the group','Вступают в группу'],['The organiser invites firms. Each one decides for itself.','Организатор приглашает фирмы. Каждая решает сама.']],
+ [['They give permission','Дают разрешение'],['“My debts may be cleared in a circle.” Until which day, the firm decides. It can take the permission back.','«Мои долги можно убирать по кругу». До какого дня, решает сама фирма. Разрешение можно забрать.']]]},
+{when:['Every day','Каждый день'],picture:()=>line([90,72],[270,72],'#b9c8ee',4)+line([90,150],[270,150],'#b9c8ee',4)+
+  at(62,72,1.15,shop('#7a3fd0'))+at(298,72,1.15,shop('#159574'))+at(62,154,1.15,shop('#d9820b'))+at(298,154,1.15,shop('#2456de'))+at(180,66,1.1,paper)+at(180,146,1.1,paper),
+ steps:[
+ [['They work as before','Работают как раньше'],['They buy from each other and send each other bills.','Покупают друг у друга и выставляют счета.']],
+ [['They put the bills in','Вносят счета'],['Who owes whom, how much, until which day. Both confirm.','Кто кому должен, сколько и до какого дня. Подтверждают оба.']]]},
+{when:['Once a month','Раз в месяц'],picture:()=>ring(80,[[0,3],[3,6],[6,1],[1,4],[4,7],[7,2],[2,5],[5,0],[0,2],[4,6]],'#f0a020',3.5)+arrowTo('M158 100H196')+ring(280,[[0,2],[4,6],[5,7]],'#159574',4),
+ steps:[
+ [['Debts in a circle disappear','Долги по кругу исчезают'],['On the day the group agreed on, the organiser starts the clearing. Stellar checks signatures, permissions, amounts and dates. The organiser cannot change a bill.','В день, о котором договорилась группа, организатор запускает зачёт. Stellar проверяет подписи, разрешения, суммы и сроки. Подправить счёт организатор не может.']],
+ [['They pay what is left','Остаток платят сами'],['On the agreed day, from their own wallet, straight to the one who waits.','В назначенный день, из своего кошелька, прямо тому, кто ждёт.']]]}
+]
+const answers=[
+{picture:()=>at(66,60,1.15,wallet('#7a3fd0'))+at(180,60,1.15,wallet('#159574'))+at(294,60,1.15,wallet('#d9820b')),
+ line:['Where is the money?','Где лежат деньги?'],
+ more:['Each firm has its own wallet and fills it with its own money. There is no common till. We give no loans and hold nobody’s money. Clearing a circle does not touch this money: it is needed only for what is left.','У каждой фирмы свой кошелёк, и пополняет она его сама. Общей кассы нет. Мы не даём кредитов и не держим чужих денег. Когда долги убирают по кругу, эти деньги не трогают: они нужны только на остаток.']},
+{picture:()=>'<rect x="20" y="16" width="320" height="38" rx="9" fill="#ffdc9b"/><text x="180" y="43" class="bar">'+money(139528)+'</text><rect x="20" y="66" width="148" height="38" rx="9" fill="#18936f"/><text x="94" y="93" class="bar white">'+money(64691)+'</text>',
+ line:['What do the firms gain?','Что получают фирмы?'],
+ more:['They need less of their own money to close their debts. In our test 30 invented firms owed each other $139,528. After clearing, $64,691 was left: each firm pays its part from its own wallet.','Чтобы закрыть долги, нужно меньше своих денег. В нашей пробе 30 выдуманных фирм были должны друг другу $139\u00a0528. После зачёта осталось $64\u00a0691: свою часть каждая фирма платит из своего кошелька.']},
+{picture:()=>at(180,60,1.35,'<circle r="34" fill="#2456de"/><circle cy="-11" r="11" fill="#fff"/><path d="M-20 19c0-13 9-18 20-18s20 5 20 18z" fill="#fff"/>')+at(60,64,1.1,shop('#7a3fd0'))+at(300,64,1.1,shop('#d9820b')),
+ line:['Who will be our customer?','Кто будет нашим клиентом?'],
+ more:['The organiser of such a group: a trade association, a cooperative, a network of suppliers. One group can settle up like this every month, for years, and invite new firms.','Организатор такой группы: торговая ассоциация, кооператив, сеть поставщиков. Одна группа может рассчитываться так каждый месяц, годами, и звать новые фирмы.']}
+]
+const ready=[
+['Bills confirmed by both sides','Счета, которые подтверждают обе стороны'],
+['Permission that can be taken back','Разрешение, которое можно забрать'],
+['Clearing debts in a circle','Погашение долгов по кругу'],
+['Protection of the payment dates','Защита сроков оплаты'],
+['Paying what is left','Оплата остатка']
+]
+const ahead=[
+['Registration of real firms','Регистрация настоящих фирм'],
+['Managing a group: invite, accept, leave, and only the organiser starts the clearing','Управление группой: пригласить, принять, выйти, и запускает зачёт только организатор'],
+['Filling the wallet with real money','Пополнение кошелька настоящими деньгами'],
+['Connection to accounting programs','Связь с бухгалтерскими программами']
+]
+function drawGroup(){
+  let n=0
+  $('phases').innerHTML=phases.map(({when,picture,steps})=>'<article><b class="when">'+tr(...when)+'</b><svg viewBox="0 0 360 204" aria-hidden="true">'+picture()+'</svg><ol>'+
+    steps.map(([head,body])=>'<li><i>'+ ++n+'</i><div><h3>'+tr(...head)+'</h3><p>'+tr(...body)+'</p></div></li>').join('')+'</ol></article>').join('')
+  $('answers').innerHTML=answers.map(({picture,line,more})=>'<article><svg viewBox="0 0 360 120" aria-hidden="true">'+picture()+'</svg><h3>'+tr(...line)+'</h3><p>'+tr(...more)+'</p></article>').join('')
+  const list=(items,mark)=>'<ul>'+items.map(item=>'<li><i>'+mark+'</i>'+tr(...item)+'</li>').join('')+'</ul>'
+  $('today').innerHTML='<article class="works"><h3>'+tr('Works today, with test money','Уже работает, с тестовыми деньгами')+'</h3>'+list(ready,'✓')+'</article><article><h3>'+tr('Next steps, not there yet','Следующие шаги, этого пока нет')+'</h3>'+list(ahead,'→')+'</article>'
 }
 
 // Two things the visitor can try: their own bills, and the rule about due dates.
