@@ -42,6 +42,7 @@ Two more things to try on the same page:
   from a spreadsheet. The program finds the circles and proves how much debt can go
   without any cash. Then one transaction clears all circles and pays the rest. In
   the example $1,260 of debt becomes $0 with $120 of cash, in about 20 seconds.
+  This runs with test money: no real money moves and no real debt is paid.
 - **“We are even!” Not so fast.** John owes Jessica $500 today, she owes him $500
   in half a year. John tries to cancel the two: **refused**. Jessica signs that she
   agrees, John tries again: now it works.

@@ -875,12 +875,12 @@ function drawOwn(form){
   $('ownRun').disabled=busy||!ready
   $('ownRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Clear it live on Stellar','Погасить вживую в Stellar')
   $('ownNote').innerHTML=(own.message?'<p class="tell">'+tr(...own.message)+'</p>':'')+'<p>'+(
-    done?tr('Done in '+own.seconds+' seconds. Stellar confirmed: nobody owes anybody anything.','Готово за '+own.seconds+' с. Stellar подтвердил: все долги закрыты, никто никому не должен.')+'</p>':
+    done?tr('Done in '+own.seconds+' seconds. Stellar confirmed: in this test nobody owes anybody anything.','Готово за '+own.seconds+' с. Stellar подтвердил: в этой пробе все долги закрыты, никто никому не должен.')+'</p>':
     plan.tooMany?tooMany()+'</p>':
     Object.keys(plan.bad).length?(Object.values(plan.bad).includes('empty')?tr('Finish the line: both names and the amount.','Допишите строку: оба имени и сумму.'):tr('Correct the red line first.','Сначала исправьте красную строку.'))+'</p>':
     !plan.bills.length?firstBill()+'</p>':
     plan.missing?noCircle():
-    tr('Free. No wallet. About 20 seconds.','Бесплатно. Без кошелька. Около 20 секунд.')+'</p>')
+    tr('Free. No wallet. About 20 seconds. Test money: no real money moves, and real debts stay as they are.','Бесплатно. Без кошелька. Около 20 секунд. Деньги тестовые: настоящие не двигаются, и настоящие долги остаются как есть.')+'</p>')
   $('ownSteps').innerHTML=stepList(ownSteps,ownText,own)
   $('ownProblem').hidden=own.state!=='failed'
   $('ownProblem').innerHTML=own.tx?tr('The debts are cleared. Only our last question to Stellar got no answer. ','Долги погашены. Только на наш последний вопрос Stellar не ответил. ')+receipt(own.tx,tr('Receipt','Чек')):esc(tr(...silent)+(own.error??''))
@@ -1002,7 +1002,7 @@ function drawDates(){
   $('datesHead').textContent=done?tr('Her yes made the difference','Всё решило её «да»'):busy?tr('Happening right now','Происходит прямо сейчас'):tr('Let John try it','Пусть Джон попробует')
   $('datesRun').disabled=busy
   $('datesRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Try it live on Stellar','Проверить вживую в Stellar')
-  $('datesNote').innerHTML=done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>: that is the contract saying no.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>: это контракт сказал «нет».'):tr('Free. No wallet. About 25 seconds.','Бесплатно. Без кошелька. Около 25 секунд.')
+  $('datesNote').innerHTML=done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>: that is the contract saying no.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>: это контракт сказал «нет».'):tr('Free. No wallet. About 25 seconds. Test money.','Бесплатно. Без кошелька. Около 25 секунд. Деньги тестовые.')
   $('datesSteps').innerHTML=stepList(dateSteps,dateText,when)
   $('datesProblem').hidden=when.state!=='failed'
   $('datesProblem').innerHTML=when.state==='failed'?tr(...silent)+receipt(proof.early,tr('Our recorded refusal','Наш записанный отказ')):''
