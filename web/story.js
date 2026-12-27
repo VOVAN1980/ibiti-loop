@@ -90,22 +90,29 @@ const walletRules=[
 ['It needs the free extension for a computer browser <a href="https://varialwallet.com/" target="_blank" rel="noopener noreferrer">Varial</a>, called Freighter until autumn 2026. Switch it to the <b>test network</b>: Settings, Network. If you can, use a new empty account.','Нужно бесплатное расширение для браузера на компьютере <a href="https://varialwallet.com/" target="_blank" rel="noopener noreferrer">Varial</a>, до осени 2026 года Freighter. Переключите его на <b>тестовую сеть</b>: Settings, Network. Лучше взять новый пустой счёт.'],
 ['You are Anna: you sign three times. We play Jessica, John and the cheat.','Вы будете Анной и подпишете три раза. За Джессику, Джона и обманщика играем мы.'],
 ['Test money only. We never ask for your secret words. Never tell them to anybody.','Только тестовые деньги. Секретные слова мы никогда не спрашиваем. Не говорите их никому.'],
-['Your test address will be visible to everybody on the test network.','Ваш тестовый адрес будет виден всем в тестовой сети.']
+['Everybody can see your address on the test network. It pays about 1 test XLM in fees and keeps an empty line “DEMOUSD”, which you can remove in the wallet.','Ваш адрес в тестовой сети видят все. С него уйдёт около 1 тестового XLM на плату сети, и в кошельке останется пустая строка «DEMOUSD». Её можно удалить.']
 ]
 const asks=[
 ['Look at your wallet','Посмотрите в кошелёк','May this page see your address? Say yes there.','Можно ли странице видеть ваш адрес? Подтвердите там.'],
 ['Signature 1 of 3','Подпись 1 из 3','You agree to hold our test dollar.','Вы соглашаетесь хранить наш тестовый доллар.'],
-['Signature 2 of 3','Подпись 2 из 3','You confirm Anna’s bills and allow the circle to be cleared.','Вы подтверждаете счета Анны и разрешаете погасить круг.'],
+['Signature 2 of 3','Подпись 2 из 3','You confirm Anna’s bills and allow the circle to be cleared. This holds only for our test dollar and ends by itself in one hour.','Вы подтверждаете счета Анны и разрешаете погасить круг. Это только для нашего тестового доллара и само закончится через час.'],
 ['Signature 3 of 3','Подпись 3 из 3','You pay Jessica the last $30, in test money.','Вы платите Джессике последние $30, тестовыми деньгами.']
 ]
 const walletStops={
 missing:['We cannot find the Varial wallet (once Freighter) in this browser. Install it, reload the page and try again. The green button works without it.','В этом браузере нет кошелька Varial (раньше Freighter). Установите его, обновите страницу и попробуйте снова. Зелёная кнопка работает и без него.'],
-declined:['You said no in the wallet, so we stopped. Nothing more will happen.','Вы ответили «нет» в кошельке, и мы остановились. Больше ничего не произойдёт.'],
+declined:['You said no in the wallet, so we stopped and ask for nothing more. What you signed before stays on the test network, in test money only.','Вы ответили «нет» в кошельке, мы остановились и больше ничего не просим. Подписанное раньше остаётся в тестовой сети, только с тестовыми деньгами.'],
+stopped:['Stopped. If the wallet still shows a question, close it: we do not use the answer any more.','Остановлено. Если кошелёк ещё о чём-то спрашивает, закройте окно: ответ нам уже не нужен.'],
+poor:['Your address has too little test XLM for the network fee. A new empty account gets it from us for free.','На вашем адресе мало тестовых XLM для платы сети. Новый пустой счёт получит их от нас бесплатно.'],
+fee:['The network asked for an unusually high fee, so we did not ask you to sign.','Сеть запросила слишком большую плату, поэтому мы не стали просить вашу подпись.'],
+signers:['This account needs more than one signature. Please take a simple new account.','Этому счёту нужно больше одной подписи. Возьмите простой новый счёт.'],
+busy:['Your account sent something else in the meantime. Please start again.','Ваш счёт за это время отправил что-то другое. Начните ещё раз.'],
+late:['The signature came after more than half an hour. Please start again.','Подпись пришла позже чем через полчаса. Начните ещё раз.'],
 network:['Your wallet is not on the test network. Choose the test network in Varial (Settings, Network) and try again. Nothing was signed there.','Кошелёк включён не в тестовой сети. Выберите в Varial тестовую сеть (Settings, Network) и попробуйте снова. Там ничего не подписано.'],
 account:['Another account of the wallet signed. Choose the first one again and start anew.','Подписал другой счёт кошелька. Выберите прежний и начните заново.'],
 other:['The wallet returned something else than we asked for, so we did not use it.','Кошелёк вернул не то, о чём мы просили, поэтому мы это не использовали.'],
-failed:['The wallet reported an error. Please try again.','Кошелёк сообщил об ошибке. Попробуйте ещё раз.']
+failed:['The wallet did not work as expected. Open it, unlock it, reload this page and try again.','Кошелёк сработал не так, как нужно. Откройте его, введите там пароль, обновите страницу и попробуйте снова.']
 }
+const herself={title:['Anna is your address, Jessica and John get new ones','Анна это ваш адрес, Джессика и Джон получают новые'],detail:['Free test money.','Деньги тестовые, бесплатные.'],caption:['Your address is Anna. Jessica and John have new ones.','Ваш адрес теперь Анна. У Джессики и Джона новые адреса.']}
 const run={state:'idle',mode:'live',steps:{},seconds:0,ask:0,walletOpen:false}
 let timer=0
 const last=()=>names.filter(n=>run.steps[n]).at(-1)
@@ -125,7 +132,7 @@ function drawScene(){
   $('big').textContent=even?'$0':happy?'$2,910'.replace(',',ru?' ':','):money(2950)
   $('small').textContent=even?tr('left to pay','осталось заплатить'):happy?tr('of debt gone','долга исчезло'):tr('of debt, all stuck','долга, и все ждут')
   $('big').setAttribute('class',happy?'good':'')
-  $('caption').textContent=tr(...captions[step??'idle'])
+  $('caption').textContent=tr(...(run.mode==='wallet'&&step==='accounts'?herself.caption:captions[step??'idle']))
   $('picture').textContent=people.map((p,i)=>tr(...p.name)+' → '+tr(...people[(i+1)%3].name)+' '+money(open[i])).join(', ')
 }
 /** The list of steps, each with its receipt once Stellar has confirmed it. */
@@ -141,14 +148,16 @@ function drawSteps(){
   const busy=run.state==='running',ended=run.state==='done'
   $('playTitle').textContent=ended?tr('Everybody is even!','Все в расчёте!'):busy?(run.mode!=='recorded'?tr('Happening right now','Происходит прямо сейчас'):tr('Our recorded run','Наш записанный запуск')):tr('Help Anna. Press the button.','Помогите Анне. Нажмите кнопку.')
   $('live').disabled=busy
-  $('live').textContent=busy?(run.mode!=='recorded'?tr('Running on Stellar…','Идёт в сети Stellar…'):tr('Playing…','Показываем…')):run.steps.netted&&run.mode!=='recorded'?tr('Run it again','Запустить ещё раз'):tr('Run it live on Stellar','Запустить вживую в Stellar')
+  $('live').textContent=busy?(run.mode!=='recorded'?tr('Running on Stellar…','Идёт в сети Stellar…'):tr('Playing…','Показываем…')):ended&&run.mode==='wallet'?tr('Run it without a wallet','Запустить без кошелька'):run.steps.netted&&run.mode==='live'?tr('Run it again','Запустить ещё раз'):tr('Run it live on Stellar','Запустить вживую в Stellar')
   $('note').innerHTML=ended?(run.mode==='wallet'?tr('You were Anna, and your own wallet signed for her. ','Вы были Анной, и подписывал за неё ваш собственный кошелёк. '):run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: it asks Stellar itself. The last one says <b>Refused</b>, because the cheat did not get through.','Откройте любой чек: он спрашивает саму сеть Stellar. На последнем написано <b>Отказано</b>, потому что обман не прошёл.'):busy&&run.mode==='wallet'?tr('Test money only. The page waits while you read in the wallet.','Только тестовые деньги. Страница подождёт, пока вы читаете в кошельке.'):busy&&run.mode==='recorded'?tr('A recording, about 15 seconds. Its receipts are real.','Это запись, около 15 секунд. Чеки в ней настоящие.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
-  $('steps').innerHTML=stepList(names,stepText,run)
+  $('steps').innerHTML=stepList(names,run.mode==='wallet'?{...stepText,accounts:[herself.title,herself.detail]}:stepText,run)
   $('problem').hidden=run.state!=='failed'
   $('problem').textContent=walletStops[run.reason]?tr(...walletStops[run.reason]):tr('The test network did not answer. Please press again, or watch our recorded run below: its receipts are real too. ','Тестовая сеть не ответила. Нажмите ещё раз или посмотрите нашу запись ниже: её чеки тоже настоящие. ')+(run.error??'')
   const ask=busy&&asks[run.ask-1]
   $('ask').hidden=!ask
-  $('ask').innerHTML=ask?'<b>'+tr(ask[0],ask[1])+'</b>'+tr(ask[2],ask[3]):''
+  $('ask').innerHTML=ask?'<b>'+tr(ask[0],ask[1])+'</b>'+tr(ask[2],ask[3])+' '+tr('No wallet window? Open Varial yourself.','Окно кошелька не открылось? Откройте Varial сами.'):''
+  $('stop').hidden=!ask
+  $('stop').textContent=tr('Stop','Остановить')
   $('wallet').hidden=busy||!walletReady
   $('wallet').textContent=tr('Have a Stellar wallet? Be Anna yourself','Есть кошелёк Stellar? Станьте Анной сами')
   $('wallet').setAttribute('aria-expanded',String(run.walletOpen))
@@ -271,12 +280,17 @@ $('live').onclick=async()=>{
 $('wallet').onclick=()=>{run.walletOpen=!run.walletOpen;drawSteps()}
 $('connect').onclick=async()=>{
   begin('wallet')
+  // After "Stop" nothing of this round may reach the page or the network.
+  const round=run.abort=new AbortController(),mine=act=>(...args)=>{if(!round.signal.aborted)act(...args)}
   try{
     await loadLive()
-    await IBITILive.anna(arrive,n=>{run.ask=n;drawSteps()})
-    run.walletOpen=false
-    end('done')
-  }catch(e){end('failed',String(e?.message??e).slice(0,160),e?.wallet)}
+    await IBITILive.anna(mine(arrive),mine(n=>{run.ask=n;drawSteps()}),round.signal)
+    mine(()=>{run.walletOpen=false;end('done')})()
+  }catch(e){mine(()=>end('failed',String(e?.message??e).slice(0,160),e?.wallet))()}
+}
+$('stop').onclick=()=>{
+  run.abort.abort()
+  end('failed','','stopped')
 }
 $('recorded').onclick=()=>{
   begin('recorded')

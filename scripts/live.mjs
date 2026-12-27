@@ -37,6 +37,9 @@ export class Refused extends Error {
   }
 }
 
+/** A reason to stop that the page explains to the owner of a wallet. */
+const because = reason => Object.assign(Error('Wallet round stopped: ' + reason), { wallet: reason })
+
 export class Testnet {
   /** `deployment` is deployments/testnet.json. */
   constructor(deployment) {
@@ -73,14 +76,15 @@ export class Testnet {
     }))
   }
 
-  /** An address of the visitor that this network has not seen yet gets free test money. */
+  /** An address of the visitor that is new here, or almost empty, gets free test money. */
   async awaken(address) {
-    const known = await this.server.getAccount(address).then(() => true, () => false)
-    if (known) return
+    const balance = () => this.server.getAccountEntry(address).then(entry => BigInt(entry.balance), () => 0n)
+    if (await balance() >= 10n * UNIT) return
     await patient(async () => {
-      await this.server.fundAddress(address).catch(error => { if (!/already funded/.test(error?.message)) throw error })
+      await this.server.fundAddress(address).catch(error => { if (!/already/.test(error?.message)) throw error })
       await this.server.getAccount(address)
     })
+    if (await balance() < 4n * UNIT) throw because('poor')
   }
 
   build(account, ...operations) {
@@ -110,12 +114,16 @@ export class Testnet {
       tx.sign(key)
       return tx
     }
-    const answer = TransactionBuilder.fromXDR(await key.approve(tx.toXDR()), this.deployment.passphrase)
+    if (BigInt(tx.fee) > 5n * UNIT) throw because('fee') // a round costs less than one XLM
+    const text = await key.approve(tx.toXDR())
     const owner = Keypair.fromPublicKey(key.publicKey())
-    if (hex(answer.hash()) !== hex(tx.hash()) || !answer.signatures.some(s => owner.verify(tx.hash(), s.signature))) {
-      throw Object.assign(Error('The wallet signed something else'), { wallet: 'other' })
+    try {
+      const answer = TransactionBuilder.fromXDR(text, this.deployment.passphrase)
+      if (hex(answer.hash()) === hex(tx.hash()) && answer.signatures.some(s => owner.verify(tx.hash(), s.signature))) return answer
+    } catch {
+      // Not a transaction at all.
     }
-    return answer
+    throw because('other')
   }
 
   /** Signs, sends and waits. Returns the network's answer, successful or not. */
@@ -134,7 +142,10 @@ export class Testnet {
       if (sent.status !== 'TRY_AGAIN_LATER') break
       await sleep(1500)
     }
-    if (sent.status !== 'PENDING' && sent.status !== 'DUPLICATE') throw Error('Network did not accept: ' + sent.status)
+    if (sent.status !== 'PENDING' && sent.status !== 'DUPLICATE') {
+      const reason = { txBadAuth: 'signers', txBadAuthExtra: 'signers', txBadSeq: 'busy', txInsufficientBalance: 'poor', txTooLate: 'late' }[sent.errorResult?.result?.type]
+      throw key.approve && reason ? because(reason) : Error('Network did not accept: ' + sent.status)
+    }
     let done
     for (let i = 0; i < 80 && (!done || done.status === 'NOT_FOUND'); i++) {
       await sleep(500)
@@ -153,9 +164,10 @@ export class Testnet {
   /**
    * Registers invoices in one transaction, signed once by each firm.
    * `bills`: [{ debtor, creditor, amount, due }], positions in `firms`, bigint amounts.
+   * The permission to net them ends after `seconds`.
    */
-  async open(payer, account, firms, bills, asset = this.deployment.demoAsset) {
-    const expires = BigInt(Math.floor(Date.now() / 1000) + 30 * 86_400)
+  async open(payer, account, firms, bills, asset = this.deployment.demoAsset, seconds = 30 * 86_400) {
+    const expires = BigInt(Math.floor(Date.now() / 1000) + seconds)
     const field = (name, val) => [nativeToScVal(name, { type: 'symbol' }), val]
     const args = [
       addr(this.deployment.contract), addr(asset), u64(expires),
@@ -287,13 +299,16 @@ export async function liveRound(deployment, onStep = () => {}, wallet = null) {
     hers = await patient(() => net.server.getAccount(wallet.publicKey()))
     await net.must(wallet, net.build(hers, Operation.changeTrust({ asset: dollar.asset, limit: '1000' })))
   }
-  // Anna's $30 are prepared in the background, they are needed at the end.
-  const cash = net.issue(issuer, dollar.asset, firms, [30]).then(() => null, error => error)
+  // Anna's $30 are prepared in the background, they are needed at the end. The
+  // owner of a wallet gets them only after confirming the bills.
+  const prepare = () => net.issue(issuer, dollar.asset, firms, [30]).then(() => null, error => error)
+  let cash = wallet ? null : prepare()
 
   const amounts = [1000n, 980n, 970n]
   const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
   const { hash, ids } = await net.open(wallet ?? payer, hers ?? account, firms,
-    amounts.map((amount, i) => ({ debtor: i, creditor: (i + 1) % 3, amount: amount * UNIT, due })), dollar.id)
+    amounts.map((amount, i) => ({ debtor: i, creditor: (i + 1) % 3, amount: amount * UNIT, due })), dollar.id, wallet ? 3600 : undefined)
+  cash ??= prepare()
   step('opened', { tx: net.link(hash), ids, open: amounts.map(Number) })
 
   // Both are prepared while the loop is still valid. The second one is what a

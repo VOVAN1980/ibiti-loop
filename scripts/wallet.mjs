@@ -2,7 +2,7 @@
 // for the address and for signatures. It never sees a secret key.
 import { getNetworkDetails, isConnected, requestAccess, signTransaction } from '@stellar/varial-sdk'
 
-/** Why the round cannot go on: missing, declined, network, account, other. */
+/** Why the round cannot go on. The page has words for every reason. */
 const stop = (reason, detail = '') => Object.assign(Error('Wallet: ' + reason + ' ' + detail), { wallet: reason, detail })
 const answered = result => {
   if (!result.error) return result
@@ -15,27 +15,33 @@ async function testNetwork(passphrase) {
   if (network.networkPassphrase !== passphrase) throw stop('network', network.network)
 }
 
-/** Connects the wallet. `onAsk(n)` is called when it needs an answer, `onAsk(0)` when it got one. */
-export async function connect(passphrase, onAsk) {
+/**
+ * Connects the wallet. `onAsk(n)` is called when it needs an answer, `onAsk(0)`
+ * when it got one. After `signal` is aborted no answer is used any more.
+ */
+export async function connect(passphrase, onAsk, signal) {
+  const stopped = new Promise((_, fail) => signal.addEventListener('abort', () => fail(stop('stopped'))))
+  stopped.catch(() => {})
   if (!(await isConnected()).isConnected) throw stop('missing')
   let count = 0
   const asking = async question => {
     onAsk(++count)
     try {
-      return answered(await question())
+      return answered(await Promise.race([question(), stopped]))
     } finally {
       onAsk(0)
     }
   }
   const { address } = await asking(requestAccess)
-  if (!address) throw stop('declined')
+  if (!address) throw stop('failed')
   await testNetwork(passphrase)
   return {
     publicKey: () => address,
     async approve(xdr) {
-      await testNetwork(passphrase) // it may have been switched meanwhile
+      if (signal.aborted) throw stop('stopped')
+      await Promise.race([testNetwork(passphrase), stopped]) // it may have been switched meanwhile
       const { signedTxXdr, signerAddress } = await asking(() => signTransaction(xdr, { networkPassphrase: passphrase, address }))
-      if (!signedTxXdr) throw stop('declined')
+      if (!signedTxXdr) throw stop('failed')
       if (signerAddress && signerAddress !== address) throw stop('account')
       return signedTxXdr
     },

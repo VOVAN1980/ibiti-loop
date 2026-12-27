@@ -6,4 +6,4 @@ import { connect } from './wallet.mjs'
 export const run = onStep => liveRound(deployment, onStep)
 export const own = (bills, onStep) => ownBills(deployment, bills, onStep)
 export const dates = onStep => datesRound(deployment, onStep)
-export const anna = async (onStep, onAsk) => liveRound(deployment, onStep, await connect(deployment.passphrase, onAsk))
+export const anna = async (onStep, onAsk, signal) => liveRound(deployment, onStep, await connect(deployment.passphrase, onAsk, signal))

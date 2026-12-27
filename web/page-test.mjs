@@ -12,7 +12,7 @@ function open(language='#en',search=''){
     setAttribute(k,v){this.attributes[k]=v},getAttribute(k){return this.attributes[k]??'M0 0'},scrollIntoView(){},focus(){},beginElement(){},append(){},
     getBoundingClientRect:()=>({top:0,bottom:100}),querySelector:()=>element()})
   const $=id=>{assert(ids.has(id)||/^why\d$/.test(id),'no element #'+id);return elements[id]??=element()}
-  const world={$,location:{hash:language,search},navigator:{languages:['en']},innerWidth:1200,innerHeight:900,history:{replaceState(){}},setTimeout,clearTimeout,console,
+  const world={$,location:{hash:language,search},navigator:{languages:['en']},innerWidth:1200,innerHeight:900,history:{replaceState(){}},setTimeout,clearTimeout,console,AbortController,
     matchMedia:()=>({matches:true}),IntersectionObserver:class{observe(){}},
     document:{documentElement:{},head:{append(){}},getElementById:$,createElementNS:element,querySelector:element,querySelectorAll:()=>[]}}
   world.window=world
@@ -62,11 +62,21 @@ test('a wallet: every question is shown, and every reason to stop has its words'
   assert.equal(p.run.state,'done')
   assert.match(seen.join(),/your address.*1 of 3.*2 of 3.*3 of 3/)
   assert.match(p.$('people').innerHTML,/Anna = you/)
-  for(const [reason,words] of Object.entries({missing:/cannot find/,declined:/You said no/,network:/not on the test network/,account:/Another account/,other:/did not use it/,failed:/reported an error/})){
+  for(const [reason,words] of Object.entries({missing:/cannot find/,declined:/You said no/,network:/not on the test network/,account:/Another account/,other:/did not use it/,failed:/did not work as expected/,poor:/too little/,fee:/high fee/,signers:/more than one signature/,busy:/something else/,late:/half an hour/})){
     p.IBITILive.anna=async()=>{throw Object.assign(Error('x'),{wallet:reason})}
     await p.$('connect').onclick()
     assert.match(p.$('problem').textContent,words)
   }
+  // "Stop" while the wallet is silent: the page is free again, and a late answer changes nothing.
+  let late
+  p.IBITILive.anna=async(step,ask)=>{ask(2);await new Promise(r=>late=r);ask(0);step('accounts',{seconds:9})}
+  const silent=p.$('connect').onclick()
+  await new Promise(r=>setTimeout(r,5))
+  assert.equal(p.$('stop').hidden,false)
+  p.$('stop').onclick()
+  late();await silent
+  assert.match(p.$('problem').textContent,/Stopped/)
+  assert.deepEqual([p.run.state,p.$('live').disabled,Object.keys(p.run.steps).length],['failed',false,0])
   p.IBITILive.run=async()=>{throw Error('down')}
   await p.$('live').onclick()
   assert.match(p.$('problem').textContent,/did not answer/)
