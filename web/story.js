@@ -89,7 +89,7 @@ const why=[
 ]
 const honest=[
 ['It is test money. There are no real customers and no security audit yet.','Деньги тестовые. Настоящих клиентов и проверки безопасности пока нет.'],
-['The program does not take money out of anybody’s pocket. Everybody pays by themselves. But nobody can wipe out a debt in secret: two people signed it.','Программа сама не забирает деньги ни у кого. Каждый платит сам. Но стереть долг тайком нельзя: под ним две подписи.'],
+['The program pays what is left only if the firm allowed it beforehand, and never more than the limit it signed. Without that permission everybody pays by themselves. And nobody can wipe out a debt in secret: two people signed it.','Остаток программа платит, только если фирма заранее это разрешила, и не больше подписанного предела. Без разрешения каждый платит сам. И стереть долг тайком нельзя: под ним две подписи.'],
 ['The story and the companies are invented. What happens on Stellar is real.','История и компании выдуманы. А всё, что происходит в сети Stellar, настоящее.'],
 ['Everybody can see the amounts. And the program does not know if the goods arrived: it trusts the two signatures.','Суммы видны всем. И программа не знает, привезли ли товар: она верит двум подписям.']
 ]

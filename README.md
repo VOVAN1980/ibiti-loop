@@ -69,9 +69,9 @@ on Testnet:
 | Four firms, five bills: two circles cleared **and** the last $120 paid by the mechanic, one transaction | [71cb2c7e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/71cb2c7e886ef83ba11b3a8ae41ce09a62b63bbf19dd7c9a95edf8c9d7ced8f7) |
 | The same bills cleared twice: **refused**, error 5 | [40ed5a69](https://vovan1980.github.io/ibiti-loop/receipt.html#en/40ed5a691504d03a8b9de2de9489b1fd9e942799930425aad99c43718bb1435a) |
 | Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [bc84bc2e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/bc84bc2ec5a6cc7f07682e6e9036e275262f72fce414d6419e3c143ab5c31440) |
-| Somebody calls the contract before the agreed day: **refused**, error 18 | [3b3b61b0](https://vovan1980.github.io/ibiti-loop/receipt.html#en/3b3b61b0acf889fcedafc3489ceb5dc4d17d4323c566058049d31fb49f5e9a92) |
-| The agreed day comes: the program clears the circle, nobody presses anything | [f502761e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f502761e533cc204e38aa8ed2087719179f10585b2f111ed1d2cb8758679a397) |
-| The day after: the program pays the rest, as the firms allowed beforehand | [808005a4](https://vovan1980.github.io/ibiti-loop/receipt.html#en/808005a4e5de3a3309123c9326a9b670453d4e0ce8356233b396298b1f251812) |
+| Somebody calls the contract before the agreed day: **refused**, error 18 | [f822e0e6](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a) |
+| The agreed day comes: the program clears the circle, nobody presses anything | [5807c626](https://vovan1980.github.io/ibiti-loop/receipt.html#en/5807c62639142f9e528ea82e33d36bd321a67aff12f2a3c508d584e533f3bc78) |
+| The day after: the program pays the rest, as the firms allowed beforehand | [cf34970c](https://vovan1980.github.io/ibiti-loop/receipt.html#en/cf34970c904acb42198a5d9ca7497b9f3a2c8b1e7ac47a026875f73a421247a7) |
 | My money today against a debt due in half a year: **refused**, error 14 | [4dc84f7f](https://vovan1980.github.io/ibiti-loop/receipt.html#en/4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d) |
 | Jessica tries to wipe out her own debt: **refused**, only the creditor may | [c062233a](https://vovan1980.github.io/ibiti-loop/receipt.html#en/c062233aa2c3b048bda6bfa895632735a4ba295489536417f8e45dd5550226a3) |
 
@@ -127,22 +127,37 @@ debt stays. One `revoke` stops everything.
 ```sh
 node scripts/robot.mjs --seconds 120    # works for two minutes; without the option, until you stop it
 node scripts/testnet.mjs auto           # eight cases in three minutes, the program as a second process
+node scripts/testnet.mjs many           # 104 firms with one currency; the program is stopped and started again
 ```
 
 | Case | What happened | Receipt |
 |---|---|---|
-| The day comes: $300, $39 and $50 owed in a circle | $39 off each, then the program pays the $11 and $261 that are left. $3,000 due next summer is not touched | [f502761e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f502761e533cc204e38aa8ed2087719179f10585b2f111ed1d2cb8758679a397), [808005a4](https://vovan1980.github.io/ibiti-loop/receipt.html#en/808005a4e5de3a3309123c9326a9b670453d4e0ce8356233b396298b1f251812) |
-| Before the day | refused, error 18 | [3b3b61b0](https://vovan1980.github.io/ibiti-loop/receipt.html#en/3b3b61b0acf889fcedafc3489ceb5dc4d17d4323c566058049d31fb49f5e9a92) |
-| No circle | nothing cleared; both bills paid after the day | [515513b5](https://vovan1980.github.io/ibiti-loop/receipt.html#en/515513b53f78d02f210eefc761474d3a06f18b5ddfb4b8787bf51967adab7747) |
-| One firm took its permission back | refused, error 13, the debts stay | [86092c78](https://vovan1980.github.io/ibiti-loop/receipt.html#en/86092c782234f042b37772d466de48d2c58abb4efec99060b4b9e6e2c9e7f278) |
-| A bill changed after the plan was made | old plan refused, error 1; a new plan clears the smaller amount | [d0dd2d3e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/d0dd2d3e33d2bea800a989b58168cb6e327013c5563a07d8fad85f1d30686fe7), [fc2a6185](https://vovan1980.github.io/ibiti-loop/receipt.html#en/fc2a618541e9cd51dd419a91352b5ee52ca238faa856fc68d5d507cd68b44518) |
-| Not enough money for the rest | the circle is cleared, the rest stays a debt | [a7e3ce80](https://vovan1980.github.io/ibiti-loop/receipt.html#en/a7e3ce801bb9ed890b41e45250630bac83fe79d1cd006fe8ed467b1223e51291) |
-| The same circle again, and a second start of the program | refused, error 5; the program finds nothing to do | [9b3907f3](https://vovan1980.github.io/ibiti-loop/receipt.html#en/9b3907f3e065caf492826823156c88e56995e1f9a8f84828fc4348951366466a) |
+| The day comes: $300, $39 and $50 owed in a circle | $39 off each, then the program pays the $11 and $261 that are left. $3,000 due next summer is not touched | [5807c626](https://vovan1980.github.io/ibiti-loop/receipt.html#en/5807c62639142f9e528ea82e33d36bd321a67aff12f2a3c508d584e533f3bc78), [cf34970c](https://vovan1980.github.io/ibiti-loop/receipt.html#en/cf34970c904acb42198a5d9ca7497b9f3a2c8b1e7ac47a026875f73a421247a7) |
+| Before the day | refused, error 18 | [f822e0e6](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a) |
+| No circle | nothing cleared; both bills paid after the day | [470a2b14](https://vovan1980.github.io/ibiti-loop/receipt.html#en/470a2b146377f40458a4b3eef3f1d6051331b4de278e1049e51bbb6d6468ca43) |
+| One firm took its permission back | refused, error 13, the debts stay | [65a24a96](https://vovan1980.github.io/ibiti-loop/receipt.html#en/65a24a968afe3b1c420af44cc754e9935d58e6486d130962af208983b40a2018) |
+| A bill changed after the plan was made | old plan refused, error 1; a new plan clears the smaller amount | [63e00141](https://vovan1980.github.io/ibiti-loop/receipt.html#en/63e00141f923609512beaaacfa0f6a9d58059333dbd907743cf4b0a652d1e00f), [0b406433](https://vovan1980.github.io/ibiti-loop/receipt.html#en/0b406433d9efcab2b180aec2ec7278d9c7b66d9d5ec049579af06f4a4613c5f4) |
+| Not enough money for the rest | the circle is cleared, the rest stays a debt | [78f17338](https://vovan1980.github.io/ibiti-loop/receipt.html#en/78f17338dae38ef65086aafc6723b4b4d07f1ad2ee66bcfbd145c6830a74ce24) |
+| The same circle again, and a second start of the program | refused, error 5; the program finds nothing to do | [7fba52fa](https://vovan1980.github.io/ibiti-loop/receipt.html#en/7fba52fad706e56e1f9b753235dc6696b4142144b45e66553b8538a82014ab31) |
 | No browser | the program ran as a process of its own in all of these | `deployments/runs/auto.json` |
+| Stopped before the day and started again, 104 firms in 8 independent circles with one currency | it goes on from its memory file: all 8 circles cleared in 2 transactions, $6,604 of debt | [dd43eded](https://vovan1980.github.io/ibiti-loop/receipt.html#en/dd43eded17260496d00596075c4cb9d959766698543a331148ee73d8c7b2d3fb), [f985726a](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f985726ab88ab05cfd4b0b4940e61e28f669035311892af5155f8b2a58213eb2) |
+
+**Working for a long time.** What the program knows is kept in `target/robot/memory.json`,
+so it can be stopped and started whenever you like. Keep that file: Stellar's servers forget
+events after seven days, and without the file the program finds only the bills of the last
+week. It also adds up the bills it knows and compares them with the totals the contract
+keeps for every firm. If a bill is missing, it says so. Several copies may work at once, each
+with a memory file of its own: whoever is first does the work, the contract refuses the rest.
+One copy serves its groups one after another, those without trouble first.
+
+**Many firms.** Circles are planned separately for every cluster of firms that owe each
+other, so groups that share a currency do not get in each other's way. For every cluster the
+program computes the mathematical maximum and gets close to it. It never puts more circles
+into one transaction than Stellar allows. One circle can have at most 32 bills, that is a
+limit of the contract. The biggest run on Testnet so far is this one with 104 firms.
 
 **Not there yet:** a server that runs the program round the clock, a screen where firms
-join a group, real money, accounting software. The program plans for up to 32 firms
-that have due bills at once.
+join a group, real money, accounting software. It is a tested, automated prototype.
 
 ## What is new here
 
@@ -296,8 +311,9 @@ deployments` brings ours back.
 - **47 planted bugs.** `python check/mutants.py` puts them into a copy of the
   contract one by one. The tests catch all of them: `check/mutants.log`. It
   needs Python 3 and about 10 minutes.
-- **The program.** `node scripts/day-test.mjs` checks its rules against the same edges as
-  the contract's tests, without a network.
+- **The program.** `node scripts/day-test.mjs`, 27 tests without a network: the same edges as
+  in the contract's tests, a restart after nine days, a server that lags behind, a file that
+  cannot be saved, two copies at once, circles too big for one transaction.
 - **The contract on Stellar is this code.** On every push GitHub builds all three
   contracts and compares their SHA-256 with the ones on Testnet.
 - **The page.** `web/page-test.mjs` presses its buttons with good and bad input, and

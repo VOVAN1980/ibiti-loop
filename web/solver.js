@@ -1,9 +1,10 @@
 // One unit of flow cancels one unit of invoice principal.
 // This model is for a single asset, already due, with eligibility pre-checked.
-function solveNetwork(before){
+// `longest`: the contract nets at most so many bills in one circle.
+function solveNetwork(before,longest=32){
   const vertices=[...new Set(before.flatMap(e=>[e.debtor,e.creditor]))]
   const n=vertices.length
-  if(!n||n>32||new Set(before.map(e=>e.id)).size!==before.length)throw Error('network size or duplicate id')
+  if(!n||new Set(before.map(e=>e.id)).size!==before.length)throw Error('network size or duplicate id')
   const edges=before.map((e,i)=>{
     if(!e.id||!e.asset||!e.debtor||!e.creditor||e.debtor===e.creditor||e.asset!==before[0].asset||
       typeof e.remaining!=='string'||!/^([1-9][0-9]*|0)$/.test(e.remaining)) throw Error('invoice')
@@ -59,11 +60,12 @@ function solveNetwork(before){
       const need=open[e.i]
       const room=a=>flow[a.i]+open[a.i]-a.cap
       if(guided&&room(e)<need)continue
-      const parent=Array(n),q=[e.v]
+      const parent=Array(n),q=[e.v],length=Array(n)
+      length[e.v]=1
       parent[e.v]=e
-      for(let j=0;j<q.length&&!parent[e.u];j++){
+      for(let j=0;j<q.length&&!parent[e.u]&&length[q[j]]<longest;j++){
         for(const a of adj[q[j]])if(open[a.i]&&!parent[a.v]&&(!guided||room(a)>=need)){
-          q.push(a.v);parent[a.v]=a
+          q.push(a.v);parent[a.v]=a;length[a.v]=length[q[j]]+1
         }
       }
       if(!parent[e.u])continue

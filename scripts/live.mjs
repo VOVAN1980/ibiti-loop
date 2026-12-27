@@ -256,8 +256,24 @@ export class Testnet {
     return scValToNative((await this.simulate(this.build(nobody, this.loop.call(name, ...args)))).result.retval)
   }
 
-  consent(firm, asset) {
-    return this.read('consent', addr(firm), addr(asset))
+  /** Permissions and totals of many firms, read as they are stored. */
+  async firms(firms, asset) {
+    const consents = {}, positions = {}
+    for (let i = 0; i < firms.length; i += 100) {
+      const keys = firms.slice(i, i + 100).flatMap(firm => ['Consent', 'Position'].map(kind => this.stored(nativeToScVal(kind, { type: 'symbol' }), addr(firm), addr(asset))))
+      const { entries } = await patient(() => this.server.getLedgerEntries(...keys))
+      for (const { val: { contractData } } of entries) {
+        const [kind, firm] = scValToNative(contractData.key)
+        ;(kind === 'Consent' ? consents : positions)[firm] = scValToNative(contractData.val)
+      }
+    }
+    return { consents, positions }
+  }
+
+  stored(...key) {
+    return xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
+      contract: this.loop.address().toScAddress(), key: nativeToScVal(key), durability: xdr.ContractDataDurability.persistent,
+    }))
   }
 
   invoices(ids) {
@@ -281,9 +297,7 @@ export class Testnet {
    * itself is written on the ledger and has a receipt.
    */
   doomed(account, ids, firms, asset = this.deployment.demoAsset, operation = this.settle(ids)) {
-    const entry = (...key) => xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
-      contract: this.loop.address().toScAddress(), key: nativeToScVal(key), durability: xdr.ContractDataDurability.persistent,
-    }))
+    const entry = (...key) => this.stored(...key)
     const name = text => nativeToScVal(text, { type: 'symbol' })
     const each = kind => firms.map(f => entry(name(kind), addr(f.publicKey()), addr(asset)))
     const code = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: unhex(this.deployment.wasmHash) }))

@@ -10,6 +10,7 @@
 //   node testnet.mjs group     five bills of four firms: loops and leftovers in one transaction
 //   node testnet.mjs forgive   somebody who owes tries to forgive the debt herself: refused
 //   node testnet.mjs auto      the agreed day: eight cases, cleared and paid by robot.mjs, a program of its own
+//   node testnet.mjs many      104 firms, 8 independent circles, one currency; the program is stopped and started again
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
 //   node testnet.mjs ledger    reads our five recorded runs back from Stellar, sends nothing
@@ -476,10 +477,10 @@ async function auto() {
     if (JSON.stringify(got) !== JSON.stringify(wanted)) throw Error(`${what}: ${JSON.stringify(got)} instead of ${JSON.stringify(wanted)}`)
   }
   const program = (...options) => new Promise((resolve, reject) => {
-    const log = `target/robot/auto-${options.length}.json`
-    const child = spawn(process.execPath, [fileURLToPath(new URL('robot.mjs', import.meta.url)), '--log', log, ...options.map(String)], { stdio: 'inherit' })
+    const log = `target/robot/auto-${randomBytes(4).toString('hex')}.json`
+    const child = spawn(process.execPath, [fileURLToPath(new URL('robot.mjs', import.meta.url)), '--log', log, '--memory', memory, ...options.map(String)], { stdio: 'inherit' })
     child.on('exit', code => code === 0 ? resolve(load(log)) : reject(Error('robot.mjs ended with ' + code)))
-  })
+  }), memory = `target/robot/memory-${randomBytes(4).toString('hex')}.json`
   /** A transaction the contract refuses, with its receipt. */
   const refused = async (what, g, tx, wanted) => {
     const sent = await net.send(g.payer, tx)
@@ -533,13 +534,13 @@ async function auto() {
   const [early, late, log] = await Promise.all([afterRevoking, lateChange, work])
 
   const twice = await refused('The same circle once more', due, await directly(due), 5)
-  const repeated = await program('--only', due.group.asset, '--seconds', 15, '--again', 'yes')
+  const repeated = await program('--only', due.group.asset, '--seconds', 15)
   expect('a second start of the program', repeated.history, [])
   const rest = { due: await left(due), none: await left(none), revoked: await left(revoked), changed: await left(changed), poor: await left(poor) }
   expect('what is left', rest, { due: [0, 0, 0, 3000], none: [0, 0], revoked: [300, 39, 50], changed: [270, 9, 0], poor: [261, 0, 11] })
   const did = (g, what) => log.history.filter(h => h.group === g.group.asset && h.what === what)
   expect('circles cleared', [due, none, revoked, poor].map(g => did(g, 'cleared').length), [1, 0, 0, 1])
-  expect('debts without money', [due, none, poor].map(g => did(g, 'unpaid').length), [0, 0, 2])
+  expect('debts without money', [due, none, poor].map(g => did(g, 'unpaid').flatMap(h => h.bills).length), [0, 0, 2])
   say('All eight cases ended as they should.')
   record('auto', {
     contract: net.deployment.contract, finish: net.deployment.finish, note: 'dollars; bills: one owes two 300, two owes three 39, three owes one 50', signed,
@@ -548,12 +549,53 @@ async function auto() {
     noCircle: { cleared: 0, paid: did(none, 'paid') },
     permissionTakenBack: { revoked: explorer(takenBack.hash), ...early },
     billChanged: late,
-    notEnoughMoney: { cleared: did(poor, 'cleared')[0], unpaidBills: did(poor, 'unpaid').length },
+    notEnoughMoney: { cleared: did(poor, 'cleared')[0], unpaidBills: did(poor, 'unpaid').flatMap(h => h.bills).length },
     startedAgain: { ...twice, programDid: repeated.history.length },
     withoutBrowser: 'robot.mjs ran as a process of its own, without any key of a firm',
     leftAtTheEnd: rest,
     invoices: Object.fromEntries(Object.entries({ due, none, revoked, changed, poor }).flatMap(([k, g]) => g.group.ids.map((id, i) => [k + (i + 1), id]))),
   })
+}
+
+/**
+ * What only shows in long work: 104 firms with one currency, more circles than fit into
+ * one transaction, and a program that is stopped before the day and started again, with
+ * nothing but its memory file.
+ */
+async function many() {
+  readWith(scValToNative)
+  const net = new Testnet(load('deployments/testnet.json')), CIRCLES = 8, SIZE = 13, LENGTH = 90, mark = randomBytes(4).toString('hex')
+  const files = ['--log', `target/robot/many-${mark}.json`, '--memory', `target/robot/many-memory-${mark}.json`]
+  const dollar = await demoDollar(), payers = await net.accounts(CIRCLES)
+  const groups = await Promise.all(payers.map(payer => firms(payer, SIZE)))
+  const start = Number((await server.getLatestLedger()).closeTime), days = { first: start + 60, every: 86_400, length: LENGTH }
+  // In circle n the first bill is $60+n, every other one $10 more than the bill before it.
+  const rounds = await Promise.all(payers.map(async (payer, c) => net.open(payer, await server.getAccount(payer.publicKey()), groups[c],
+    groups[c].map((_, k) => ({ debtor: k, creditor: (k + 1) % SIZE, amount: BigInt(60 + c + 10 * k) * UNIT, due: BigInt(start) })), dollar.id, 86_400, days)))
+  const ids = rounds.flatMap(r => r.ids), opened = rounds.map(r => explorer(r.hash)), all = CIRCLES * SIZE
+  say(`${all} firms, ${CIRCLES} circles that have nothing to do with each other, one currency. The first one: ${opened[0]}`)
+  const open = async () => {
+    let sum = 0n
+    for (let i = 0; i < all; i += 48) for (const invoice of await net.invoices(ids.slice(i, i + 48))) sum += invoice.open
+    return sum / UNIT
+  }
+  const before = await open()
+  const program = (...options) => new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [fileURLToPath(new URL('robot.mjs', import.meta.url)), ...files, '--only', dollar.id, ...options.map(String)], { stdio: 'inherit' })
+    child.on('exit', code => code === 0 ? resolve(load(files[1])) : reject(Error('robot.mjs ended with ' + code)))
+  })
+  await program('--seconds', 1)
+  // The second start may read only what is new. The bills are older than its cursor, so it knows them from the file alone.
+  const memory = load(files[3]), bills = (await server.getLatestLedger()).sequence
+  if (memory.seen[dollar.id]?.ids.length !== ids.length) throw Error('the memory is not complete')
+  say(`Stopped before the day. Its memory: ${ids.length} bills, read up to ledger ${Number(BigInt(memory.cursor.split('-')[0]) >> 32n)} of ${bills}. Now it starts again.`)
+  const { history } = await program('--seconds', days.first + 45 - Number((await server.getLatestLedger()).closeTime))
+  const cleared = history.filter(h => h.what === 'cleared'), left = await open()
+  const wanted = BigInt(SIZE) * Array.from({ length: CIRCLES }, (_, n) => BigInt(60 + n)).reduce((a, b) => a + b)
+  if (before - left !== wanted || cleared.reduce((s, h) => s + h.circles, 0) !== CIRCLES) throw Error(`cleared ${before - left} instead of ${wanted}`)
+  say(`$${before} -> $${left}. All ${CIRCLES} circles are gone, in ${cleared.length} transactions.`)
+  record('many', { contract: net.deployment.contract, asset: dollar.id, firms: all, circles: CIRCLES, opened, stoppedAndStartedAgain: true, before: Number(before), left: Number(left), cleared,
+    invoices: Object.fromEntries(ids.map((id, i) => [`circle ${Math.floor(i / SIZE) + 1}, bill ${i % SIZE + 1}`, id])) })
 }
 
 /** The rule about time, the same round as on the page. */
@@ -632,7 +674,7 @@ async function renew() {
   console.log(explorer(done.hash))
 }
 
-const commands = { ledger, download, renew, deploy, round, finish: finisher, group, forgive, early, auto, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
+const commands = { ledger, download, renew, deploy, round, finish: finisher, group, forgive, early, auto, many, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)

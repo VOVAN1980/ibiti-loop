@@ -3,34 +3,34 @@
   "finish": "CAOQZOQDNNCS2LO6IMHNUGSM7PLMYYHX3AWMMR3Z5FOIROUTJBLLZ7EJ",
   "note": "dollars; bills: one owes two 300, two owes three 39, three owes one 50",
   "signed": {
-    "due": "https://stellar.expert/explorer/testnet/tx/3dab569d9879634549025e63ca41607199b6ed455246c30ee62c62d1a2cb7595",
-    "none": "https://stellar.expert/explorer/testnet/tx/b23fa2294c52d6e214a04e23830d2b99600907ca7bc5f4aac8d49a99d6fe3228",
-    "revoked": "https://stellar.expert/explorer/testnet/tx/0cdd91ccfd45d9614fd95550b5513838ccc3a7939b2811881d2bb0f8a745febd",
-    "changed": "https://stellar.expert/explorer/testnet/tx/5877ba81a971b7b2230ea62244b21b55d9e51eaac32125c51f12df38c7e5f77f",
-    "poor": "https://stellar.expert/explorer/testnet/tx/0ca01f0aaa2e8e44ad0a777c24c4fa7757a2e84eb751814987706efaa4a8da10"
+    "due": "https://stellar.expert/explorer/testnet/tx/edd9d6a3fbc611b6a0caa08521c3662a73b8c1b88d115060b2d0d6d10ee97f76",
+    "none": "https://stellar.expert/explorer/testnet/tx/7c117f281969aec211908abf346b268508629a77ecd43f4ec62947d39cbb737c",
+    "revoked": "https://stellar.expert/explorer/testnet/tx/a64bb64452d02e30a789f0884183008fde76b625838690851566ba3ca1720ee1",
+    "changed": "https://stellar.expert/explorer/testnet/tx/1e94bb5346426d4cf91ae759218b4211211b2dd68eec22c627f776c4ad4f264b",
+    "poor": "https://stellar.expert/explorer/testnet/tx/eb04c542d0d5a3304beb1fe0bc7681848e35d18312a702659e5ab2116e403a25"
   },
   "dayCame": {
     "cleared": {
-      "at": "2026-12-27T20:50:21.331Z",
-      "group": "CAB6K2KT5ZX4HJOKIITO5EYATG3XRXZXHLKEMBJV7GXZ35BUV4RFFDMC",
+      "at": "2026-12-27T22:15:36.072Z",
+      "group": "CBJOF7PTXW7DILCDGEQ4YC7J6PYHKXB3D5FV434JRHGLBWIU55QMPPW4",
       "what": "cleared",
-      "tx": "https://stellar.expert/explorer/testnet/tx/f502761e533cc204e38aa8ed2087719179f10585b2f111ed1d2cb8758679a397",
+      "tx": "https://stellar.expert/explorer/testnet/tx/5807c62639142f9e528ea82e33d36bd321a67aff12f2a3c508d584e533f3bc78",
       "off": 117,
       "circles": 1
     },
     "paid": [
       {
-        "at": "2026-12-27T20:51:01.298Z",
-        "group": "CAB6K2KT5ZX4HJOKIITO5EYATG3XRXZXHLKEMBJV7GXZ35BUV4RFFDMC",
+        "at": "2026-12-27T22:16:15.982Z",
+        "group": "CBJOF7PTXW7DILCDGEQ4YC7J6PYHKXB3D5FV434JRHGLBWIU55QMPPW4",
         "what": "paid",
-        "tx": "https://stellar.expert/explorer/testnet/tx/808005a4e5de3a3309123c9326a9b670453d4e0ce8356233b396298b1f251812",
+        "tx": "https://stellar.expert/explorer/testnet/tx/cf34970c904acb42198a5d9ca7497b9f3a2c8b1e7ac47a026875f73a421247a7",
         "payments": [
           {
-            "bill": "890f300086b6aa8b21a5d50911a3fa6c4db7e1bf4256f49f4341d9e0cda5f4c0",
+            "bill": "d8c3b2c539d81789d0ee0f8a1f40230c41e9d5f701d7c5e9f890f6e8e9394d38",
             "amount": 11
           },
           {
-            "bill": "0e31b567bffc40489acd3abd70e6a6c7a0602ba7da83c88822f8b82daf2633c1",
+            "bill": "d8f6b1c18a5be32678f99353ef93a6a05f36cebbbd32eb47912829439dd53041",
             "amount": 261
           }
         ]
@@ -38,24 +38,24 @@
     ]
   },
   "beforeTheDay": {
-    "tx": "https://stellar.expert/explorer/testnet/tx/3b3b61b0acf889fcedafc3489ceb5dc4d17d4323c566058049d31fb49f5e9a92",
+    "tx": "https://stellar.expert/explorer/testnet/tx/f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a",
     "contractError": 18
   },
   "noCircle": {
     "cleared": 0,
     "paid": [
       {
-        "at": "2026-12-27T20:51:06.389Z",
-        "group": "CBULHZNGZAFRQ6JX2YNF56M65SMG3Y6IRMPLLDDE7RU4PIHSHGQCORGS",
+        "at": "2026-12-27T22:16:26.035Z",
+        "group": "CCAAOBPMC3BSMFMRWK7INTR7ANKBZFDHP37Q2BUS7LIN42GKOTSJTGWA",
         "what": "paid",
-        "tx": "https://stellar.expert/explorer/testnet/tx/515513b53f78d02f210eefc761474d3a06f18b5ddfb4b8787bf51967adab7747",
+        "tx": "https://stellar.expert/explorer/testnet/tx/470a2b146377f40458a4b3eef3f1d6051331b4de278e1049e51bbb6d6468ca43",
         "payments": [
           {
-            "bill": "182c67db2a0bd983a186e475c699b5b533138078b44840ed02891f6f1f2703af",
+            "bill": "7b744ae557ae2557d924e74c3202cfe3a8b116a70ee739b81a2ee01d8f2e612d",
             "amount": 300
           },
           {
-            "bill": "feb95777ee20e3040f8847ce10bee2c33c97f98583584e40b5c5e0fca1b348d3",
+            "bill": "5c6a81dd6b0cd53da1b0f52030e8a5b793755392e1462c6bfe6f73ccacf52265",
             "amount": 39
           }
         ]
@@ -63,28 +63,28 @@
     ]
   },
   "permissionTakenBack": {
-    "revoked": "https://stellar.expert/explorer/testnet/tx/a0adb0c71cfd6b292aad5474ee34e19e5460eebd137837a6a744c08ba15fef90",
-    "tx": "https://stellar.expert/explorer/testnet/tx/86092c782234f042b37772d466de48d2c58abb4efec99060b4b9e6e2c9e7f278",
+    "revoked": "https://stellar.expert/explorer/testnet/tx/4d8e8d644392ad82dff5b238e24b443731809765e5466acc2a55897400244017",
+    "tx": "https://stellar.expert/explorer/testnet/tx/65a24a968afe3b1c420af44cc754e9935d58e6486d130962af208983b40a2018",
     "contractError": 13
   },
   "billChanged": {
-    "tx": "https://stellar.expert/explorer/testnet/tx/d0dd2d3e33d2bea800a989b58168cb6e327013c5563a07d8fad85f1d30686fe7",
+    "tx": "https://stellar.expert/explorer/testnet/tx/63e00141f923609512beaaacfa0f6a9d58059333dbd907743cf4b0a652d1e00f",
     "contractError": 1,
-    "newPlan": "https://stellar.expert/explorer/testnet/tx/fc2a618541e9cd51dd419a91352b5ee52ca238faa856fc68d5d507cd68b44518"
+    "newPlan": "https://stellar.expert/explorer/testnet/tx/0b406433d9efcab2b180aec2ec7278d9c7b66d9d5ec049579af06f4a4613c5f4"
   },
   "notEnoughMoney": {
     "cleared": {
-      "at": "2026-12-27T20:50:16.394Z",
-      "group": "CDTCYUYWAEM272ZTZA7Z5FJLPCQIHQFKCX24JP6BV4MUF3LFZRLFY72F",
+      "at": "2026-12-27T22:15:46.331Z",
+      "group": "CDLR7IP7WENJFRCE3OMNVIJXADZ52RX4PFF22OSVB2H36V5ANVGNLZNT",
       "what": "cleared",
-      "tx": "https://stellar.expert/explorer/testnet/tx/a7e3ce801bb9ed890b41e45250630bac83fe79d1cd006fe8ed467b1223e51291",
+      "tx": "https://stellar.expert/explorer/testnet/tx/78f17338dae38ef65086aafc6723b4b4d07f1ad2ee66bcfbd145c6830a74ce24",
       "off": 117,
       "circles": 1
     },
     "unpaidBills": 2
   },
   "startedAgain": {
-    "tx": "https://stellar.expert/explorer/testnet/tx/9b3907f3e065caf492826823156c88e56995e1f9a8f84828fc4348951366466a",
+    "tx": "https://stellar.expert/explorer/testnet/tx/7fba52fad706e56e1f9b753235dc6696b4142144b45e66553b8538a82014ab31",
     "contractError": 5,
     "programDid": 0
   },
@@ -117,20 +117,20 @@
     ]
   },
   "invoices": {
-    "due1": "0e31b567bffc40489acd3abd70e6a6c7a0602ba7da83c88822f8b82daf2633c1",
-    "due2": "37a7ce5424908ef327579f47678e6d6d7d7c4668ef23a17113901fb96451ed77",
-    "due3": "890f300086b6aa8b21a5d50911a3fa6c4db7e1bf4256f49f4341d9e0cda5f4c0",
-    "due4": "dac2674ce305a3419950a0abeaf587791a69f82a2b2267ce9d49c37a8e1266a6",
-    "none1": "182c67db2a0bd983a186e475c699b5b533138078b44840ed02891f6f1f2703af",
-    "none2": "feb95777ee20e3040f8847ce10bee2c33c97f98583584e40b5c5e0fca1b348d3",
-    "revoked1": "6f2016ba1c636146604b41c668b654cd5f4581b9c446ab905b8ae3bc967100d0",
-    "revoked2": "fdc8c8215700e8c26d37ab84ffe605654d89fa47bc434630c7ba7abf5400af1d",
-    "revoked3": "10f7c8d18d7cff8be4771bfd4797cda234cdfb405fffac6cc3947c343c14441f",
-    "changed1": "f84ed79559cdc9de6e1a178bffcdfd4b30ef4e28a62611c046d96e926c668e5c",
-    "changed2": "abc3845ac4f7f96d9a1ee52e8084dd903ccc6e5577584de811c990677b83e315",
-    "changed3": "3c7d3ef1d4a7f238994bcdfe46d0d06a1914495b81a002a8e5ab5bf0713b420c",
-    "poor1": "a0f5b73372238fcd2fd1d22dbd0ec01589d15b4f64b353f23dcfc501dfdc63e5",
-    "poor2": "0b638723fbb643b62698ce70fb0ed0df2528f963eb571484330303a4c17a692b",
-    "poor3": "d365954084c498687d75b5052c05aa0e57c82d9f8fe11bdca4bc6f0a602e91a7"
+    "due1": "d8f6b1c18a5be32678f99353ef93a6a05f36cebbbd32eb47912829439dd53041",
+    "due2": "0f6d42d3d49df813d8dad14b4f4b0e5ff011985747e051964087986b4c11e0d1",
+    "due3": "d8c3b2c539d81789d0ee0f8a1f40230c41e9d5f701d7c5e9f890f6e8e9394d38",
+    "due4": "674b4e066e8b116fec1eb3a3bffd77b537b96581daf72cddaf5b4d0f53ce1b2d",
+    "none1": "7b744ae557ae2557d924e74c3202cfe3a8b116a70ee739b81a2ee01d8f2e612d",
+    "none2": "5c6a81dd6b0cd53da1b0f52030e8a5b793755392e1462c6bfe6f73ccacf52265",
+    "revoked1": "eee40014d46a6fb710c57a731d824a657af8429d3922980606f2d59719c3ba3e",
+    "revoked2": "04645a3786bac5981663224f643338188f800b665a654dcada2b25d643b96f0f",
+    "revoked3": "ad745d5f63fe5d7690bcf78dbba7aaa92d39a953b6803d79cd0221d9fa4d8b5c",
+    "changed1": "f33516010646159b527a30102d00d6b1c44b25dfaaf2db1e6ff3fe21e7394456",
+    "changed2": "3a056d5bd8d7829fc3e393b5fae989feee0fe3188f5938c147760ccbe98e19d1",
+    "changed3": "ad94be166f134450863c230c610a249d0fc97a0e6cd3e9005d67a1435a1b6caf",
+    "poor1": "1ff6c44fd950645466b79f7cbba9159986f3fbb8a9e5cfb158f3636c58b51b58",
+    "poor2": "9a6e1ff9875fa42ac6e3963ca639970802b01d37c946fdc9b22aa7bffb55595c",
+    "poor3": "73910047eaa643a885229c073b68d7a28e547a853301915f245bc301444b3dbd"
   }
 }

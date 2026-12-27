@@ -7,7 +7,9 @@
 import { Refused, Testnet, UNIT, contractError, patient, sleep } from './live.mjs'
 
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
-const ACTIVE = 1
+const ACTIVE = 1, DISPUTED = 2, NEVER = Number.MAX_SAFE_INTEGER
+/** Stellar lets one transaction write 200 entries. A circle writes one for every bill and one for every firm. */
+const ENTRIES = 150
 
 // ---- Rules, the same as in the contract. Times are unix seconds. -----------
 
@@ -36,14 +38,42 @@ const valid = (consent, now) => consent && consent.expires > now
 /**
  * Which circles can go now. `state`: { now, bills, consents }. A bill that is
  * not due yet stays out, so nobody loses money of today for a debt of later.
+ *
+ * A circle never leaves its cluster: the firms that owe each other, directly or
+ * round a corner. So every cluster is planned by itself, however many groups use
+ * the same currency.
  */
 export function planLoops({ now, bills, consents }, solve) {
   const open = firm => valid(consents[firm], now) && isClearingDay(consents[firm].days, now)
   const ready = bills.filter(b => b.status === ACTIVE && b.due <= now && open(b.debtor) && open(b.creditor))
-  if (ready.length < 2) return []
-  if (new Set(ready.flatMap(b => [b.debtor, b.creditor])).size > 32) throw Error('The program plans for at most 32 firms at once')
-  const { loops, cuts } = solve(ready.map(b => ({ id: b.id, debtor: b.debtor, creditor: b.creditor, asset: 'A', eligible: true, remaining: String(b.open) })))
-  return Array.from(loops, (ids, i) => ({ ids: [...ids], amount: BigInt(cuts[i]) }))
+  return clusters(ready).flatMap(part => {
+    const { loops, cuts } = solve(part.map(b => ({ id: b.id, debtor: b.debtor, creditor: b.creditor, asset: 'A', eligible: true, remaining: String(b.open) })))
+    return Array.from(loops, (ids, i) => ({ ids: [...ids], amount: BigInt(cuts[i]) }))
+  })
+}
+
+function groupBy(list, of) {
+  const groups = new Map()
+  for (const item of list) groups.set(of(item), [...groups.get(of(item)) ?? [], item])
+  return groups
+}
+
+/** Bills by strongly connected cluster of firms. Bills outside any circle are left out. */
+export function clusters(bills) {
+  const owes = groupBy(bills, b => b.debtor), owed = groupBy(bills, b => b.creditor)
+  const reach = (from, edges, to) => {
+    const seen = new Set([from])
+    for (const firm of seen) for (const b of edges.get(firm) ?? []) seen.add(b[to])
+    return seen
+  }
+  const placed = new Set(), parts = []
+  for (const firm of owes.keys()) {
+    if (placed.has(firm)) continue
+    const back = reach(firm, owed, 'debtor'), firms = new Set([...reach(firm, owes, 'creditor')].filter(f => back.has(f)))
+    for (const f of firms) placed.add(f)
+    if (firms.size > 1) parts.push(bills.filter(b => firms.has(b.debtor) && firms.has(b.creditor)))
+  }
+  return parts
 }
 
 /** Bills whose payment day has come, in an order in which the same money works several times. */
@@ -66,32 +96,66 @@ export function planPayments({ now, bills, consents }) {
 
 // ---- The program -----------------------------------------------------------
 
-/** Groups with an agreed day, found in the contract's own events. `memory` lives as long as the caller wants. */
-export async function findGroups(net, memory, hours = 24) {
+/**
+ * Groups with an agreed day, one for each currency, found in the contract's own
+ * events. `memory` is plain data: { cursor, seen }. Kept in a file, it survives a
+ * restart, and nothing is read twice. Stellar's servers forget events after seven
+ * days. Without a memory the program reads all seven. If it was away for longer,
+ * it keeps what it knew, reads what is still there and counts that in `gaps`.
+ */
+export async function findGroups(net, memory) {
   const { contract } = net.deployment
-  memory.seen ??= {}
+  if (memory.contract !== contract) {
+    for (const key of Object.keys(memory)) delete memory[key]
+    Object.assign(memory, { contract, seen: {} })
+  }
   for (;;) {
-    const from = memory.cursor ? { cursor: memory.cursor }
-      : { startLedger: (await patient(() => net.server.getLatestLedger())).sequence - Math.floor(hours * 720) }
-    const page = await patient(() => net.server.getEvents({ ...from, filters: [{ type: 'contract', contractIds: [contract] }], limit: 1000 }))
+    const from = memory.cursor ? { cursor: memory.cursor } : { startLedger: (await patient(() => net.server.getHealth())).oldestLedger + 20 }
+    const page = await patient(() => net.server.getEvents({ ...from, filters: [{ type: 'contract', contractIds: [contract] }], limit: 1000 })
+      .catch(error => {
+        const oldest = memory.cursor && /ledger range: (\d+) - \d+/.exec(error?.message)?.[1]
+        if (!oldest) throw error
+        return { forgotten: ledgerOf(memory.cursor) < Number(oldest) }
+      }))
+    if (page.forgotten === false) break // this server is behind what we have read already
+    if (page.forgotten) {
+      memory.gaps = (memory.gaps ?? 0) + 1
+      for (const group of Object.values(memory.seen)) group.wake = 0
+      delete memory.cursor
+      continue
+    }
     for (const event of page.events) note(memory.seen, event)
     const stuck = page.cursor === memory.cursor
     memory.cursor = page.cursor
     if (stuck || page.events.length < 1000 && ledgerOf(page.cursor) >= page.latestLedger) break
   }
-  return Object.entries(memory.seen).filter(([, g]) => g.agreed && g.ids.length > 1).map(([asset, g]) => ({ asset, ids: g.ids, firms: g.firms }))
+  return Object.values(memory.seen).filter(g => g.agreed && g.ids.length > 0)
 }
 const ledgerOf = cursor => Number(BigInt(cursor.split('-')[0]) >> 32n)
 
+/**
+ * Whatever can change what is possible in a group also wakes it up. `fresh`: look twice,
+ * because the server that is asked next may be a moment behind the one that told us.
+ */
 function note(seen, event) {
+  const wake = g => Object.assign(g, { wake: 0, fresh: true, tries: 0 })
   const [name, a, b] = event.topic.map(native), data = native(event.value)
-  const group = asset => seen[asset] ??= { ids: [], firms: [], agreed: false }
+  const group = asset => seen[asset] ??= { asset, ids: [], firms: [], agreed: false }
   if (name === 'proposed') {
     const g = group(data.asset), id = hex(data.id)
     if (!g.ids.includes(id)) g.ids.push(id)
     for (const firm of [a, b]) if (!g.firms.includes(firm)) g.firms.push(firm)
+    wake(g)
   }
-  if (name === 'consent_set' && data.schedule.length < 2n ** 40n) group(b).agreed = true
+  if (name === 'accepted' || name === 'dispute_lifted') {
+    const id = hex(a), g = Object.values(seen).find(g => g.ids.includes(id))
+    if (g) wake(g)
+  }
+  if (name === 'consent_set') {
+    const g = group(b)
+    if (data.schedule.length < 2n ** 40n) g.agreed = true
+    wake(g)
+  }
 }
 let native = null
 /** The reader of ledger values comes from the SDK. */
@@ -99,103 +163,165 @@ export const readWith = scValToNative => { native = scValToNative }
 
 /** The group as the ledger has it at this moment. */
 export async function look(net, { asset, ids, firms }) {
-  const pages = []
-  for (let i = 0; i < ids.length; i += 50) pages.push(ids.slice(i, i + 50))
-  const [{ closeTime }, invoices, permissions] = await Promise.all([
-    patient(() => net.server.getLatestLedger()),
-    Promise.all(pages.map(page => net.invoices(page))),
-    Promise.all(firms.map(firm => net.consent(firm, asset))),
-  ])
-  const bills = invoices.flat().map((invoice, i) => ({
+  const { closeTime } = await patient(() => net.server.getLatestLedger()), invoices = []
+  for (let i = 0; i < ids.length; i += 50) invoices.push(...await net.invoices(ids.slice(i, i + 50)))
+  const { consents: signed, positions } = await net.firms(firms, asset)
+  const bills = invoices.map((invoice, i) => ({
     id: ids[i], debtor: invoice.debtor, creditor: invoice.creditor, amount: invoice.amount, open: invoice.open, due: Number(invoice.due), since: Number(invoice.since), status: invoice.status,
   }))
-  const consents = Object.fromEntries(firms.map((firm, i) => [firm, permissions[i] && {
-    expires: Number(permissions[i].expires_at), since: Number(permissions[i].since),
-    days: Object.fromEntries(Object.entries(permissions[i].schedule).map(([k, v]) => [k, Number(v)])),
+  const consents = Object.fromEntries(Object.entries(signed).map(([firm, c]) => [firm, {
+    expires: Number(c.expires_at), since: Number(c.since), days: Object.fromEntries(Object.entries(c.schedule).map(([k, v]) => [k, Number(v)])),
   }]))
-  return { now: Number(closeTime), bills, consents }
+  return { now: Number(closeTime), bills, consents, positions }
+}
+
+/**
+ * Firms whose debts do not add up. The contract keeps the total of every firm, so a
+ * bill this program does not know shows up here instead of being left out in silence.
+ */
+export function unknownDebts({ bills, positions }) {
+  const total = (firm, side) => bills.reduce((sum, b) => b[side] === firm && (b.status === ACTIVE || b.status === DISPUTED) ? sum + b.open : sum, 0n)
+  return Object.entries(positions).filter(([firm, p]) => total(firm, 'debtor') !== p.payable || total(firm, 'creditor') !== p.receivable).map(([firm]) => firm)
 }
 
 /** When something can happen in this group again. */
 export function nextMoment({ now, bills, consents }) {
-  if (!bills.some(b => b.status === ACTIVE)) return Infinity
-  return Math.min(...Object.values(consents).filter(c => valid(c, now)).map(({ days }) =>
-    isClearingDay(days, now) ? clearingDay(days, now) + days.length : clearingDay(days, now)))
+  const active = bills.filter(b => b.status === ACTIVE)
+  if (!active.length) return Infinity
+  const agreed = Object.values(consents).filter(c => valid(c, now)).map(c => c.days)
+  const moments = agreed.map(days => isClearingDay(days, now) ? clearingDay(days, now) + days.length : clearingDay(days, now))
+  if (agreed.some(days => isClearingDay(days, now))) moments.push(...active.map(b => b.due).filter(due => due > now))
+  return Math.min(...moments)
 }
 
 /**
  * Looks once and does what is possible now. `tell(name, data)`: planned,
- * cleared, paid, unpaid, refused. Returns the state, and `did` if anything happened.
+ * cleared, paid, unpaid, refused. Returns the state, `did` if anything happened,
+ * and `again` if something was refused or not paid and is worth another try.
  */
 export async function tick(net, key, group, solve, tell = () => {}) {
   const state = await look(net, group)
   const account = () => patient(() => net.server.getAccount(key.publicKey()))
+  const no = error => error instanceof Refused || /^(Transaction failed|Network did not accept: ERROR)/.test(error.message)
+  let did = false, again = false
   const loops = planLoops(state, solve)
-  if (loops.length) {
-    await tell('planned', { loops, bills: state.bills })
-    let done = 0, size = 8
-    while (done < loops.length) {
-      const part = loops.slice(done, done + size)
-      try {
-        // The amounts go along. If a bill has changed since we looked, nothing happens.
-        const { hash } = await net.must(key, await net.prepare(await account(), net.clear(part)))
-        done += part.length
-        await tell('cleared', { hash, tx: net.link(hash), loops: part, off: part.reduce((sum, l) => sum + l.amount * BigInt(l.ids.length), 0n) })
-      } catch (error) {
-        if (!(error instanceof Refused) && !/^Transaction failed/.test(error.message)) throw error
-        if (error instanceof Refused && !error.code && size > 1) { // too much for one transaction
-          size = Math.ceil(size / 2)
-          continue
-        }
-        await tell('refused', { code: error.code || null, reason: error.message.slice(0, 200) })
-        break // look again: the bills are not what they were
+  if (loops.length) await tell('planned', { loops, bills: state.bills })
+  for (let done = 0, size = 8; done < loops.length;) {
+    const part = nextBatch(loops, done, size, state.bills)
+    try {
+      // The amounts go along. If a bill has changed since we looked, nothing happens.
+      const { hash } = await net.must(key, await net.prepare(await account(), net.clear(part)))
+      done += part.length
+      size = Math.min(8, size * 2)
+      did = true
+      await tell('cleared', { hash, tx: net.link(hash), loops: part, off: part.reduce((sum, l) => sum + l.amount * BigInt(l.ids.length), 0n) })
+    } catch (error) {
+      if (!no(error)) throw error
+      if (part.length > 1) { // too much for one transaction, or one bad circle among good ones
+        size = Math.ceil(part.length / 2)
+        continue
       }
+      await tell('refused', { code: error.code || null, reason: error.message.slice(0, 200) })
+      again = true
+      done++
+      size = Math.min(8, size * 2)
     }
-    return { ...state, did: true }
   }
+  if (did) return { ...state, did, again }
+  // Together if everybody has the money, otherwise one by one.
   const payments = planPayments(state)
-  if (!payments.length) return { ...state, did: false }
-  // All together if everybody has the money, otherwise one by one.
   const pay = async bills => {
     try {
       const { hash } = await net.must(key, await net.prepare(await account(), net.collect(bills.map(b => b.id))))
+      did = true
       await tell('paid', { hash, tx: net.link(hash), bills })
       return true
     } catch (error) {
-      if (!(error instanceof Refused) && !/^Transaction failed/.test(error.message)) throw error
+      if (!no(error)) throw error
       return false
     }
   }
-  if (payments.length <= 10 && await pay(payments)) return { ...state, did: true }
-  let did = false
-  for (const bill of payments) {
-    if (await pay([bill])) did = true
-    else await tell('unpaid', { bill })
+  const unpaid = []
+  for (let i = 0; i < payments.length; i += 8) {
+    const part = payments.slice(i, i + 8)
+    if (await pay(part)) continue
+    // Ask about all of them at once: many firms without money must not hold up the others.
+    const from = part.length > 1 && await account(), possible = await Promise.all(part.map(bill => from && net.prepare(from, net.collect([bill.id])).then(() => true, error => { if (no(error)) return false; throw error })))
+    for (const [k, bill] of part.entries()) if (!possible[k] || !await pay([bill])) unpaid.push(bill)
   }
-  return { ...state, did }
+  // Somebody was paid just now and may be able to pay on: look again before saying no.
+  if (did || !unpaid.length) return { ...state, did, again: again || unpaid.length > 0 }
+  // Another copy of this program may have been faster.
+  const { bills } = await look(net, { ...group, ids: unpaid.map(b => b.id) }), still = unpaid.filter((b, i) => bills[i].status === ACTIVE && bills[i].open === b.open)
+  if (still.length) await tell('unpaid', { bills: still })
+  return { ...state, did, again: true }
+}
+
+/** The next circles that fit into one transaction together, at least one and at most `size`. */
+export function nextBatch(loops, from, size, bills) {
+  const debtor = new Map(bills.map(b => [b.id, b.debtor])), entries = new Set()
+  let to = from
+  while (to < loops.length && to - from < size) {
+    const more = loops[to].ids.flatMap(id => ['bill ' + id, 'firm ' + debtor.get(id)])
+    if (to > from && new Set([...entries, ...more]).size > ENTRIES) break
+    for (const entry of more) entries.add(entry)
+    to++
+  }
+  return loops.slice(from, to)
 }
 
 /**
  * Works until `until()` says stop: finds groups, waits for their days, clears,
- * pays. `find()` returns the groups. A mistake in one group does not stop the others.
+ * pays. `find()` returns the groups. Each one sleeps until its next moment, so
+ * many of them do not slow each other down, and a mistake in one does not stop the
+ * others. Groups where something is refused or not paid come last, one in each round,
+ * so that they never hold up a clearing day of somebody else. `rest()` is called after every round, to save the memory.
  */
-export async function robot(net, key, find, solve, tell, until, pause = 3000) {
-  const failed = {}
+export async function robot(net, key, find, solve, tell, until, pause = 3000, rest = () => {}) {
+  const told = new Set(), odd = new Map()
+  const once = (what, group, data) => { // the same trouble is told once, not every three seconds
+    const mark = group.asset + what + JSON.stringify(data, (_, v) => typeof v === 'bigint' ? String(v) : v)
+    if (!told.has(mark)) { told.add(mark); return tell(what, { ...data, group }) }
+  }
   while (!until()) {
-    for (const group of await find()) {
-      try {
-        const say = (name, data) => {
-          // A debt without money is told once, not every three seconds.
-          if (name === 'unpaid' && failed[data.bill.id]) return
-          if (name === 'unpaid') failed[data.bill.id] = true
-          return tell(name, { ...data, group })
+    let more = false
+    try {
+      const groups = await find(), now = Number((await patient(() => net.server.getLatestLedger())).closeTime)
+      const awake = groups.filter(g => (g.wake ?? 0) <= now), stuck = awake.filter(g => g.tries)
+      more = stuck.length > 1
+      for (const group of [...awake.filter(g => !g.tries), ...stuck.sort((a, b) => a.wake - b.wake).slice(0, 1)]) {
+        if (until()) break
+        try {
+          let state
+          do state = await tick(net, key, group, solve, (name, data) => name === 'unpaid' ? once(name, group, data) : tell(name, { ...data, group }))
+          while (state.did && !until())
+          const lost = unknownDebts(state).sort(), key2 = lost.join()
+          // Two looks in a row: the first may have seen a bill between two ledgers.
+          if (lost.length && odd.get(group.asset) === key2) await once('unknown', group, { firms: lost })
+          odd.set(group.asset, key2)
+          group.tries = state.again ? (group.tries ?? 0) + 1 : 0
+          // Whatever we may have missed, an open group is looked at every hour.
+          const open = state.bills.some(b => b.status === ACTIVE), waits = [open ? state.now + 3600 : NEVER, nextMoment(state)]
+          if (group.tries) waits.push(state.now + Math.min(3600, 15 * 2 ** group.tries))
+          if (lost.length) waits.push(state.now + 60)
+          if (group.fresh) waits.push(state.now + 10)
+          delete group.fresh
+          group.wake = state.did ? 0 : Math.min(...waits) // stopped in the middle: go on from here
+        } catch (error) {
+          await once('trouble', group, { reason: error.message })
+          group.tries = (group.tries ?? 0) + 1
+          group.wake = now + 15
         }
-        while ((await tick(net, key, group, solve, say)).did && !until());
-      } catch (error) {
-        await tell('trouble', { group, reason: error.message })
       }
+    } catch (error) { // the network does not answer: wait, then go on
+      await tell('trouble', { group: { asset: '-' }, reason: error.message })
     }
-    await sleep(pause)
+    try {
+      await rest()
+    } catch (error) {
+      await tell('trouble', { group: { asset: '-' }, reason: error.message })
+    }
+    if (!until()) await sleep(more ? 0 : pause)
   }
 }
 
@@ -255,15 +381,29 @@ export async function liveDay(deployment, onStep, solve, readNative) {
   if (code !== 18) throw Error('Expected a refusal before the day: ' + net.link(early.hash))
   step('refused', { tx: net.link(early.hash), code })
 
-  // From here on it is only the program.
-  let trouble = null, open = null
-  const finished = () => trouble || open?.slice(0, 3).every(x => x === 0) || Date.now() - started > 150_000
-  await robot(net, payer, async () => [group], solve, async (name, data) => {
-    if (name === 'trouble' || name === 'unpaid') trouble = data.reason ?? 'not enough money'
-    if (name !== 'cleared' && name !== 'paid') return
+  // From here on it is only the program. Another copy of it may run somewhere and be
+  // faster, so what the page shows is what the ledger says, not what we did ourselves.
+  let open = [], cleared = false, paid = false
+  const report = async () => {
     open = (await net.invoices(group.ids)).map(i => dollars(i.open))
-    step(name, { tx: data.tx, open })
-  }, finished, 1000)
-  if (trouble || !open || open.join() !== '0,0,0,500') throw Error('The month did not end as planned: ' + (trouble ?? open))
+    if (!cleared && open.join() === '1000,980,970,500') return
+    const { events } = await patient(() => net.server.getEvents({ startLedger: early.done.ledger, filters: [{ type: 'contract', contractIds: [deployment.contract] }], limit: 1000 }))
+    const find = (name, mine) => events.findLast(e => readNative(e.topic[0]) === name && mine(readNative(e.topic[1])))?.txHash
+    const netted = find('netted', asset => asset === group.asset), last = find('paid', id => group.ids.includes(hex(id)))
+    if (!cleared && netted) {
+      cleared = true
+      step('cleared', { tx: net.link(netted), open: [30, 10, 0, 500] })
+    }
+    if (cleared && !paid && last && open.slice(0, 3).every(x => x === 0)) {
+      paid = true
+      step('paid', { tx: net.link(last), open })
+    }
+  }
+  let trouble = null
+  await robot(net, payer, async () => [group], solve, async (name, data) => {
+    if (name === 'trouble') trouble = data.reason
+    if (name === 'cleared' || name === 'paid') await report()
+  }, () => paid || Date.now() - started > 150_000, 1000, report)
+  if (!paid || open.join() !== '0,0,0,500') throw Error('The month did not end as planned: ' + (trouble ?? open))
   return { open }
 }
