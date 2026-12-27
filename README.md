@@ -13,7 +13,7 @@ And Jessica waits for Anna. *Anna is waiting for herself.*
 
 IBITI Loop takes the same $970 off all three bills in one Stellar transaction.
 Now Anna owes $30, and she has $30. She pays Jessica, Jessica takes $10 out of it
-for John, and everybody is even: $2,950 of debt closed with $30 of cash and no
+for John, and everybody is even: $2,950 of debt closed with Anna's $30 and no
 loan.
 
 **Who needs this?** Small firms that wait for money from each other.
@@ -32,8 +32,8 @@ seconds you see the story happen on Stellar Testnet, with a receipt for every pa
 1. Anna, Jessica and John get new test accounts.
 2. They put in their three bills. Each signs once.
 3. $970 comes off every bill, all at once. No money moves.
-4. Anna pays Jessica $30.
-5. Jessica pays John $10. Everybody is even.
+4. Anna pays Jessica the $30 she has.
+5. Jessica passes $10 of them on to John. Everybody is even.
 6. A cheat sends the same bills again. **Refused.**
 
 Two more things to try on the same page:
@@ -44,7 +44,7 @@ Two more things to try on the same page:
   the example $1,260 of debt becomes $0, in about 20 seconds. The mechanic owes $500
   and is owed $380, so he adds the missing $120 from his own pocket. Nobody else pays.
   This runs with test money: no real money moves and no real debt is paid.
-- **“We are even!” Not so fast.** John owes Jessica $500 today, she owes him $500
+- **“We are even!” Not so fast.** John has $500 and owes them to Jessica today, she owes him $500
   in half a year. John tries to cancel the two: **refused**. Jessica signs that she
   agrees, John tries again: now it works.
 
@@ -56,7 +56,7 @@ on Testnet:
 
 | What happened | Transaction |
 |---|---|
-| Three firms, $2,950 becomes $40 | [8448a172](https://vovan1980.github.io/ibiti-loop/receipt.html#en/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
+| Anna, Jessica and John: $2,950 becomes $40, which Anna's $30 then close | [8448a172](https://vovan1980.github.io/ibiti-loop/receipt.html#en/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
 | 30 firms in one circle, one transaction | [1cfeb5f3](https://vovan1980.github.io/ibiti-loop/receipt.html#en/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
 | Four firms, five bills: two circles cleared **and** the last $120 paid by the mechanic, one transaction | [f67c2514](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f67c25148b5c64520c506244bc08b766c42a847e223a617b4c6cd904b9347303) |
 | The same bills cleared twice: **refused**, error 5 | [12857d66](https://vovan1980.github.io/ibiti-loop/receipt.html#en/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
@@ -171,7 +171,7 @@ the same token through the same contract.
 | Ten loops | 30 | 30 | $34,350 | $4,350 | 1 | 0.0132 |
 | Uneven network, 42 overlapping loops | 30 | 96 | $139,528 | $64,691 | 4 | 0.0594 |
 
-Money moved by netting: $0 in every row. In the last row the $74,837 that
+Money moved by netting: $0 in every row. What is left each firm pays from its own money. In the last row the $74,837 that
 disappeared is the mathematical maximum for reducing existing invoices without
 creating new debts. The networks are synthetic, and all their invoices were
 already due; for the uneven network the due dates were moved back 20 days.
@@ -253,7 +253,7 @@ deployments` brings ours back.
   the amounts read back from the ledger after the four runs with recorded state, for example
   `node check/check.mjs deployments/state/network30.json`. It reads our files; to
   compare them with Stellar, run the `ledger` command above. It shows $0 for the
-  café, because the last $40 was paid afterwards.
+  café, because Anna's $30 paid the last $40 afterwards.
 
 ## What it does not do
 

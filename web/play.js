@@ -243,7 +243,7 @@ $('ownRun').onclick=async()=>{
 const when={state:'idle',steps:{}}
 const dateSteps=['opened','refused','agreed','netted']
 const dateText={
-opened:[['Both bills are written down','Оба счёта записаны'],['$500 today, and $500 in half a year.','$500 сегодня и $500 через полгода.']],
+opened:[['Both bills are written down','Оба счёта записаны'],['John owes $500 today, Jessica $500 in half a year.','Джон должен $500 сегодня, Джессика $500 через полгода.']],
 refused:[['John tries to cancel them','Джон пробует их зачеркнуть'],['Refused! Jessica did not agree to wait.','Отказано! Джессика не соглашалась ждать.'],['Let us see what the contract says.','Посмотрим, что ответит контракт.']],
 agreed:[['Jessica changes her mind and signs','Джессика передумала и подписывает'],['It is her money, so only she can say yes. Her yes lasts 30 days, and she can take it back.','Это её деньги, поэтому «да» может сказать только она. Согласие действует 30 дней, его можно отозвать.']],
 netted:[['John tries again','Джон пробует ещё раз'],['Now it works. Both bills are closed.','Теперь получилось. Оба счёта закрыты.'],['And now, with her yes?','А теперь, с её согласием?']]
@@ -251,20 +251,21 @@ netted:[['John tries again','Джон пробует ещё раз'],['Now it wo
 const dateCaptions={
 idle:['Is that fair? Jessica needs the money today. Her own debt can wait for half a year.','Разве это справедливо? Деньги нужны Джессике сегодня, а свой долг она должна вернуть только через полгода.'],
 opened:['Now John tries to cancel both bills…','Сейчас Джон попробует зачеркнуть оба счёта…'],
-refused:['The contract said no. Jessica’s $500 for today are safe.','Контракт сказал «нет». Сегодняшние $500 Джессики в безопасности.'],
+refused:['The contract said no. John still has to give his $500 to Jessica today.','Контракт сказал «нет». Джон по-прежнему должен отдать Джессике свои $500 сегодня.'],
 agreed:['Jessica signed: “I agree to this.” John may try again.','Джессика подписала: «Я согласна». Джон может попробовать ещё раз.'],
-netted:['Same two bills, same contract. The only difference is Jessica’s yes.','Те же два счёта, тот же контракт. Разница только в «да» Джессики.']
+netted:['John keeps his $500, and Jessica owes him nothing any more. Only because she said yes.','Джон оставил свои $500 себе, а Джессика ему больше ничего не должна. Только потому, что она сказала «да».']
 }
 function drawDates(){
   const step=dateSteps.filter(n=>when.steps[n]).at(-1)??'idle',busy=when.state==='running',done=when.state==='done',closed=step==='netted'
-  const says={idle:[['We are even!','Мы в расчёте!'],['No! I need it today','Нет! Нужно сегодня']],refused:[['Oh…','Эх…'],['My money is safe','Мои деньги целы']],agreed:[['Really?','Правда?'],['OK, now I agree','Ладно, я согласна']],netted:[['Thank you!','Спасибо!'],['Fine with me','Меня устраивает']]}
+  const says={idle:[['We are even!','Мы в расчёте!'],['No! I need it today','Нет! Нужно сегодня']],refused:[['Oh…','Эх…'],['He must pay me today','Он заплатит мне сегодня']],agreed:[['Really?','Правда?'],['OK, now I agree','Ладно, я согласна']],netted:[['Thank you!','Спасибо!'],['Fine with me','Меня устраивает']]}
   const [john,jessica]=says[step]??says.idle
-  const face=(x,key,name,mood)=>'<g transform="translate('+x+' 238)"><circle r="62" fill="'+(mood==='happy'?'#159574':'#f0a020')+'"/><image href="'+faces[key+'-'+mood]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="90" class="name">'+tr(...name)+'</text></g>'
+  const face=(x,key,name,mood,has)=> // John keeps his $500 in every case here: nothing is paid, bills are only cancelled
+    '<g transform="translate('+x+' 238)"><circle r="62" fill="'+(mood==='happy'?'#159574':'#f0a020')+'"/><image href="'+faces[key+'-'+mood]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="90" class="name">'+tr(...name)+'</text>'+pocket(money(has),has,115)+'</g>'
   const say=(x,words,tip)=>'<g class="say" transform="translate('+x+' 96)"><rect x="-138" y="-28" width="276" height="56" rx="18"/><path d="M'+(tip-14)+' 26h28l-14 24Z"/><text y="7">'+tr(...words)+'</text></g>'
   const bill=(y,cls,label)=>'<g transform="translate(320 '+y+')"><g class="bills"><g class="'+(closed?'done':'')+'"><rect x="-58" y="-23" width="116" height="46" rx="14"/><text y="9">'+(closed?'✓ $0':'$500')+'</text></g></g><g class="when '+cls+'" transform="translate(0 '+(cls==='today'?-40:40)+')"><rect x="-96" y="-15" width="192" height="30" rx="8"/><text y="6">'+label+'</text></g></g>'
   $('datesPicture').innerHTML='<title id="datesAlt">'+tr('John owes Jessica $500 today. Jessica owes John $500 in half a year.','Джон должен Джессике $500 сегодня. Джессика должна Джону $500 через полгода.')+'</title>'+
     '<path class="way'+(closed?' done':'')+'" d="M176 208Q320 176 460 206"/><path class="way'+(closed?' done':'')+'" d="M464 276Q320 312 180 278"/>'+
-    face(110,'john',['John','Джон'],step==='idle'||step==='opened'||closed?'happy':'worry')+face(530,'jessica',['Jessica','Джессика'],step==='idle'||step==='opened'?'worry':'happy')+
+    face(110,'john',['John','Джон'],step==='idle'||step==='opened'||closed?'happy':'worry',500)+face(530,'jessica',['Jessica','Джессика'],step==='idle'||step==='opened'?'worry':'happy',0)+
     say(146,john,-34)+say(494,jessica,34)+
     bill(192,'today',tr('TODAY','СЕГОДНЯ'))+bill(296,'later',tr('IN 6 MONTHS','ЧЕРЕЗ ПОЛГОДА'))+
     (step==='refused'?'<g class="no" transform="translate(320 244) rotate(-7)"><rect x="-124" y="-33" width="248" height="66" rx="12"/><text y="12">'+tr('REFUSED','ОТКАЗАНО')+'</text></g>':'')

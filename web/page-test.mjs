@@ -28,6 +28,7 @@ test('starts in both languages, the example has two circles',()=>{
 test('no sum without an owner: every picture says how much each person has',()=>{
   const p=open('#en','?phone'),purses=id=>[...p.$(id).innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
   assert.deepEqual(purses('people'),['$30','$0','$0'])
+  assert.deepEqual(purses('datesPicture'),['$500','$0'])
   assert.deepEqual(purses('t_people'),['$30','$0','$0'])
   assert.deepEqual(purses('ownPicture'),['$0','$0','$120','$0']) // Baker, Farmer, Mechanic, Tailor
   assert.match(p.$('ownResult').innerHTML,/the mechanic pays it from the till/)

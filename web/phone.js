@@ -53,7 +53,7 @@ function tryWaiting(){
   return me.mode==='wallet'&&!steps.accounts?tr('Looking for your wallet…','Ищем ваш кошелёк…'):!steps.accounts?tr('Making a new test wallet…','Создаём новый тестовый кошелёк…'):
     !steps.opened?tr('Stellar is writing down your bills…','Stellar записывает ваши счета…'):
     !steps.netted?!me.said?tr('Your bills are written down.','Ваши счета записаны.'):tr('Look at the picture! Stellar is clearing the circle…','Смотрите на картинку! Stellar погашает круг…'):
-    !steps.paid?balance===null&&me.mode==='phone'?tr('Your $30 are on their way…','Ваши $30 уже в пути…'):!me.said?tr('Gone! $970 off every bill.','Исчезло! С каждого счёта −$970.'):(tr('Your $30 are going to Jessica…','Ваши $30 идут к Джессике…')):
+    !steps.paid?balance===null&&me.mode==='phone'?tr('We are sending you $30 of test money…','Присылаем вам тестовые $30…'):!me.said?tr('Gone! $970 off every bill.','Исчезло! С каждого счёта −$970.'):(tr('Your $30 are going to Jessica…','Ваши $30 идут к Джессике…')):
     !steps.even?tr('Jessica is paying John…','Джессика платит Джону…'):tr('A cheat tries the same bills again…','Обманщик пробует те же счета ещё раз…')
 }
 function drawPhone(){
@@ -70,7 +70,7 @@ function drawPhone(){
   me.sheet=key
   $('phone').innerHTML='<div class="screen"><div class="bar2"><span>'+clock+'</span><em>'+(own?tr('VARIAL · TEST MONEY','VARIAL · ТЕСТОВЫЕ ДЕНЬГИ'):tr('DEMO · TEST MONEY','ДЕМО · ТЕСТОВЫЕ ДЕНЬГИ'))+'</em></div>'+
     '<div class="owner"><img src="'+faces[steps.netted?'anna-happy':'anna-worry']+'" alt=""><span>'+(own?tr('Your wallet is Anna’s','Ваш кошелёк вместо Анны'):tr('Anna’s wallet','Кошелёк Анны'))+'<small>'+(steps.accounts?receipt(steps.accounts.account,tr('Address on Stellar','Адрес в сети Stellar')):tr('café','кафе'))+'</small></span></div>'+
-    '<div class="purse2'+(coming?' soft':'')+'"><b>'+money(balance===null?30:balance/100)+'</b><span>'+(coming?tr('your money is on its way','ваши деньги уже в пути'):tr('you have','у вас есть'))+'</span></div>'+
+    '<div class="purse2'+(coming?' soft':'')+'"><b>'+money(balance===null?30:balance/100)+'</b><span>'+(coming?tr('test money, we are sending it to you','тестовые деньги, мы вам их присылаем'):tr('you have','у вас есть'))+'</span></div>'+
     '<div class="tiles">'+tile('',tr('You owe Jessica','Вы должны Джессике'),open[0])+tile('in',tr('John owes you','Джон должен вам'),open[2])+'</div>'+
     '<ul class="done2">'+did.map(([name,mark,words])=>'<li><i>'+mark+'</i><span>'+words+'</span>'+receipt(steps[name].tx,tr('Receipt','Чек'))+'</li>').join('')+'</ul>'+
     '<div class="sheet'+(fresh?' new':'')+'">'+sheet+'</div></div>'
