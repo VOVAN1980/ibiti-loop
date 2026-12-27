@@ -2,6 +2,11 @@
 
 **$2,910 of debt gone. $0 moved.**
 
+**[Try it live](https://vovan1980.github.io/ibiti-loop/)**, no wallet needed ·
+**[Watch the story](https://youtu.be/nGL2Fr_Vu2w)**, 3 minutes
+
+[![Anna on the phone with a final notice for $1,000: waiting for herself?!](docs/cover.jpg)](https://youtu.be/nGL2Fr_Vu2w)
+
 Anna's café owes the print shop $1,000. She has $30. A courier owes her $970, so
 she calls him. He would pay, but he is waiting for $980 from the print shop. She
 calls the print shop. They would pay him, as soon as one café pays them $1,000.
