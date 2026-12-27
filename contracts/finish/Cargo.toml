@@ -1,0 +1,17 @@
+[package]
+name = "ibiti-finish"
+description = "Clears loops in IBITI Loop and pays everything that is left, in one transaction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ibiti-loop = { path = "../loop" }

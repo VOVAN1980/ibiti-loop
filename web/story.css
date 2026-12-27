@@ -114,11 +114,11 @@ fieldset:disabled{opacity:.75}
 .bar3 em{background:#ffdc9b;color:#6f4300;min-width:74px;border:2px solid #f0a020}
 .bar3 .zero{background:#e2fbf2;color:var(--green);border-color:#159574}
 #chain{width:100%;display:block;overflow:visible}
-#chain text,#flying text{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle}
+#chain text{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle}
 #chain .name{font-size:22px;font-weight:700;fill:var(--ink)}
 #chain .does rect{fill:#e2fbf2;stroke:#159574;stroke-width:2.500}
 #chain .does text{font-size:21px;font-weight:750;fill:var(--green)}
-#chain .noteSum,#flying .noteSum{font-size:22px;font-weight:800;fill:#fff}
+#chain .noteSum,.scene .noteSum{font-size:22px;font-weight:800;fill:#fff}
 .go20{opacity:0}
 .scene .minus{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle;font-size:30px;font-weight:850;fill:#d13b2d;stroke:#fff;stroke-width:7px;paint-order:stroke}
 .even{margin-top:20px;text-align:center;font-size:21px;font-weight:750;color:var(--green)}

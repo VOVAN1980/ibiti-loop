@@ -940,6 +940,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ibiti-finish"
+version = "0.1.0"
+dependencies = [
+ "ibiti-loop",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "ibiti-loop"
 version = "0.1.0"
 dependencies = [

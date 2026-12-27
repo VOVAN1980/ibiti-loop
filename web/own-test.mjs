@@ -8,6 +8,11 @@ test('two circles through one shared bill',()=>{
   const p=plan([['Baker','Farmer','300'],['Farmer','Mechanic','380'],['Mechanic','Baker','400'],['Mechanic','Tailor','100'],['Tailor','Farmer','80']])
   assert.deepEqual([p.total,p.left,p.loops.length],[1260,120,2])
   assert.deepEqual(p.after,[0,0,100,20,0])
+  assert.deepEqual([p.cash,p.payments],[[0,0,120,0],[{bill:2,amount:100},{bill:3,amount:20}]])
+})
+test('Anna, Jessica and John need $30 for the last $40, in the right order',()=>{
+  const p=plan([['Jessica','John','980'],['Anna','Jessica','1000'],['John','Anna','970']])
+  assert.deepEqual([p.left,p.cash,p.payments],[40,[0,0,30],[{bill:1,amount:30},{bill:0,amount:10}]])
 })
 test('one person in two spellings, and sums as people type them',()=>{
   const p=plan([[' anna ','Bob','$1,000'],['bob','ANNA','1 200']])
@@ -43,6 +48,15 @@ test('no one gains or loses, 500 random groups',()=>{
     const p=plan(rows),net=Array(6).fill(0)
     p.bills.forEach((b,i)=>{const cut=b.amount-p.after[i];assert(cut>=0&&p.after[i]>=0);net[b.debtor]-=cut;net[b.creditor]+=cut})
     assert(net.every(x=>x===0))
+    // The cash is enough at every moment, closes everything, and less would not do.
+    const purse=[...p.cash],open=[...p.after]
+    for(const {bill,amount} of p.payments){
+      const {debtor,creditor}=p.bills[bill]
+      purse[debtor]-=amount;purse[creditor]+=amount;open[bill]-=amount
+      assert(purse[debtor]>=0)
+    }
+    assert(open.every(x=>x===0))
+    p.cash.forEach((c,i)=>assert(!c||purse[i]===0))
     assert(p.loops.length?p.total-p.left<=p.most:p.missing)
   }
 })

@@ -23,6 +23,7 @@ jobs:
           sha256sum target/wasm/*.wasm
           echo "$(jq -r .wasmHash deployments/testnet.json)  target/wasm/ibiti_loop.wasm" | sha256sum --check
           echo "$(jq -r .roundWasmHash deployments/testnet.json)  target/wasm/ibiti_round.wasm" | sha256sum --check
+          echo "$(jq -r .finishWasmHash deployments/testnet.json)  target/wasm/ibiti_finish.wasm" | sha256sum --check
   page:
     runs-on: ubuntu-latest
     steps:

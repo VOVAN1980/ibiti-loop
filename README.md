@@ -38,9 +38,10 @@ seconds you see the story happen on Stellar Testnet, with a receipt for every pa
 
 Two more things to try on the same page:
 
-- **Your own bills.** Type in who owes whom and how much. The program finds the
-  circles, shows them in the picture and clears all of them in one real
-  transaction, in about 15 seconds. No circle? It tells you which bill is missing.
+- **Your own bills.** Type in who owes whom and how much, or paste three columns
+  from a spreadsheet. The program finds the circles and proves how much debt can go
+  without any cash. Then one transaction clears all circles and pays the rest. In
+  the example $1,260 of debt becomes $0 with $120 of cash, in about 20 seconds.
 - **“We are even!” Not so fast.** John owes Jessica $500 today, she owes him $500
   in half a year. John tries to cancel the two: **refused**. Jessica signs that she
   agrees, John tries again: now it works.
@@ -55,6 +56,7 @@ on Testnet:
 |---|---|
 | Three firms, $2,950 becomes $40 | [8448a172](https://stellar.expert/explorer/testnet/tx/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
 | 30 firms in one circle, one transaction | [1cfeb5f3](https://stellar.expert/explorer/testnet/tx/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
+| Four firms, five bills: two circles cleared **and** the last $120 paid, one transaction | [2bd7e87f](https://stellar.expert/explorer/testnet/tx/2bd7e87f574941a58601d53c99cec3de54c3ff01c1cde66053862bc18d6f0967) |
 | The same bills cleared twice: **refused**, error 5 | [12857d66](https://stellar.expert/explorer/testnet/tx/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
 | Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://stellar.expert/explorer/testnet/tx/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
 | My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
@@ -96,17 +98,18 @@ Netting is an old idea, and other teams build it on Stellar too. We read the
 public code of five of them on 27 December 2026. Cycles Protocol works on it
 outside Stellar.
 
-| | Who agrees to a settlement | Due dates |
-|---|---|---|
-| [Clearing](https://github.com/ometere123/clearing) | every affected party signs each plan | stored; an overdue bill gets more weight in the plan |
-| [OneStroke](https://github.com/FredericAtlan/onestroke) | members join once | a debt can be settled before it is due |
-| [NetCircle](https://github.com/Fatihmaull/bridgehack) | every participant consents to each cycle | only bills of the same due period are netted together |
-| [Nodus](https://github.com/mansep12/nodus) | every party signs each settlement | stored, not checked when settling |
-| [KLIRING](https://github.com/unuserv01-lab/kliring) | each firm signs a grant for one fixed set of invoices | none |
-| **IBITI Loop** | each firm permits netting once per asset, until a date or until it takes that back; every new invoice is still confirmed by both sides | **each firm sets how much time it may lose, and the contract enforces it** |
+| | Who agrees to a settlement | Due dates | What it does that we do not |
+|---|---|---|---|
+| [Clearing](https://github.com/ometere123/clearing) | every affected party signs each plan | stored; bills overdue or due soon get more weight in the plan | the contract enforces each firm's cash limits |
+| [OneStroke](https://github.com/FredericAtlan/onestroke) | members join once; the debtor signs each debt | a debt can be settled before it is due | leftovers are paid from deposits, so nobody signs then; loans and a guarantee fund |
+| [NetCircle](https://github.com/Fatihmaull/bridgehack) | every participant consents to each cycle | only bills with the same period label are netted together | an admin decides disputes; deposits go back if one firm does not pay |
+| [Nodus](https://github.com/mansep12/nodus) | every party signs each settlement | stored, not checked when settling | an app where firms sign with a passkey; a separate key for the accountant |
+| [KLIRING](https://github.com/unuserv01-lab/kliring) | each firm signs a grant for one fixed set of invoices | none | programs compete and the contract keeps the best plan; each firm caps its amount |
+| **IBITI Loop** | each firm permits netting once per asset, until a date or until it takes that back; every new invoice is still confirmed by both sides | **each firm sets how much time it may lose, and the contract enforces it** | |
 
 1. **Time is money, and the contract knows it.** We found this rule in none of the
-   others. If I am owed $10,000 today and owe $10,000 in half a year, netting
+   others. Where every firm signs each settlement, it can turn down a bad date by not
+   signing; here the contract does it, so one permission is safe. If I am owed $10,000 today and owe $10,000 in half a year, netting
    would take my cash now for a debt I do not have to pay yet. The contract refuses, unless I have set how long a shift I
    accept: [refused on Testnet](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
    error 14. The page has a button that shows both answers live. With an allowed shift of zero, which our runs use, a loop nets once
@@ -149,7 +152,12 @@ the same token through the same contract.
    below it reaches the maximum. On 60 other networks from the same generator it
    cleared 99.4% of it on average and 95.7% at worst: `node web/sixty.mjs`.
 4. **Settle.** The contract takes the smallest open amount off every invoice.
-5. **Pay the rest.** In the example, $30 of cash closes the last $40 of debt.
+5. **Pay the rest.** In Anna's story, $30 of cash closes the last $40 of debt.
+   The payments can follow one by one, or together with the circles in a single
+   transaction: `contracts/finish`. Each firm that pays signs once, for exactly this
+   plan. If one payment fails, no circle is cleared and no money moves. The program
+   orders the payments so that the same dollar works several times, and the group
+   needs only what its members owe on balance.
 
 ## Measured on Testnet
 
@@ -172,7 +180,7 @@ and $1.86. On top of that the first invoice on a new contract pays the rent
 of the contract itself, 27.8 XLM on Testnet. In our recorded café run three firms
 proposed at the same moment and each was charged this. Whoever runs a group can
 pay it for everybody instead: `node scripts/testnet.mjs renew`, every two months.
-We did, and both contracts are paid for until about the end of June 2027. Links
+We did, and all three contracts are paid for until about the end of June 2027. Links
 to every run are in `deployments/runs/`.
 
 ## How to run
@@ -192,13 +200,14 @@ node scripts/serve.mjs
 ```sh
 npm --prefix scripts install
 node scripts/testnet.mjs live      # Anna's story, 30 seconds
+node scripts/testnet.mjs group     # five bills of four firms: circles and leftovers in one transaction
 node scripts/testnet.mjs early     # our own rule about due dates: refused, then allowed by the one who waits
 node scripts/testnet.mjs cafe      # Anna's story with two cheats, about a minute
 node scripts/testnet.mjs ledger    # reads our four recorded runs back from Stellar, sends nothing
 ```
 
-**The 40 contract tests.** The first time they build for 2 to 3 minutes and take
-about 1 GB of disk. At the end you see "36 passed" and "4 passed":
+**The 47 contract tests.** The first time they build for 2 to 3 minutes and take
+about 1 GB of disk. At the end you see "7 passed", "36 passed" and "4 passed":
 
 ```sh
 cargo test
@@ -212,18 +221,19 @@ last command points the page's live button at your contract:
 stellar contract build --optimize --out-dir target/wasm
 node scripts/testnet.mjs deploy
 node scripts/testnet.mjs round
+node scripts/testnet.mjs finish
 npm --prefix scripts run bundle
 ```
 
 No environment variables and no secrets. Every key is created in memory for one
 run and funded by the public Testnet faucet. Your runs are saved in
 `target/runs/`. The published wasm hashes were built with Rust 1.97.1 and Stellar
-CLI 30.1.0. `deploy` and `round` write into `deployments/`; `git checkout
+CLI 30.1.0. `deploy`, `round` and `finish` write into `deployments/`; `git checkout
 deployments` brings ours back.
 
 ## What is checked
 
-- **40 tests.** In 3,600 random attempts the contract's answer is compared with a
+- **47 tests.** In 3,600 random attempts the contract's answer is compared with a
   second, separately written model. The 36 tests of the main contract also pass
   on the contract downloaded from Stellar. `node scripts/testnet.mjs download`
   saves it; then set `LOOP_WASM` to the full path of `target/onchain/ibiti_loop.wasm`
@@ -231,7 +241,7 @@ deployments` brings ours back.
 - **28 planted bugs.** `python check/mutants.py` puts them into a copy of the
   contract one by one. The tests catch all of them: `check/mutants.log`. It
   needs Python 3 and about 10 minutes.
-- **The contract on Stellar is this code.** On every push GitHub builds both
+- **The contract on Stellar is this code.** On every push GitHub builds all three
   contracts and compares their SHA-256 with the ones on Testnet.
 - **An independent checker** that shares no code with the contract accepts
   the amounts read back from the ledger after all four runs, for example
@@ -260,6 +270,7 @@ deployments` brings ours back.
 |---|---|
 | `contracts/loop` | the register and the netting, all the rules |
 | `contracts/round` | optional helper: a group signs up with one signature each |
+| `contracts/finish` | optional helper: circles cleared and the rest paid in one transaction |
 | `scripts` | Testnet deployment and runs, the live round used by the page |
 | `web` | the two pages, the solver, recorded results; `web/live.js` is a generated bundle with the Stellar JavaScript SDK |
 | `check` | the independent checker and the planted bugs |

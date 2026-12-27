@@ -26,8 +26,26 @@ function ownPlan(rows){
   plan.after=solved.after.map(b=>Number(b.remaining))
   plan.left=Number(solved.left)
   plan.most=Number(solved.upper) // nobody could clear more, the solver checks the proof
+  Object.assign(plan,ownRest(plan))
   if(!plan.loops.length)plan.missing=ownMissing(bills)
   return plan
+}
+/**
+ * How cash closes what the circles leave. Nobody pays before everybody who owes
+ * them has paid, so the same dollar works several times, and each person needs
+ * only what they owe on balance: `cash`.
+ */
+function ownRest({names,bills,after}){
+  const cash=names.map((_,p)=>Math.max(0,bills.reduce((s,b,i)=>s+(b.debtor===p?after[i]:0)-(b.creditor===p?after[i]:0),0)))
+  const payments=[],waiting=new Set(bills.keys())
+  for(const i of waiting)if(!after[i])waiting.delete(i)
+  while(waiting.size){
+    const next=[...waiting].find(i=>![...waiting].some(j=>bills[j].creditor===bills[i].debtor))
+    if(next===undefined)throw Error('a circle is left')
+    payments.push({bill:next,amount:after[next]})
+    waiting.delete(next)
+  }
+  return {cash,payments}
 }
 /** Rows copied from a spreadsheet: who owes, to whom, how much. Lines without an amount, such as a heading, are left out. */
 function ownPaste(text){

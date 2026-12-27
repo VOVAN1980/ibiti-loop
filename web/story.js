@@ -127,7 +127,10 @@ function drawSteps(){
   $('toOwn').textContent=tr('Now try your own bills ↓','Теперь попробуйте свои счета ↓')
   $('recorded').textContent=tr('No time? Watch our recorded run','Нет времени? Посмотрите нашу запись')
 }
-const note=(sum,attributes='')=>'<g '+attributes+'><rect x="-41" y="-23" width="82" height="46" rx="8" fill="#2fae74" stroke="#fff" stroke-width="3"/><rect x="-34" y="-16" width="68" height="32" rx="5" fill="none" stroke="#ffffff99" stroke-width="1.500"/><text y="8" class="noteSum">'+money(sum)+'</text></g>'
+const note=(sum,attributes='')=>{
+  const w=Math.max(82,money(sum).length*13+22)
+  return '<g '+attributes+'><rect x="'+-w/2+'" y="-23" width="'+w+'" height="46" rx="8" fill="#2fae74" stroke="#fff" stroke-width="3"/><rect x="'+(7-w/2)+'" y="-16" width="'+(w-14)+'" height="32" rx="5" fill="none" stroke="#ffffff99" stroke-width="1.500"/><text y="8" class="noteSum">'+money(sum)+'</text></g>'
+}
 /** Where the last $30 go: Anna gives 30, Jessica keeps 20, John gets 10. True without the motion too. */
 function drawChain(){
   const places=[[84,0,tr('gives $30','отдаёт $30')],[320,1,tr('keeps $20','оставляет $20')],[556,2,tr('gets $10','получает $10')]]
@@ -136,14 +139,18 @@ function drawChain(){
     places.map(([x,i,does])=>'<g transform="translate('+x+' 88)"><circle r="60" fill="#159574"/><image href="'+faces[people[i].key+'-happy']+'" x="-56" y="-56" width="112" height="112" clip-path="url(#round)"/><text y="90" class="name">'+tr(...people[i].name)+'</text><g class="does does'+i+'"><rect x="-86" y="106" width="172" height="44" rx="14"/><text y="136">'+does+'</text></g></g>').join('')+
     '<g transform="translate(197 52)">'+note(30,'class="go30"')+'</g><g transform="translate(320 88)">'+note(20,'class="go20"')+'</g><g transform="translate(433 52)">'+note(10,'class="go10"')+'</g>'
 }
-/** A banknote travels along an arrow of the big picture. */
+/** A banknote travels along `path` inside `box`. */
+function travel(box,path,sum,ms){
+  box.innerHTML=note(sum)
+  const motion=document.createElementNS('http://www.w3.org/2000/svg','animateMotion')
+  for(const [k,v] of Object.entries({dur:ms+'ms',path,begin:'indefinite',fill:'freeze',calcMode:'spline',keyTimes:'0;1',keySplines:'.4 0 .3 1',keyPoints:'0;1'}))motion.setAttribute(k,v)
+  box.firstChild.append(motion)
+  motion.beginElement()
+}
+/** The same along an arrow of the big picture. */
 function fly(sum,way){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  $('flying').innerHTML=note(sum)
-  const motion=document.createElementNS('http://www.w3.org/2000/svg','animateMotion')
-  for(const [k,v] of Object.entries({dur:'1.8s',path:$('way'+way).getAttribute('d'),begin:'indefinite',fill:'freeze',calcMode:'spline',keyTimes:'0;1',keySplines:'.4 0 .3 1',keyPoints:'0;1'}))motion.setAttribute(k,v)
-  $('flying').firstChild.append(motion)
-  motion.beginElement()
+  travel($('flying'),$('way'+way).getAttribute('d'),sum,1800)
   clearTimeout(fly.timer)
   fly.timer=setTimeout(()=>{$('flying').innerHTML=''},2100)
 }

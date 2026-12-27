@@ -6,6 +6,8 @@
 //   node testnet.mjs ring30    30 firms in one loop
 //   node testnet.mjs batch30   10 loops of 3 firms in one transaction
 //   node testnet.mjs round     uploads the helper that signs a group up in one go
+//   node testnet.mjs finish    uploads the helper that nets and pays the rest in one go
+//   node testnet.mjs group     five bills of four firms: loops and leftovers in one transaction
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
 //   node testnet.mjs ledger    reads the four runs back from Stellar, sends nothing
@@ -23,7 +25,7 @@ import {
   Account, Address, Asset, BASE_FEE, Contract, Keypair, Networks, Operation, SorobanDataBuilder,
   TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk'
-import { Refused, Testnet, dates, idList, liveRound } from './live.mjs'
+import { Refused, Testnet, dates, idList, liveRound, ownBills } from './live.mjs'
 
 const server = new rpc.Server('https://soroban-testnet.stellar.org')
 const network = Networks.TESTNET
@@ -324,6 +326,35 @@ async function round() {
   console.log(readFileSync(file('deployments/testnet.json'), 'utf8'))
 }
 
+async function finisher() {
+  const helper = await upload('ibiti_finish')
+  save('deployments/testnet.json', {
+    ...load('deployments/testnet.json'),
+    finish: helper.contract,
+    finishWasmHash: helper.wasmHash,
+    finishTransactions: helper.transactions,
+  })
+  console.log(readFileSync(file('deployments/testnet.json'), 'utf8'))
+}
+
+/** The example of the page's form: two circles that share a bill, then $120 of cash. */
+async function group() {
+  const names = ['Baker', 'Farmer', 'Mechanic', 'Tailor']
+  const bills = [[0, 1, 300], [1, 2, 380], [2, 0, 400], [2, 3, 100], [3, 1, 80]].map(([debtor, creditor, amount]) => ({ debtor, creditor, amount }))
+  const plan = { bills, loops: [[0, 1, 2], [1, 3, 4]], payments: [{ bill: 2, amount: 100 }, { bill: 3, amount: 20 }], cash: [0, 0, 120, 0] }
+  const deployment = load('deployments/testnet.json'), steps = {}
+  const lines = {
+    accounts: d => `1. Four new test accounts. ${names[0]}: ${d.account}`,
+    opened: d => `2. Five bills, $1,260 of debt: ${d.tx}`,
+    even: d => `3. One transaction: ${d.cuts.map(x => '$' + x).join(' and ')} off the two circles, and the Mechanic pays the last $120. Left: ${d.open.map(x => '$' + x).join(', ')}: ${d.tx}`,
+  }
+  await ownBills(deployment, plan, (name, data) => {
+    steps[name] = data
+    say(lines[name](data))
+  })
+  record('group', { contract: deployment.contract, finish: deployment.finish, names, ...plan, steps })
+}
+
 /** The round of the page's button. With --record the page plays it as its recording. */
 async function live() {
   const deployment = load('deployments/testnet.json'), steps = {}
@@ -459,7 +490,7 @@ async function download() {
 /** Anyone may pay the storage rent of a contract. Without it the network archives the contract. */
 async function renew() {
   const deployment = load('deployments/testnet.json')
-  const keys = [[deployment.contract, deployment.wasmHash], [deployment.round, deployment.roundWasmHash]].flatMap(([id, hash]) => [
+  const keys = [[deployment.contract, deployment.wasmHash], [deployment.round, deployment.roundWasmHash], [deployment.finish, deployment.finishWasmHash]].flatMap(([id, hash]) => [
     new Contract(id).getFootprint(),
     xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(hash, 'hex') })),
   ])
@@ -476,7 +507,7 @@ async function renew() {
   console.log(explorer(done.hash))
 }
 
-const commands = { ledger, download, renew, deploy, round, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
+const commands = { ledger, download, renew, deploy, round, finish: finisher, group, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)

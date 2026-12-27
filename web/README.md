@@ -5,8 +5,8 @@
   that is refused. The link below the button plays our recorded run without
   sending anything; its receipts are real too.
   Below it the visitor types in their own bills, up to eight between six people
-  (`own.js` finds the circles, `play.js` draws them), and tries the rule about due
-  dates. Names are never sent: Stellar gets the amounts and new test accounts.
+  (`own.js` finds the circles and orders the last payments, `play.js` draws them),
+  and tries the rule about due dates. Names are never sent: Stellar gets the amounts and new test accounts.
 - **`network.html`**, thirty companies. It shows recorded Testnet runs and sends
   nothing. The page finds the circles again in the browser and stops with an error
   if its amounts differ from the recorded ones.

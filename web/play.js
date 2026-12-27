@@ -11,12 +11,13 @@ const example=()=>[
 [['Tailor','Швея'],['Farmer','Фермер'],80]
 ].map(([from,to,sum])=>({from:tr(...from),to:tr(...to),sum:String(sum)}))
 const colors=['#2659ee','#0b7a5c','#b4460b','#7a3fd0','#b0246a','#35607f']
+// `paid`: undefined until Stellar has confirmed the end, then how many of the last payments are already shown.
 const own={state:'idle',steps:{},touched:false,rows:[]}
-const ownSteps=['accounts','opened','netted']
+const ownSteps=['accounts','opened','even']
 const ownText={
 accounts:[['Everybody gets a new test account','Каждый получает новый тестовый счёт в сети'],['Names stay on this page. Stellar sees test accounts, amounts and dates.','Имена остаются на этой странице. Stellar видит тестовые счета, суммы и даты.']],
 opened:[['All bills are written down','Все счета записаны'],['The one who owes and the one who waits both sign.','Подписывают оба: и кто должен, и кто ждёт.']],
-netted:[['All circles are cleared at once','Все круги погашены сразу'],['One transaction. No money moved.','Одна операция. Деньги не двигались.']]
+even:[['Circles cleared, the rest paid','Круги погашены, остаток заплачен'],['One transaction: everything happens, or nothing at all.','Одна операция: или всё сразу, или совсем ничего.']]
 }
 const mistakes={
 self:['Nobody can owe themselves. Change one name.','Нельзя быть должным самому себе. Измените одно имя.'],
@@ -27,9 +28,14 @@ function drawForm(){
   $('ownRows').innerHTML=own.rows.map((r,i)=>'<div class="bill" data-row="'+i+'"><input data-k="from" list="ownNames" maxlength="16" autocomplete="off" aria-label="'+tr('Who owes','Кто должен')+'" value="'+esc(r.from)+'"><i aria-hidden="true">→</i><input data-k="to" list="ownNames" maxlength="16" autocomplete="off" aria-label="'+tr('To whom','Кому')+'" value="'+esc(r.to)+'"><span class="money"><input data-k="sum" inputmode="numeric" maxlength="9" autocomplete="off" aria-label="'+tr('How much','Сколько')+'" value="'+esc(r.sum)+'"></span><button type="button" data-drop="'+i+'" aria-label="'+tr('Remove this bill','Убрать этот счёт')+'">✕</button></div><p class="why" id="why'+i+'" hidden></p>').join('')
 }
 const route=loop=>[...loop.map(i=>plan.names[plan.bills[i].debtor]),plan.names[plan.bills[loop[0]].debtor]].map(esc).join(' → ')
+/** What is still open on each bill, at this moment of the ending. */
+function ownLeft(){
+  const paid=new Set(plan.payments.slice(0,own.paid).map(p=>p.bill))
+  return plan.after.map((sum,i)=>paid.has(i)?0:sum)
+}
 /** The picture: people on a ring, an arrow for every bill. Curved, so that two bills between the same two people stay apart. */
 function drawOwnPicture(){
-  const done=!!own.steps.netted,n=plan.names.length,inLoop=new Set(plan.loops.flat())
+  const done=own.paid!==undefined,rest=ownLeft(),n=plan.names.length,inLoop=new Set(plan.loops.flat())
   const at=plan.names.map((_,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;return [320+(n<3?190:232)*Math.cos(a+(n===2?Math.PI/2:0)),212+(n>4?166:148)*Math.sin(a+(n===2?Math.PI/2:0))]})
   const r=n>4?29:35,above=i=>at[i][1]<200
   const pairs={},taken=at.map(([x,y],i)=>[x,y+(above(i)?-12:12),r+6,r+16]),lines=plan.bills.map((b,i)=>{
@@ -39,14 +45,14 @@ function drawOwnPicture(){
     const bend=(both?42:0)+(same-1)*74 // to the right of the way it goes
     const cx=(x1+x2)/2-uy*bend,cy=(y1+y2)/2+ux*bend
     const cut=(px,py,r)=>{const l=Math.hypot(cx-px,cy-py);return [px+(cx-px)/l*r,py+(cy-py)/l*r]}
-    const [ax,ay]=cut(x1,y1,r+7),[bx,by]=cut(x2,y2,r+14),sum=done?plan.after[i]:b.amount
+    const [ax,ay]=cut(x1,y1,r+7),[bx,by]=cut(x2,y2,r+14),sum=done?rest[i]:b.amount
     const mid=(t,a,c,b)=>(1-t)*(1-t)*a+2*t*(1-t)*c+t*t*b
     // The amount slides along its arrow until it covers nobody and no other amount.
     const half=money(b.amount).length*7+24,spot=t=>[mid(t,ax,cx,bx),mid(t,ay,cy,by)]
     const clash=([x,y])=>taken.reduce((s,[a,c,w,h])=>s+Math.max(0,half+w-Math.abs(x-a))*Math.max(0,20+h-Math.abs(y-c)),0)
     const [x,y]=[.45,.36,.54,.28,.62,.7,.2].map(spot).reduce((best,p)=>clash(p)<clash(best)?p:best)
     taken.push([x,y,half,20])
-    return {path:'M'+[ax,ay].map(Math.round)+'Q'+[cx,cy,bx,by].map(Math.round),x:Math.round(x),y:Math.round(y),sum,cls:!inLoop.has(i)?'idle':!done?'':plan.after[i]?'less':'done'}
+    return {path:'M'+[ax,ay].map(Math.round)+'Q'+[cx,cy,bx,by].map(Math.round),x:Math.round(x),y:Math.round(y),sum,cls:done?(rest[i]?'less':'done'):inLoop.has(i)?'':'idle'}
   })
   const pill=l=>{const s=(l.cls==='done'?'✓ ':'')+money(l.sum),w=s.length*7+16;return '<g transform="translate('+l.x+' '+l.y+')" class="'+l.cls+'"><rect x="'+-w+'" y="-20" width="'+2*w+'" height="40" rx="12"/><text y="8">'+s+'</text></g>'}
   $('ownPicture').innerHTML='<title id="ownAlt">'+plan.bills.map((b,i)=>esc(plan.names[b.debtor])+' → '+esc(plan.names[b.creditor])+' '+money(lines[i].sum)).join(', ')+'</title><defs><marker id="gray" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path fill="#9aa7bf" d="M0 0L6 3.5L0 7l1.5-3.5Z"/></marker></defs>'+
@@ -63,18 +69,21 @@ function noCircle(){
 }
 const empty=r=>!r.from.trim()&&!r.to.trim()&&!r.sum.trim()
 function drawOwnResult(){
-  const done=!!own.steps.netted,gone=plan.total-plan.left
+  const gone=plan.total-plan.left,cash=plan.cash?.reduce((s,x)=>s+x,0),shown=own.paid!==undefined,done=shown&&own.paid===plan.payments.length
   let html
   if(plan.tooMany)html='<p>'+tr('Six people at most, please. Remove one.','Не больше шести человек. Уберите одного.')+'</p>'
   else if(!plan.bills.length)html='<p>'+tr('Type in the first bill: who owes, to whom, how much.','Впишите первый счёт: кто должен, кому и сколько.')+'</p>'
   else if(!plan.loops.length){
     html='<p>'+noCircle()
-  }else html='<p class="sums"><s>'+money(plan.total)+'</s> → '+money(plan.left)+'</p><p>'+(done?
-      tr(money(gone)+' of debt is gone. Nobody paid anything.',money(gone)+' долга исчезло. Никто ничего не платил.'):
-      plan.loops.length===1?tr('One circle found. '+money(gone)+' of debt can go.','Найден круг. Можно убрать '+money(gone)+' долга.'):
-      tr(plan.loops.length+' circles found. '+money(gone)+' of debt can go.','Найдено кругов: '+plan.loops.length+'. Можно убрать '+money(gone)+' долга.'))+'</p><ul>'+
-    '<li class="most">'+(gone===plan.most?tr('More is not possible. The program proves it.','Больше убрать нельзя. Программа это доказывает.'):tr('The most possible is '+money(plan.most)+'.','Самое большее, что возможно: '+money(plan.most)+'.'))+'</li>'+
-    plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+money(plan.cuts[i])+' on each bill','−'+money(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+'</ul>'
+  }else html='<p class="sums"><s>'+money(plan.total)+'</s> → '+money(shown?ownLeft().reduce((s,x)=>s+x,0):plan.left)+'</p><p>'+(
+      done?(cash?tr('Everybody is even! It took only '+money(cash)+' of cash.','Все в расчёте! Понадобилось только '+money(cash)+'.'):tr('Everybody is even! Nobody paid anything.','Все в расчёте! Никто ничего не платил.')):
+      shown?tr(money(gone)+' is gone. Now the rest is paid…',money(gone)+' исчезло. Теперь платят остаток…'):
+      (plan.loops.length===1?tr('One circle found. ','Найден круг. '):tr(plan.loops.length+' circles found. ','Найдено кругов: '+plan.loops.length+'. '))+
+        tr(money(gone)+' of debt can just go.',money(gone)+' долга можно просто убрать.')+
+        (cash?tr(' Then '+money(cash)+' of cash closes all the rest.',' Потом '+money(cash)+' закроют весь остаток.'):''))+'</p><ul>'+
+    plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+money(plan.cuts[i])+' on each bill','−'+money(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+
+    (plan.payments.length?'<li>'+tr('Then paid: ','Потом платят: ')+plan.payments.map(({bill,amount})=>esc(plan.names[plan.bills[bill].debtor])+' → '+esc(plan.names[plan.bills[bill].creditor])+' <b>'+money(amount)+'</b>').join(', ')+'</li>':'')+
+    '<li class="most">'+(gone===plan.most?tr('Without cash, more is not possible. The program proves it.','Без денег больше убрать нельзя. Программа это доказывает.'):tr('The most possible without cash is '+money(plan.most)+'.','Самое большее без денег: '+money(plan.most)+'.'))+'</li></ul>'
   $('ownResult').innerHTML=html
 }
 /** `form`: also draw the rows again. Not while somebody types in them. */
@@ -96,7 +105,7 @@ function drawOwn(form){
   $('ownReset').textContent=own.touched?tr('Back to the example','Вернуть пример'):tr('Start from zero','Начать с нуля')
   $('ownRun').disabled=busy||!ready
   $('ownRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Clear it live on Stellar','Погасить вживую в Stellar')
-  $('ownNote').innerHTML='<p>'+(done?tr('Done in '+own.seconds+' seconds. The new numbers in the picture were read back from Stellar.','Готово за '+own.seconds+' с. Новые цифры на картинке прочитаны из сети Stellar.')+'</p>':
+  $('ownNote').innerHTML='<p>'+(done?tr('Done in '+own.seconds+' seconds. Stellar confirmed: nothing is left on any bill.','Готово за '+own.seconds+' с. Stellar подтвердил: ни на одном счёте ничего не осталось.')+'</p>':
     plan.tooMany?tr('Six people at most, please. Remove one.','Не больше шести человек. Уберите одного.')+'</p>':
     Object.keys(plan.bad).length?(Object.values(plan.bad).includes('empty')?tr('Finish the line: both names and the amount.','Допишите строку: оба имени и сумму.'):tr('Correct the red line first.','Сначала исправьте красную строку.'))+'</p>':
     plan.missing?noCircle():
@@ -109,7 +118,7 @@ function drawOwn(form){
   return drawOwnPicture()
 }
 function edited(form){
-  Object.assign(own,{state:'idle',steps:{},touched:true})
+  Object.assign(own,{state:'idle',steps:{},paid:undefined,touched:true})
   drawOwn(form)
 }
 $('ownRows').oninput=e=>{
@@ -138,7 +147,7 @@ $('ownAdd').onclick=()=>{
 }
 $('ownReset').onclick=()=>{
   const zero=!own.touched
-  Object.assign(own,{state:'idle',steps:{},touched:zero,rows:[1,2,3].map(()=>({from:'',to:'',sum:''}))})
+  Object.assign(own,{state:'idle',steps:{},paid:undefined,touched:zero,rows:[1,2,3].map(()=>({from:'',to:'',sum:''}))})
   drawOwn(true)
   if(zero)$('ownRows').querySelector('input').focus()
 }
@@ -149,27 +158,40 @@ $('ownResult').onclick=$('ownNote').onclick=e=>{
   if(free<0)own.rows.push(row);else own.rows[free]=row
   edited(true)
 }
+const pause=ms=>new Promise(done=>setTimeout(done,ms))
+/** One confirmed transaction, shown slowly: the circles vanish, then the money travels in the order it was paid. */
+async function showEnding(){
+  const {bills,after,payments}=plan
+  if(still())return void(own.paid=payments.length)
+  own.paid=0
+  const lines=drawOwn(false)
+  if(innerWidth<900)$('ownPicture').scrollIntoView({block:'start',behavior:'smooth'})
+  $('ownFlying').innerHTML=lines.map((l,i)=>bills[i].amount>after[i]?'<g transform="translate('+l.x+' '+l.y+')"><text class="minus">−'+money(bills[i].amount-after[i])+'</text></g>':'').join('')
+  await pause(2300)
+  const each=Math.max(700,Math.min(1500,6000/payments.length))
+  for(const {bill,amount} of payments){
+    travel($('ownFlying'),lines[bill].path,amount,each)
+    await pause(each+80)
+    own.paid++
+    drawOwn(false)
+  }
+}
 $('ownRun').onclick=async()=>{
-  Object.assign(own,{state:'running',steps:{},error:''})
+  Object.assign(own,{state:'running',steps:{},paid:undefined,error:''})
   drawOwn(false)
-  const {names,bills,loops,after,cuts}=plan
+  const {bills,loops,payments,cash,cuts}=plan
   try{
     await loadLive()
-    await IBITILive.own({n:names.length,bills:bills.map(({debtor,creditor,amount})=>({debtor,creditor,amount})),loops},(name,data)=>{
-      if(data.open&&data.open.join()!==after.join())throw Error('Unexpected balances '+data.open)
+    await IBITILive.own({bills:bills.map(({debtor,creditor,amount})=>({debtor,creditor,amount})),loops,payments,cash},(name,data)=>{
+      if(name==='even'&&(data.open.some(x=>x)||data.cuts.join()!==cuts.join()))throw Error('Unexpected balances '+data.open)
       own.steps[name]=data
       own.seconds=Math.round(data.seconds)
-      const lines=drawOwn(false)
-      if(name!=='netted')return
-      if(innerWidth<900)$('ownPicture').scrollIntoView({block:'start',behavior:'smooth'})
-      if(still())return
-      $('ownFlying').innerHTML=lines.map((l,i)=>bills[i].amount>after[i]?'<g transform="translate('+l.x+' '+l.y+')"><text class="minus">−'+money(bills[i].amount-after[i])+'</text></g>':'').join('')
+      drawOwn(false)
     })
+    await showEnding()
     own.state='done'
-  }catch(e){Object.assign(own,{state:'failed',error:String(e?.message??e).slice(0,160)})}
-  const flying=$('ownFlying').innerHTML
+  }catch(e){Object.assign(own,{state:'failed',paid:undefined,error:String(e?.message??e).slice(0,160)})}
   drawOwn(false)
-  $('ownFlying').innerHTML=flying
 }
 
 // ---- Due dates -------------------------------------------------------------

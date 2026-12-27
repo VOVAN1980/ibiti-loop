@@ -6,6 +6,7 @@ Source of truth: `contracts/loop/src/lib.rs`, `contracts/loop/src/types.rs`.
 |---|---|
 | Contract | `CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH` |
 | Sign-up helper | `CDMU3MYWW7WB4PHPTLCLQ6DZCGQOO6QTVQFS3GSWPM6O4KKTHIKFFRVE`, `contracts/round` |
+| Finishing helper | `CCXFRQUFBT23R75F33H7ATZKJWY6GY2HIFJJDP53MTN7OKORVL4QDCNJ`, `contracts/finish` |
 | Network | Testnet, RPC `https://soroban-testnet.stellar.org` |
 | Machine-readable | `deployments/testnet.json`, `deployments/runs/*.json` |
 
@@ -53,6 +54,12 @@ ones not yet due, and netting is final. Two safe habits follow:
 - A disputed invoice cannot be written off either. To correct one, the debtor
   calls `revoke`, then `lift_dispute`; the creditor calls `write_off`; then the
   debtor calls `allow` again.
+
+Helper `finish(registry, loops: Vec<Vec<BytesN<32>>>, payments: Vec<Payment>)`,
+`Payment { debtor, id, amount }`: calls `settle_batch(loops)`, then `pay` for every
+payment in the given order, all or nothing. Every debtor who pays signs once, for
+the whole call. `loops` may be empty. It keeps nothing and has no rights of its own.
+`ownRest` in `web/own.js` puts the payments in an order in which the cash suffices.
 
 ## 3. Maturity rule
 
@@ -128,9 +135,11 @@ Evidence in `deployments/runs/cafe.json`:
 - money due today against a debt due in 180 days, refused with error 14:
   `deployments/runs/early.json`
 - the last $40 of debt paid with $30 of cash: `remainderPaidInCash`
+- circles and leftovers in one transaction, $1,260 to $0 with $120 of cash:
+  `deployments/runs/group.json`
 
 The two refusals are failed transactions on the ledger, so anyone can open them.
 
 `node scripts/testnet.mjs` followed by `cafe`, `ring30`, `batch30` or `network30`
 repeats a run, after `npm --prefix scripts install`. Stellar resets Testnet from
-time to time; `deploy` and `round` put the contracts back, see the README.
+time to time; `deploy`, `round` and `finish` put the contracts back, see the README.

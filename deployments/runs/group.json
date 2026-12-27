@@ -1,0 +1,90 @@
+{
+  "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
+  "finish": "CCXFRQUFBT23R75F33H7ATZKJWY6GY2HIFJJDP53MTN7OKORVL4QDCNJ",
+  "names": [
+    "Baker",
+    "Farmer",
+    "Mechanic",
+    "Tailor"
+  ],
+  "bills": [
+    {
+      "debtor": 0,
+      "creditor": 1,
+      "amount": 300
+    },
+    {
+      "debtor": 1,
+      "creditor": 2,
+      "amount": 380
+    },
+    {
+      "debtor": 2,
+      "creditor": 0,
+      "amount": 400
+    },
+    {
+      "debtor": 2,
+      "creditor": 3,
+      "amount": 100
+    },
+    {
+      "debtor": 3,
+      "creditor": 1,
+      "amount": 80
+    }
+  ],
+  "loops": [
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      1,
+      3,
+      4
+    ]
+  ],
+  "payments": [
+    {
+      "bill": 2,
+      "amount": 100
+    },
+    {
+      "bill": 3,
+      "amount": 20
+    }
+  ],
+  "cash": [
+    0,
+    0,
+    120,
+    0
+  ],
+  "steps": {
+    "accounts": {
+      "account": "https://stellar.expert/explorer/testnet/account/GCECGT3JOCUDF5ZXUCTX5SUZOVJQUDY2I6IFYIGX6YD2FSOIPDABUIOI",
+      "seconds": 4.266
+    },
+    "opened": {
+      "tx": "https://stellar.expert/explorer/testnet/tx/eee44756b6b5119b95535790d9ba9e8a86628e3b69673e0e949140ec938942bf",
+      "seconds": 8.85
+    },
+    "even": {
+      "tx": "https://stellar.expert/explorer/testnet/tx/2bd7e87f574941a58601d53c99cec3de54c3ff01c1cde66053862bc18d6f0967",
+      "cuts": [
+        300,
+        80
+      ],
+      "open": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "seconds": 19.028
+    }
+  }
+}

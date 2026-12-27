@@ -45,6 +45,7 @@ export class Testnet {
     this.server = new rpc.Server(deployment.rpc, { timeout: 15_000 })
     this.loop = new Contract(deployment.contract)
     this.round = new Contract(deployment.round)
+    this.finisher = deployment.finish
   }
 
   link(hash) {
@@ -137,17 +138,34 @@ export class Testnet {
         field('doc_hash', nativeToScVal(random())), field('due', u64(b.due)),
       ]))),
     ]
-    const call = auth => Operation.invokeContractFunction({
-      contract: this.deployment.round, function: 'open', args, ...(auth && { auth }),
-    })
+    const result = await this.together(payer, account, firms, this.deployment.round, 'open', args)
+    return { hash: result.hash, ids: result.value.map(hex) }
+  }
+
+  /** One transaction of `payer` that several firms sign, each once and only what concerns it. */
+  async together(payer, account, firms, contract, name, args) {
+    const call = auth => Operation.invokeContractFunction({ contract, function: name, args, ...(auth && { auth }) })
     // A copy of the account, so that asking does not use up a sequence number.
     const draft = await this.simulate(this.build(copy(account), call()))
     const until = draft.latestLedger + 60
     const byAddress = Object.fromEntries(firms.map(f => [f.publicKey(), f]))
-    const signed = await Promise.all(draft.result.auth.map(entry =>
+    const signed = await Promise.all((draft.result.auth ?? []).map(entry =>
       authorizeEntry(entry, byAddress[inspectAuthEntry(entry).address], until, this.deployment.passphrase)))
-    const result = await this.must(payer, await this.prepare(account, call(signed)))
-    return { hash: result.hash, ids: result.value.map(hex) }
+    return this.must(payer, await this.prepare(account, call(signed)))
+  }
+
+  /**
+   * Nets the loops and pays what is left, all in one transaction or not at all.
+   * `payments`: [{ debtor, id, amount }], `debtor` is a position in `firms`.
+   */
+  async finish(payer, account, firms, loops, payments) {
+    const field = (name, val) => [nativeToScVal(name, { type: 'symbol' }), val]
+    return this.together(payer, account, firms, this.finisher, 'finish', [
+      addr(this.deployment.contract), nativeToScVal(loops.map(idList)),
+      nativeToScVal(payments.map(p => map([
+        field('amount', i128(p.amount)), field('debtor', addr(firms[p.debtor].publicKey())), field('id', nativeToScVal(unhex(p.id))),
+      ]))),
+    ])
   }
 
   /** Open amounts as the ledger has them now. */
@@ -158,11 +176,6 @@ export class Testnet {
 
   settle(ids) {
     return this.loop.call('settle', idList(ids))
-  }
-
-  /** Several loops in one transaction: all of them, or none. */
-  settleBatch(loops) {
-    return this.loop.call('settle_batch', nativeToScVal(loops.map(idList)))
   }
 
   /** `firm` lets its money be used up to `days` earlier than it is freed from its own debt. */
@@ -197,13 +210,13 @@ export class Testnet {
     return { asset, id: asset.contractId(this.deployment.passphrase) }
   }
 
-  /** Creates the demo dollar, lets every firm hold it and gives `cash` to the first one. */
+  /** Creates the demo dollar, lets every firm hold it and gives firm i `cash[i]`. */
   async issue(issuer, asset, firms, cash) {
     const account = await patient(() => this.server.getAccount(issuer.publicKey()))
     await this.must(issuer, await this.prepare(account, Operation.createStellarAssetContract({ asset })))
     const tx = this.build(account,
       ...firms.map(f => Operation.changeTrust({ asset, source: f.publicKey() })),
-      Operation.payment({ asset, amount: String(cash), destination: firms[0].publicKey() }))
+      ...firms.flatMap((f, i) => cash[i] ? Operation.payment({ asset, amount: String(cash[i]), destination: f.publicKey() }) : []))
     tx.sign(...firms)
     await this.must(issuer, tx)
   }
@@ -235,7 +248,7 @@ export async function liveRound(deployment, onStep = () => {}) {
 
   // Anna's $30 are prepared in the background, they are needed at the end.
   const dollar = net.dollar(issuer)
-  const cash = net.issue(issuer, dollar.asset, firms, 30).then(() => null, error => error)
+  const cash = net.issue(issuer, dollar.asset, firms, [30]).then(() => null, error => error)
 
   const amounts = [1000n, 980n, 970n]
   const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
@@ -269,26 +282,35 @@ export async function liveRound(deployment, onStep = () => {}) {
 }
 
 /**
- * A visitor's own bills. `bills`: [{ debtor, creditor, amount }] with positions
- * among `n` firms and whole dollars, `loops`: positions in `bills`, in order.
- * Only the amounts and the new accounts reach the network, never a name.
+ * A visitor's own bills, from debts to "everybody is even" in one transaction.
+ * `bills`: [{ debtor, creditor, amount }] with positions among the firms and
+ * whole dollars, `loops`: positions in `bills`, in order, `payments`:
+ * [{ bill, amount }] for what the loops leave, `cash`: what each firm owes on
+ * balance. Only amounts and new accounts reach the network, never a name.
  */
-export async function ownBills(deployment, { n, bills, loops }, onStep = () => {}) {
+export async function ownBills(deployment, { bills, loops, payments, cash }, onStep = () => {}) {
   const started = Date.now()
   const net = new Testnet(deployment)
   const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
 
-  const [payer, ...firms] = await net.accounts(n + 1)
+  const [payer, issuer, ...firms] = await net.accounts(cash.length + 2)
   const account = await patient(() => net.server.getAccount(payer.publicKey()))
   step('accounts', { account: net.accountLink(firms[0].publicKey()) })
 
+  // The cash is prepared in the background, it is needed at the end.
+  const dollar = net.dollar(issuer)
+  const ready = net.issue(issuer, dollar.asset, firms, cash).then(() => null, error => error)
+
   const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
-  const { hash, ids } = await net.open(payer, account, firms, bills.map(b => ({ ...b, amount: BigInt(b.amount) * UNIT, due })))
+  const { hash, ids } = await net.open(payer, account, firms, bills.map(b => ({ ...b, amount: BigInt(b.amount) * UNIT, due })), dollar.id)
   step('opened', { tx: net.link(hash) })
 
-  const done = await net.must(payer, await net.prepare(account, net.settleBatch(loops.map(loop => loop.map(i => ids[i])))))
+  const failure = await ready
+  if (failure) throw failure
+  const done = await net.finish(payer, account, firms, loops.map(loop => loop.map(i => ids[i])),
+    payments.map(p => ({ debtor: bills[p.bill].debtor, id: ids[p.bill], amount: BigInt(p.amount) * UNIT })))
   const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT))
-  step('netted', { tx: net.link(done.hash), open })
+  step('even', { tx: net.link(done.hash), cuts: done.value.map(x => Number(x / UNIT)), open })
   return { ids, open }
 }
 
