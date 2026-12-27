@@ -1,8 +1,8 @@
 // The front page: Anna's story, live on Stellar Testnet. The network code is in
 // live.js and is loaded only when the button is pressed.
 const $=id=>document.getElementById(id)
-// #ru or #en in the address decides, otherwise the language of the browser.
-let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.language)
+// #ru or #en in the address decides, otherwise what the browser's list names first.
+let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.languages.find(l=>/^(ru|en)/i.test(l))??'en')
 const tr=(a,b)=>ru?b:a
 const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US')
 const text={
@@ -11,8 +11,9 @@ title:['Everyone owes someone. Nobody can pay first.','Все друг друг�
 intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> <strong>IBITI Loop</strong> takes the same $970 off all three bills at once. <strong>$2,910 of debt is gone, and no money had to move.</strong>','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных ничего.</strong> <strong>IBITI Loop</strong> снимает одни и те же $970 со всех трёх счетов сразу. <strong>$2 910 долга исчезло, и ни один доллар не пришлось двигать.</strong>'],
 film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
 howTitle:['How can a debt just disappear?','Как долг может просто исчезнуть?'],
-how1:['The same $970 is hiding in every bill. Each of the three waits for it, and each of the three owes it.','В каждом счёте прячутся одни и те же $970. Каждый из троих их ждёт, и каждый из троих их должен.'],
-how2:['So we take it off all three bills. Everybody gets $970 less and pays $970 less. <strong>Nobody wins, nobody loses, and only $30 and $10 are left to pay.</strong><br><br>Anna’s $30 are enough for both. She gives them to Jessica. Jessica takes $10 out of them for John and keeps $20.','Поэтому мы снимаем их со всех трёх счетов. Каждый получит на $970 меньше и заплатит на $970 меньше. <strong>Никто не выиграл и не потерял, а заплатить осталось только $30 и $10.</strong><br><br>На всё хватает тех $30, что есть у Анны. Она отдаёт их Джессике. Джессика берёт из них $10 для Джона, а $20 оставляет себе.'],
+how1:['1. The same $970 is in every bill. Out it goes!','1. В каждом счёте одни и те же $970. Убираем!'],
+how2:['2. Anna’s $30 pay for all that is left','2. Весь остаток закрывают $30 Анны'],
+how3:['Everybody is even. Nobody wins, nobody loses.','Все в расчёте. Никто не выиграл и не потерял.'],
 whoTitle:['Who needs this, and what do they get?','Кому это нужно и что они получат?'],
 fact:['<strong>The idea works in real life.</strong> In Slovenia a state office clears such circles every month. In 2025 about 1,000 firms a month sent in their bills, and about €58 million of debt was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to groups that have no such office.<br>And it is not only Anna: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея уже работает.</strong> В Словении такие круги каждый месяц гасит государственная служба. В 2025 году около 1 000 фирм в месяц подавали свои счета, и погашено около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это группам, у которых такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -111,12 +112,40 @@ function drawSteps(){
   $('recorded').hidden=busy
   $('recorded').textContent=tr('No time? Watch our recorded run','Нет времени? Посмотрите нашу запись')
 }
+const note=(sum,attributes='')=>'<g '+attributes+'><rect x="-41" y="-23" width="82" height="46" rx="8" fill="#2fae74" stroke="#fff" stroke-width="3"/><rect x="-34" y="-16" width="68" height="32" rx="5" fill="none" stroke="#ffffff99" stroke-width="1.500"/><text y="8" class="noteSum">'+money(sum)+'</text></g>'
+/** Where the last $30 go: Anna gives 30, Jessica keeps 20, John gets 10. True without the motion too. */
+function drawChain(){
+  const places=[[84,0,tr('gives $30','отдаёт $30')],[320,1,tr('keeps $20','оставляет $20')],[556,2,tr('gets $10','получает $10')]]
+  $('chain').innerHTML='<title id="chainText">'+tr('Anna gives her $30 to Jessica. Jessica keeps $20 and gives $10 to John.','Анна отдаёт свои $30 Джессике. Джессика оставляет $20 и отдаёт $10 Джону.')+'</title>'+
+    '<path class="way less" d="M156 88H238"/><path class="way less" d="M392 88H474"/>'+
+    places.map(([x,i,does])=>'<g transform="translate('+x+' 88)"><circle r="60" fill="#159574"/><image href="'+faces[people[i].key+'-happy']+'" x="-56" y="-56" width="112" height="112" clip-path="url(#round)"/><text y="90" class="name">'+tr(...people[i].name)+'</text><g class="does does'+i+'"><rect x="-86" y="106" width="172" height="44" rx="14"/><text y="136">'+does+'</text></g></g>').join('')+
+    '<g transform="translate(197 52)">'+note(30,'class="go30"')+'</g><g transform="translate(320 88)">'+note(20,'class="go20"')+'</g><g transform="translate(433 52)">'+note(10,'class="go10"')+'</g>'
+}
+/** A banknote travels along an arrow of the big picture. */
+function fly(sum,way){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  $('flying').innerHTML=note(sum)
+  const motion=document.createElementNS('http://www.w3.org/2000/svg','animateMotion')
+  for(const [k,v] of Object.entries({dur:'1.8s',path:$('way'+way).getAttribute('d'),begin:'indefinite',fill:'freeze',calcMode:'spline',keyTimes:'0;1',keySplines:'.4 0 .3 1',keyPoints:'0;1'}))motion.setAttribute(k,v)
+  $('flying').firstChild.append(motion)
+  motion.beginElement()
+  clearTimeout(fly.timer)
+  fly.timer=setTimeout(()=>{$('flying').innerHTML=''},2100)
+}
+/** $970 leaves each of the three bills. */
+function cut(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  $('flying').innerHTML=billAt.map(([x,y],i)=>'<g transform="translate('+x+' '+(i===1?y+96:y)+')"><text class="minus">−$970</text></g>').join('')
+  clearTimeout(fly.timer)
+  fly.timer=setTimeout(()=>{$('flying').innerHTML=''},2100)
+}
 const card=(head,body,extra='')=>'<article>'+extra+'<h3>'+head+'</h3><p>'+body+'</p></article>'
 function render(){
   document.documentElement.lang=ru?'ru':'en'
   document.querySelectorAll('[data-t]').forEach(n=>n.innerHTML=tr(...text[n.dataset.t]))
   $('locale').textContent=ru?'English':'Русский'
-  $('bars').innerHTML=[1000,980,970].map((sum,i)=>'<div class="bar3"><span>'+tr(people[i].name[0]+' owes '+people[(i+1)%3].name[0],['Анна должна Джессике','Джессика должна Джону','Джон должен Анне'][i])+' <b>'+money(sum)+'</b></span><div><i>$970</i>'+(sum>970?'<em>'+money(sum-970)+'</em>':'')+'</div></div>').join('')
+  $('bars').innerHTML=[1000,980,970].map((sum,i)=>'<div class="bar3"><span>'+[tr('Anna owes Jessica','Анна должна Джессике'),tr('Jessica owes John','Джессика должна Джону'),tr('John owes Anna','Джон должен Анне')][i]+' <b>'+money(sum)+'</b></span><div><i><s>$970</s></i><em'+(sum>970?'':' class="zero"')+'>'+(sum>970?money(sum-970):'✓ $0')+'</em></div></div>').join('')
+  drawChain()
   $('who').innerHTML=who.map(([pic,head,body])=>card(tr(...head),tr(...body),faces[pic]?'<img src="'+faces[pic]+'" alt="" width="56" height="56">':glyph[pic])).join('')
   $('why').innerHTML=why.map(([head,body])=>card(tr(...head),tr(...body))).join('')
   $('thirtyLink').textContent=tr('See the 30 companies','Посмотреть 30 компаний')
@@ -147,6 +176,9 @@ function arrive(name,data){
   run.steps[name]=data
   run.seconds=Math.round(data.seconds??0)
   drawScene();drawSteps()
+  if(name==='netted')cut()
+  if(name==='paid')fly(30,0)
+  if(name==='even')fly(10,1)
 }
 function begin(mode){
   clearTimeout(timer)
@@ -177,3 +209,5 @@ $('recorded').onclick=()=>{
 }
 $('locale').onclick=()=>{ru=!ru;history.replaceState(null,'',ru?'#ru':'#en');render()}
 render()
+// The small picture plays when it comes into view, a few times, and then stands still.
+new IntersectionObserver(([entry])=>$('how').classList.toggle('playing',entry.isIntersecting),{threshold:.35}).observe($('how'))

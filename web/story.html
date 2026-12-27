@@ -27,7 +27,7 @@
 <path id="way0" class="way" d="M394 80Q520 104 536 216"/>
 <path id="way1" class="way" d="M458 312Q320 344 182 312"/>
 <path id="way2" class="way" d="M104 216Q120 104 246 80"/>
-<g id="people"></g><g id="bills"></g>
+<g id="people"></g><g id="bills"></g><g id="flying"></g>
 <text id="big" x="320" y="243"></text><text id="small" x="320" y="271"></text>
 </svg>
 <p id="caption" aria-live="polite"></p>
@@ -44,7 +44,11 @@
 
 <section class="card block">
 <h2 data-t="howTitle"></h2>
-<div class="how"><div id="bars"></div><div><p data-t="how1"></p><p data-t="how2"></p></div></div>
+<div class="how" id="how">
+<div><h3 data-t="how1"></h3><div id="bars" translate="no"></div></div>
+<div><h3 data-t="how2"></h3><svg id="chain" viewBox="0 0 640 270" role="img" aria-labelledby="chainText"></svg></div>
+</div>
+<p class="even" data-t="how3"></p>
 </section>
 
 <section class="block">

@@ -24,7 +24,7 @@ reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>'
 }
 function icon(name){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
-let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.language),choice=3,done=false,tab=0,part=0,model
+let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.languages.find(l=>/^(ru|en)/i.test(l))??'en'),choice=3,done=false,tab=0,part=0,model
 const tr=(a,b)=>ru?b:a
 const t=k=>labels[k]?tr(...labels[k]):k
 const money=n=>(BigInt(n)<0n?'−':'')+'$'+(BigInt(n)<0n?-BigInt(n):BigInt(n)).toLocaleString(ru?'ru-RU':'en-US')
