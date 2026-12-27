@@ -75,8 +75,8 @@ const who=[
 ['stellar',['Stellar','Сети Stellar'],['New people: shops and workshops that settle up there.','Новые люди: магазины и мастерские, которые рассчитываются в ней.']]
 ]
 const life=[
-['jessica-happy',['Jessica takes her phone','Джессика берёт телефон'],['She writes: “Anna owes me $1,000 for paper cups.” Anna taps: “Yes, that’s right.”','И пишет: «Анна должна мне $1 000 за стаканчики». Анна нажимает: «Да, верно».']],
-['john-happy',['The others do the same','Остальные делают так же'],['Jessica owes John $980 for deliveries. John owes Anna $970 for lunches.','Джессика должна Джону $980 за доставку. Джон должен Анне $970 за обеды.']],
+['jessica-happy',['Jessica takes her phone','Джессика берёт телефон'],['She writes: “Anna owes me $1,000.” Anna taps: “Yes, that’s right.”','И пишет: «Анна должна мне $1 000». Анна нажимает: «Да, верно».']],
+['john-happy',['The others do the same','Остальные делают так же'],['Jessica owes John $980. John owes Anna $970.','Джессика должна Джону $980. Джон должен Анне $970.']],
 ['group',['In the evening the market owner presses a button','Вечером хозяин рынка нажимает кнопку'],['$970 disappear from every bill. All three allowed it beforehand.','Из каждого счёта исчезает $970. Все трое разрешили это заранее.']],
 ['anna-happy',['Anna looks at her phone','Анна смотрит в телефон'],['It was $1,000, now it is $30! She gives Jessica her $30. Jessica gives John $10 of them. Done!','Было $1 000, стало $30! Она отдаёт Джессике свои $30. Джессика отдаёт из них $10 Джону. Всё!']]
 ]
