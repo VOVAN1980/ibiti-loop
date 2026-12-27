@@ -85,6 +85,7 @@ h3{font-size:18px;line-height:1.3;font-weight:700}
 .dark article{background:#1b2b4e;border-color:#31456f}
 .dark .cards p{color:#cdd8f0}
 .thirty{display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center;margin-top:24px}
+.thirty a:not(.primary){color:var(--mint)}
 .stamp{display:inline-block;color:#c22f22;border:3px solid #c22f22;border-radius:8px;font-size:15px;font-weight:800;letter-spacing:.5px;padding:1px 9px;transform:rotate(-3deg);margin-bottom:12px}
 #honest{padding-left:22px;margin-top:12px}
 #honest li{margin-top:7px}

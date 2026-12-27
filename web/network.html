@@ -206,7 +206,7 @@ dialog strong{color:var(--ink)}
 </style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand"><svg viewBox="0 0 42 36" width="43" fill="none" stroke-width="5.6" stroke-linecap="round"><path stroke="#2659ee" d="M17 14C3 -4 -3 32 12 27C18 25 24 11 30 9C45 5 39 40 25 22"/><path stroke="#23ab8c" d="M11 27C18 26 24 10 31 9"/></svg>IBITI <span>Loop</span></div>
+<div class="brand" translate="no"><svg viewBox="0 0 42 36" width="43" fill="none" stroke-width="5.6" stroke-linecap="round"><path stroke="#2659ee" d="M17 14C3 -4 -3 32 12 27C18 25 24 11 30 9C45 5 39 40 25 22"/><path stroke="#23ab8c" d="M11 27C18 26 24 10 31 9"/></svg>IBITI <span>Loop</span></div>
 <div class="tools">
 <button id="how"><i data-icon="help"></i><span data-t="guide"></span></button>
 <button id="locale"><i data-icon="globe"></i><span id="langname"></span></button>
@@ -526,7 +526,7 @@ reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>'
 }
 function icon(name){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
-let ru=location.hash==='#ru',choice=3,done=false,tab=0,part=0,model
+let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.language),choice=3,done=false,tab=0,part=0,model
 const tr=(a,b)=>ru?b:a
 const t=k=>labels[k]?tr(...labels[k]):k
 const money=n=>(BigInt(n)<0n?'−':'')+'$'+(BigInt(n)<0n?-BigInt(n):BigInt(n)).toLocaleString(ru?'ru-RU':'en-US')
@@ -595,7 +595,7 @@ function render(){
   $('export').setAttribute('aria-label',t('download'))
   $('export').title=t('download')
   $('home').textContent=tr('← Anna’s story','← История Анны')
-  $('home').href='./'+(ru?'#ru':'')
+  $('home').href='./'+(ru?'#ru':'#en')
   $('subtitle').textContent={
     3:tr('30 invented companies, 96 bills, everybody waits for somebody. The program found 42 circles in this tangle. Four transactions on the Stellar test network cleared them.','30 выдуманных компаний, 96 счетов, и каждый кого-то ждёт. Программа нашла в клубке 42 круга. Четыре операции в тестовой сети Stellar их погасили.'),
     2:tr('Each company owes the next one, and the last owes the first. One transaction clears the whole circle.','Каждая компания должна следующей, а последняя первой. Одна операция гасит весь круг.'),

@@ -1,7 +1,8 @@
 // The front page: Anna's story, live on Stellar Testnet. The network code is in
 // live.js and is loaded only when the button is pressed.
 const $=id=>document.getElementById(id)
-let ru=location.hash==='#ru'
+// #ru or #en in the address decides, otherwise the language of the browser.
+let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.language)
 const tr=(a,b)=>ru?b:a
 const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US')
 const text={
@@ -13,10 +14,10 @@ howTitle:['How can a debt just disappear?','Как долг может прос�
 how1:['The same $970 is hiding in every bill. Each of the three waits for it, and each of the three owes it.','В каждом счёте прячутся одни и те же $970. Каждый из троих их ждёт, и каждый из троих их должен.'],
 how2:['So we take it off all three bills. Everybody gets $970 less and pays $970 less. <strong>Nobody wins, nobody loses, and only $30 and $10 are left to pay.</strong>','Поэтому мы снимаем их со всех трёх счетов. Каждый получит на $970 меньше и заплатит на $970 меньше. <strong>Никто не выиграл и не потерял, а заплатить осталось только $30 и $10.</strong>'],
 whoTitle:['Who needs this, and what do they get?','Кому это нужно и что они получат?'],
-fact:['It is not only Anna. In 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','Анна не одна. В 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
+fact:['<strong>The idea works in real life.</strong> In Slovenia a state office clears such circles every month. In 2025 about 1,000 firms a month sent in their bills, and about €58 million of debt was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to groups that have no such office.<br>And it is not only Anna: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея уже работает.</strong> В Словении такие круги каждый месяц гасит государственная служба. В 2025 году около 1 000 фирм в месяц подавали свои счета, и погашено около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это группам, у которых такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
 why:['Three friends can sort this out on a napkin. Thirty strangers can’t. They need one shared notebook that nobody can change in secret. That is Stellar.','Три друга разберутся на салфетке. Тридцать незнакомцев нет. Им нужна одна общая тетрадь, в которой никто ничего не изменит тайком. Это и есть Stellar.'],
-thirty:['<strong>We tried it with 30 invented companies and 96 bills.</strong> They owed $139,528. After 4 transactions on the test network they owed $64,691. More than half was gone, and no money moved.','<strong>Мы проверили это на 30 выдуманных компаниях и 96 счетах.</strong> Они были должны $139 528. После 4 операций в тестовой сети осталось $64 691. Больше половины исчезло, и деньги не двигались.'],
+thirty:['<strong>We tried it with 30 invented companies and 96 bills.</strong> They owed $139,528. After 4 transactions on the test network they owed $64,691. More than half was gone, and no money moved. Real life is less tidy: in a <a href="https://www.mdpi.com/1911-8074/13/12/295">study with real bills from Sardinia</a> the same idea cut the net debt between firms by about 25%.','<strong>Мы проверили это на 30 выдуманных компаниях и 96 счетах.</strong> Они были должны $139 528. После 4 операций в тестовой сети осталось $64 691. Больше половины исчезло, и деньги не двигались. В жизни скромнее: в <a href="https://www.mdpi.com/1911-8074/13/12/295">исследовании на настоящих счетах с Сардинии</a> та же идея уменьшила чистый долг между фирмами примерно на 25%.'],
 cheatTitle:['We tried to cheat. Stellar has the receipts.','Мы пробовали обмануть. Вот чеки в Stellar.'],
 honestTitle:['What it is not, yet','Чего здесь пока нет'],
 foot:['IBITI Labs · Built for Stellar Hacks: Full Orbit','IBITI Labs · Сделано для Stellar Hacks: Full Orbit']
@@ -57,7 +58,7 @@ refused:['Everybody is even, and the cheat got nothing.','Все в расчёт
 const who=[
 ['anna-happy',['Anna, who owes','Анна, которая должна'],['Her debt shrinks from $1,000 to $30, without a loan.','Её долг уменьшился с $1 000 до $30, без кредита.']],
 ['john-happy',['John, who waits','Джон, который ждёт'],['He stops waiting for somebody else to pay first.','Он больше не ждёт, пока кто-то заплатит первым.']],
-['group',['A cooperative or a supplier network','Кооператив или сеть поставщиков'],['We build it for them first. Once a month one round clears the circles, and all members need less cash.','Для них мы строим это в первую очередь. Раз в месяц один зачёт убирает круги, и всем участникам нужно меньше наличных.']],
+['group',['Who presses the button?','Кто нажимает кнопку?'],['The organiser of a cooperative or a supplier network, once a month. The organiser cannot change a single number.','Организатор кооператива или сети поставщиков, раз в месяц. Изменить хотя бы одну цифру он не может.']],
 ['stellar',['Stellar','Сеть Stellar'],['Everyday firms whose bills and payments happen on its network.','Обычные фирмы, чьи счета и платежи проходят в её сети.']]
 ]
 const why=[
@@ -119,11 +120,11 @@ function render(){
   $('who').innerHTML=who.map(([pic,head,body])=>card(tr(...head),tr(...body),faces[pic]?'<img src="'+faces[pic]+'" alt="" width="56" height="56">':glyph[pic])).join('')
   $('why').innerHTML=why.map(([head,body])=>card(tr(...head),tr(...body))).join('')
   $('thirtyLink').textContent=tr('See the 30 companies','Посмотреть 30 компаний')
-  $('thirtyLink').href='network.html'+(ru?'#ru':'')
+  $('thirtyLink').href='network.html'+(ru?'#ru':'#en')
   $('cheats').innerHTML=[
     [['The same bills twice','Те же счета дважды'],['A closed bill cannot be cleared again.','Закрытый счёт нельзя погасить ещё раз.'],proof.repeat],
     [['$1,100 instead of $1,000','$1 100 вместо $1 000'],['Both sides must confirm exactly the same amount.','Обе стороны должны подтвердить одну и ту же сумму.'],proof.altered],
-    [['My money today for a debt in half a year','Мои деньги сегодня за долг через полгода'],['Due dates are checked too, unless the firm itself allowed it.','Сроки тоже проверяются, если фирма сама не разрешила иначе.'],proof.early]
+    [['My money today for a debt in half a year','Мои деньги сегодня за долг через полгода'],['Our own rule: each firm decides how much time it is ready to give away. Without its yes, the answer is no.','Наше собственное правило: фирма сама решает, сколько времени готова уступить. Без её «да» ответ «нет».'],proof.early]
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://stellar.expert/explorer/testnet/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
@@ -174,5 +175,5 @@ $('recorded').onclick=()=>{
   }
   timer=setTimeout(()=>show(0),900)
 }
-$('locale').onclick=()=>{ru=!ru;history.replaceState(null,'',ru?'#ru':location.pathname);render()}
+$('locale').onclick=()=>{ru=!ru;history.replaceState(null,'',ru?'#ru':'#en');render()}
 render()

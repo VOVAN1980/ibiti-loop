@@ -24,7 +24,7 @@ reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>'
 }
 function icon(name){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
-let ru=location.hash==='#ru',choice=3,done=false,tab=0,part=0,model
+let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.language),choice=3,done=false,tab=0,part=0,model
 const tr=(a,b)=>ru?b:a
 const t=k=>labels[k]?tr(...labels[k]):k
 const money=n=>(BigInt(n)<0n?'−':'')+'$'+(BigInt(n)<0n?-BigInt(n):BigInt(n)).toLocaleString(ru?'ru-RU':'en-US')
@@ -93,7 +93,7 @@ function render(){
   $('export').setAttribute('aria-label',t('download'))
   $('export').title=t('download')
   $('home').textContent=tr('← Anna’s story','← История Анны')
-  $('home').href='./'+(ru?'#ru':'')
+  $('home').href='./'+(ru?'#ru':'#en')
   $('subtitle').textContent={
     3:tr('30 invented companies, 96 bills, everybody waits for somebody. The program found 42 circles in this tangle. Four transactions on the Stellar test network cleared them.','30 выдуманных компаний, 96 счетов, и каждый кого-то ждёт. Программа нашла в клубке 42 круга. Четыре операции в тестовой сети Stellar их погасили.'),
     2:tr('Each company owes the next one, and the last owes the first. One transaction clears the whole circle.','Каждая компания должна следующей, а последняя первой. Одна операция гасит весь круг.'),

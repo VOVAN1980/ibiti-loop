@@ -61,35 +61,48 @@ that evening.
 
 ## Who it is for
 
-First: whoever runs a supplier network or a cooperative. At the end of the month
-the members' invoices are already there. One round removes the circular part
-before anyone looks for cash.
+**Who presses the button first:** the organiser of a cooperative or a supplier
+network. The members already buy from each other. Once a month they put in their
+bills, and the organiser clears the circles before anyone looks for cash.
 
-52% of EU companies reported problems from late payments in 2025
-([EU Payment Observatory](https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf)).
-Part of that debt is circular, and netting it works: Slovenia has run it for its
-companies since the early 1990s, and in a simulation on real invoices of the
-Sardex network it cut net internal debt by about 25%
+**The idea works in real life.** In Slovenia a state office has done this for companies
+since the early 1990s. In 2025 about 1,000 firms a month sent in their bills, and
+about 58 million euros of debt was cleared: the sum of the
+[12 monthly reports of AJPES](https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf),
+2 to 3% of all the debt reported. In a simulation on real invoices of the Sardex
+network in Sardinia, netting cut net internal debt by about 25%
 ([Fleischman, Dini, Littera 2020](https://www.mdpi.com/1911-8074/13/12/295)).
+IBITI Loop is for groups that have no such office.
+
+**The need is common.** 52% of EU companies reported problems from late payments
+in 2025 ([EU Payment Observatory](https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf)).
+
+**Who pays for it?** The contract takes no fee. We expect the organiser to pay the
+network costs measured below. No real group has tested this yet.
 
 ## What is new here
 
-Netting is an old idea, and it exists on Stellar too. Two recent projects clear
-circles of debt, and Cycles Protocol works on it outside Stellar. The differences
-are in the contract:
+Netting is an old idea, and other teams build it on Stellar too. We read the
+public code of five of them on 27 December 2026. Cycles Protocol works on it
+outside Stellar.
 
-| | [Nodus](https://github.com/mansep12/nodus) | [KLIRING](https://github.com/unuserv01-lab/kliring) | IBITI Loop |
-|---|---|---|---|
-| Who agrees | every party signs each settlement | each firm signs a grant for one fixed set of invoices, used up by that round | each firm permits netting once per asset, until a date or until it takes that back; later invoices are covered too, once both sides have confirmed them |
-| Due dates | stored, not checked when settling | none | checked for every firm in the loop |
+| | Who agrees to a settlement | Due dates |
+|---|---|---|
+| [Clearing](https://github.com/ometere123/clearing) | every affected party signs each plan | stored; an overdue bill gets more weight in the plan |
+| [OneStroke](https://github.com/FredericAtlan/onestroke) | members join once | a debt can be settled before it is due |
+| [NetCircle](https://github.com/Fatihmaull/bridgehack) | every participant consents to each cycle | only bills of the same due period are netted together |
+| [Nodus](https://github.com/mansep12/nodus) | every party signs each settlement | stored, not checked when settling |
+| [KLIRING](https://github.com/unuserv01-lab/kliring) | each firm signs a grant for one fixed set of invoices | none |
+| **IBITI Loop** | each firm permits netting once per asset, until a date or until it takes that back; every new invoice is still confirmed by both sides | **each firm sets how much time it may lose, and the contract enforces it** |
 
-1. **Time is money, and the contract knows it.** If I am owed $10,000 today and
-   owe $10,000 in half a year, netting would take my cash now for a debt I do not
-   have to pay yet. The contract refuses, unless I have set how long a shift I
+1. **Time is money, and the contract knows it.** We found this rule in none of the
+   others. If I am owed $10,000 today and owe $10,000 in half a year, netting
+   would take my cash now for a debt I do not have to pay yet. The contract refuses, unless I have set how long a shift I
    accept: [refused on Testnet](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
    error 14. With an allowed shift of zero, which our runs use, a loop nets once
    all its invoices are due, or if they share one due date.
-2. **Say yes to netting once.** Every new invoice is still confirmed by both sides.
+2. **Say yes to netting once,** as in OneStroke, but with your own end date and
+   the right to take it back. Every new invoice is still confirmed by both sides.
    But the netting itself needs no signature from any member, so one person on
    holiday does not stop thirty firms. In the live round the loop is
    closed by an account that is none of the three firms.
@@ -97,10 +110,9 @@ are in the contract:
 
 ## Why a ledger, and why Stellar
 
-Netting has traditionally needed an operator: someone all firms trust with their
-books and with the power to change them. Firms in different countries, or without
-a national scheme, usually have none. Here the operator is replaced by rules
-that anyone can check:
+Netting has traditionally needed an operator whom all firms trust with their
+books and with the power to change them. Here the organiser presses the button but
+cannot cheat, because the rules are in a contract that every member can check:
 
 - **The caller cannot cheat on the numbers.** Anyone may submit a loop, but only
   by naming invoices. The contract checks every link and computes the amount. The
