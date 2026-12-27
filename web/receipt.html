@@ -308,7 +308,7 @@ const small=address=>address.slice(0,4)+'…'+address.slice(-4)
 // What each function of our contracts does: when it went through, and when it was refused.
 const words={
 open:[['The bills were written down. Both sides of every bill signed.','Счета записаны. Каждый счёт подписали обе стороны.']],
-settle:[['The same amount came off every bill of the circle, all at once.','Со всех счетов круга сразу сняли одну и ту же сумму.'],['Somebody tried to clear these bills, and was refused.','Кто-то пробовал погасить эти счета, но ему отказали.']],
+settle:[['The same amount came off every bill of the circle, all at once.','Со всех счетов круга сразу сняли одну и ту же сумму.'],['Somebody tried to make these debts disappear in a circle, without paying, and was refused.','Кто-то пробовал убрать эти долги по кругу, не платя, но ему отказали.']],
 settle_batch:[['Several circles of bills were cleared, all at once.','Несколько кругов счетов погашены сразу.']],
 finish:[['The circles were cleared and the rest was paid, all at once.','Круги погашены, и остаток заплачен, всё сразу.']],
 pay:[['A bill was paid.','Счёт оплачен.']],
@@ -335,7 +335,7 @@ const why={
 5:['A bill in it is not open: it is already closed, disputed or not confirmed.','Один из счетов не открыт: он уже закрыт, оспорен или не подтверждён.'],
 13:['A firm gave no permission, or took it back.','Одна из фирм не дала разрешения или забрала его.'],
 14:['Money that is due earlier must not be swapped for a debt that is due later.','Деньги, которые нужно отдать раньше, нельзя обменять на долг, который отдают позже.'],
-18:['It was not the day the firms had agreed on.','Это был не тот день, о котором договорились фирмы.'],
+18:['It was not the day the firms had agreed on for this. Paying a bill with money is possible on any day.','Для этого фирмы договорились о другом дне. А заплатить по счёту деньгами можно в любой день.'],
 20:['The day for paying the rest had not come.','День для оплаты остатка ещё не настал.'],
 plan:['A bill had changed after the plan was made.','Счёт изменился уже после того, как был готов расчёт.'],
 signature:['The signature of the one who waits for the money is missing.','Нет подписи того, кому должны.']
