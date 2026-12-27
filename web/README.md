@@ -21,7 +21,7 @@
 All work in English and Russian and need no server: open them directly, with
 `live.js` beside them. They are generated, so edit the parts and build again:
 
-    node web/build.mjs                  story.*, own.js, play.js -> index.html, template.html and ui.js -> network.html,
+    node web/build.mjs                  story.*, own.js, phone.js, what.js, play.js -> index.html, template.html and ui.js -> network.html,
                                         receipt.template.html and receipt.js -> receipt.html
     npm --prefix scripts run bundle     scripts/live.mjs -> live.js
 

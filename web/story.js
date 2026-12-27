@@ -25,6 +25,7 @@ ownSum:['How much','Сколько'],
 datesTitle:['John does not want to pay','Джон не хочет платить'],
 datesLead:['Jessica has to pay her rent today. John owes her $500, but he says: “In summer you have to give me $500 too. So let’s say nobody pays anybody!” He would keep his money. And her rent?','Джессике сегодня платить за аренду. Джон должен ей $500, но говорит: «Ты ведь летом тоже обязана отдать мне $500. Давай никто никому не платит!» Деньги останутся у него. А как же аренда?'],
 datesRule:['<strong>IBITI Loop does not cancel a debt against the will of the one who waits for the money.</strong> We looked at five similar projects: none of them watches out for this by itself.','<strong>IBITI Loop не отменит долг, если против тот, кто ждёт денег.</strong> Мы посмотрели пять похожих проектов: ни один сам за этим не следит.'],
+whatTitle:['So what is it?','Так что же это такое?'],
 whoTitle:['Who needs this?','Кому это нужно?'],
 fact:['<strong>It already works in real life.</strong> In Slovenia the state clears such circles every month. In 2025 about €58 million of debt went away like that (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to people who have no such office.<br>And Anna is not alone: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни это уже работает.</strong> В Словении такие круги каждый месяц гасит государство. В 2025 году так исчезло около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это тем, у кого такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -196,7 +197,7 @@ function render(){
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://testnet.steexp.com/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
-  drawScene();drawSteps();drawTry();drawOwn(true);drawDates()
+  drawScene();drawSteps();drawTry();drawWhat();drawOwn(true);drawDates()
 }
 function loadLive(){
   if(window.IBITILive)return Promise.resolve()
