@@ -24,7 +24,7 @@ const phases=[
  [['They put the bills in','Вносят счета'],['Who owes whom, how much, until which day. Both confirm.','Кто кому должен, сколько и до какого дня. Подтверждают оба.']]]},
 {when:['Once a month','Раз в месяц'],picture:()=>ring(80,[[0,3],[3,6],[6,1],[1,4],[4,7],[7,2],[2,5],[5,0],[0,2],[4,6]],'#f0a020',3.5)+arrowTo('M158 100H196')+ring(280,[[0,2],[4,6],[5,7]],'#159574',4),
  steps:[
- [['Debts in a circle disappear','Долги по кругу исчезают'],['On the day the group agreed on, the organiser starts the clearing. Stellar checks signatures, permissions, amounts and dates. The organiser cannot change a bill.','В день, о котором договорилась группа, организатор запускает зачёт. Stellar проверяет подписи, разрешения, суммы и сроки. Подправить счёт организатор не может.']],
+ [['Debts in a circle disappear','Долги по кругу исчезают'],['On the day the group agreed on, the program finds the circles and clears them for everybody at once. Stellar checks signatures, permissions, amounts and dates.','В день, о котором договорилась группа, программа сама находит круги и убирает долги у всех сразу. Stellar проверяет подписи, разрешения, суммы и сроки.']],
  [['They pay what is left','Остаток платят сами'],['On the agreed day, from their own wallet, straight to the one who waits.','В назначенный день, из своего кошелька, прямо тому, кто ждёт.']]]}
 ]
 const answers=[
@@ -47,11 +47,18 @@ const ready=[
 ]
 const ahead=[
 ['Registration of real firms','Регистрация настоящих фирм'],
-['Managing a group: invite, accept, leave, and only the organiser starts the clearing','Управление группой: пригласить, принять, выйти, и запускает зачёт только организатор'],
+['Clearing by itself on the agreed day: today it is started with a button','Запуск сам собой в назначенный день: сейчас зачёт запускают кнопкой'],
+['Managing a group: invite, accept, leave','Управление группой: пригласить, принять, выйти'],
 ['Filling the wallet with real money','Пополнение кошелька настоящими деньгами'],
 ['Connection to accounting programs','Связь с бухгалтерскими программами']
 ]
+const secret=[
+[['You cannot fake a bill','Подделать счёт нельзя'],['Both sides signed it. Change the amount, and it is refused.','Под ним подписи обоих. Поменял сумму, получил отказ.']],
+[['You cannot wipe out your debt','Стереть свой долг нельзя'],['Only the one who waits for the money can forgive it.','Простить его может только тот, кто ждёт денег.']],
+[['You cannot use a bill twice','Погасить счёт дважды нельзя'],['It is closed, and everybody can see that.','Он уже закрыт, и это видно всем.']]
+]
 function drawGroup(){
+  $('secret').innerHTML=secret.map(([head,body])=>card(tr(...head),tr(...body))).join('')
   let n=0
   $('phases').innerHTML=phases.map(({when,picture,steps})=>'<article><b class="when">'+tr(...when)+'</b><svg viewBox="0 0 360 204" aria-hidden="true">'+picture()+'</svg><ol>'+
     steps.map(([head,body])=>'<li><i>'+ ++n+'</i><div><h3>'+tr(...head)+'</h3><p>'+tr(...body)+'</p></div></li>').join('')+'</ol></article>').join('')
