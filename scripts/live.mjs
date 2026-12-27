@@ -73,6 +73,16 @@ export class Testnet {
     }))
   }
 
+  /** An address of the visitor that this network has not seen yet gets free test money. */
+  async awaken(address) {
+    const known = await this.server.getAccount(address).then(() => true, () => false)
+    if (known) return
+    await patient(async () => {
+      await this.server.fundAddress(address).catch(error => { if (!/already funded/.test(error?.message)) throw error })
+      await this.server.getAccount(address)
+    })
+  }
+
   build(account, ...operations) {
     const builder = new TransactionBuilder(account, { fee: '10000', networkPassphrase: this.deployment.passphrase })
     for (const operation of operations) builder.addOperation(operation)
@@ -91,9 +101,26 @@ export class Testnet {
     return rpc.assembleTransaction(tx, await this.simulate(tx)).build()
   }
 
+  /**
+   * Signs with a key of this page, or asks the visitor's wallet. A wallet's
+   * answer is accepted only if it is this very transaction, signed by its address.
+   */
+  async signed(key, tx) {
+    if (!key.approve) {
+      tx.sign(key)
+      return tx
+    }
+    const answer = TransactionBuilder.fromXDR(await key.approve(tx.toXDR()), this.deployment.passphrase)
+    const owner = Keypair.fromPublicKey(key.publicKey())
+    if (hex(answer.hash()) !== hex(tx.hash()) || !answer.signatures.some(s => owner.verify(tx.hash(), s.signature))) {
+      throw Object.assign(Error('The wallet signed something else'), { wallet: 'other' })
+    }
+    return answer
+  }
+
   /** Signs, sends and waits. Returns the network's answer, successful or not. */
-  async send(key, tx) {
-    tx.sign(key)
+  async send(key, unsigned) {
+    const tx = await this.signed(key, unsigned)
     const hash = hex(tx.hash())
     let sent
     for (let attempt = 1; attempt <= 6; attempt++) {
@@ -147,7 +174,8 @@ export class Testnet {
     const call = auth => Operation.invokeContractFunction({ contract, function: name, args, ...(auth && { auth }) })
     // A copy of the account, so that asking does not use up a sequence number.
     const draft = await this.simulate(this.build(copy(account), call()))
-    const until = draft.latestLedger + 60
+    // Five minutes, or half an hour when somebody has to read a wallet first.
+    const until = draft.latestLedger + (payer.approve ? 360 : 60)
     const byAddress = Object.fromEntries(firms.map(f => [f.publicKey(), f]))
     const signed = await Promise.all((draft.result.auth ?? []).map(entry =>
       authorizeEntry(entry, byAddress[inspectAuthEntry(entry).address], until, this.deployment.passphrase)))
@@ -212,14 +240,14 @@ export class Testnet {
     return { asset, id: asset.contractId(this.deployment.passphrase) }
   }
 
-  /** Creates the demo dollar, lets every firm hold it and gives firm i `cash[i]`. */
+  /** Creates the demo dollar, lets every firm of this page hold it and gives firm i `cash[i]`. A wallet has said yes before. */
   async issue(issuer, asset, firms, cash) {
     const account = await patient(() => this.server.getAccount(issuer.publicKey()))
     await this.must(issuer, await this.prepare(account, Operation.createStellarAssetContract({ asset })))
     const tx = this.build(account,
-      ...firms.map(f => Operation.changeTrust({ asset, source: f.publicKey() })),
+      ...firms.filter(f => !f.approve).map(f => Operation.changeTrust({ asset, source: f.publicKey() })),
       ...firms.flatMap((f, i) => cash[i] ? Operation.payment({ asset, amount: String(cash[i]), destination: f.publicKey() }) : []))
-    tx.sign(...firms)
+    tx.sign(...firms.filter(f => !f.approve))
     await this.must(issuer, tx)
   }
 
@@ -236,25 +264,35 @@ const map = entries => xdr.ScVal.scvMap(entries.map(([key, val]) => new xdr.ScMa
 /**
  * The whole story for one visitor. `onStep(name, data)` is called as each step
  * finishes: accounts, opened, netted, paid, even, refused. Whole dollars.
+ *
+ * With a `wallet` the visitor is Anna: { publicKey(), approve(xdr) }. She signs
+ * three transactions: to hold the demo dollar, to confirm the bills, to pay.
+ * The page plays everybody else.
  */
-export async function liveRound(deployment, onStep = () => {}) {
+export async function liveRound(deployment, onStep = () => {}, wallet = null) {
   const started = Date.now()
   const net = new Testnet(deployment)
   const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
   const whole = amounts => amounts.map(x => Number(x / UNIT))
 
   // The payer sends the shared transactions. It is none of the three firms.
-  const [payer, issuer, ...firms] = await net.accounts(5)
+  const [[payer, issuer, ...others]] = await Promise.all([net.accounts(wallet ? 4 : 5), wallet && net.awaken(wallet.publicKey())])
+  const firms = wallet ? [wallet, ...others] : others
   const account = await patient(() => net.server.getAccount(payer.publicKey()))
   step('accounts', { firms: firms.map(f => f.publicKey()), account: net.accountLink(firms[0].publicKey()) })
 
-  // Anna's $30 are prepared in the background, they are needed at the end.
   const dollar = net.dollar(issuer)
+  let hers = null
+  if (wallet) {
+    hers = await patient(() => net.server.getAccount(wallet.publicKey()))
+    await net.must(wallet, net.build(hers, Operation.changeTrust({ asset: dollar.asset, limit: '1000' })))
+  }
+  // Anna's $30 are prepared in the background, they are needed at the end.
   const cash = net.issue(issuer, dollar.asset, firms, [30]).then(() => null, error => error)
 
   const amounts = [1000n, 980n, 970n]
   const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
-  const { hash, ids } = await net.open(payer, account, firms,
+  const { hash, ids } = await net.open(wallet ?? payer, hers ?? account, firms,
     amounts.map((amount, i) => ({ debtor: i, creditor: (i + 1) % 3, amount: amount * UNIT, due })), dollar.id)
   step('opened', { tx: net.link(hash), ids, open: amounts.map(Number) })
 

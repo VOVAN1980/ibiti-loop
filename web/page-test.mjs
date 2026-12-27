@@ -6,13 +6,13 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 const html=readFileSync(new URL('index.html',import.meta.url),'utf8'),script=/<script>([\s\S]*)<\/script>/.exec(html)[1]
 const ids=new Set([...html.matchAll(/ id="(\w+)"/g)].map(m=>m[1]))
-function open(language='#en'){
+function open(language='#en',search=''){
   const elements={}
   const element=()=>({innerHTML:'',textContent:'',hidden:false,dataset:{},classList:{toggle(){}},attributes:{},firstChild:{append(){}},
     setAttribute(k,v){this.attributes[k]=v},getAttribute(k){return this.attributes[k]??'M0 0'},scrollIntoView(){},focus(){},beginElement(){},append(){},
     getBoundingClientRect:()=>({top:0,bottom:100}),querySelector:()=>element()})
   const $=id=>{assert(ids.has(id)||/^why\d$/.test(id),'no element #'+id);return elements[id]??=element()}
-  const world={$,location:{hash:language},navigator:{languages:['en']},innerWidth:1200,innerHeight:900,history:{replaceState(){}},setTimeout,clearTimeout,console,
+  const world={$,location:{hash:language,search},navigator:{languages:['en']},innerWidth:1200,innerHeight:900,history:{replaceState(){}},setTimeout,clearTimeout,console,
     matchMedia:()=>({matches:true}),IntersectionObserver:class{observe(){}},
     document:{documentElement:{},head:{append(){}},getElementById:$,createElementNS:element,querySelector:element,querySelectorAll:()=>[]}}
   world.window=world
@@ -46,6 +46,30 @@ test('seven people, a long table, a table that cannot be read',()=>{
   p.paste(0,'a,b,3\nb,a,3')
   assert.match(p.$('ownNote').innerHTML,/exactly three columns/)
   assert.equal(p.own.rows.length,8)
+})
+test('a wallet: every question is shown, and every reason to stop has its words',async()=>{
+  assert.equal(open().$('wallet').hidden,true)
+  const p=open('#en','?wallet'),tx='https://stellar.expert/explorer/testnet/tx/'+'b'.repeat(64)
+  assert.equal(p.$('wallet').hidden,false)
+  p.$('wallet').onclick()
+  assert.equal(p.$('walletInfo').hidden,false)
+  const seen=[]
+  p.IBITILive={anna:async(step,ask)=>{
+    for(const n of [1,2,3,4]){ask(n);seen.push(p.$('ask').innerHTML);ask(0);assert.equal(p.$('ask').hidden,true)}
+    step('accounts',{seconds:1});step('opened',{tx,open:[1000,980,970],seconds:2});step('netted',{tx,open:[30,10,0],seconds:3});step('paid',{tx,seconds:4});step('even',{tx,open:[0,0,0],seconds:5});step('refused',{tx,code:5,seconds:6})
+  }}
+  await p.$('connect').onclick()
+  assert.equal(p.run.state,'done')
+  assert.match(seen.join(),/your address.*1 of 3.*2 of 3.*3 of 3/)
+  assert.match(p.$('people').innerHTML,/Anna = you/)
+  for(const [reason,words] of Object.entries({missing:/cannot find/,declined:/You said no/,network:/not on the test network/,account:/Another account/,other:/did not use it/,failed:/reported an error/})){
+    p.IBITILive.anna=async()=>{throw Object.assign(Error('x'),{wallet:reason})}
+    await p.$('connect').onclick()
+    assert.match(p.$('problem').textContent,words)
+  }
+  p.IBITILive.run=async()=>{throw Error('down')}
+  await p.$('live').onclick()
+  assert.match(p.$('problem').textContent,/did not answer/)
 })
 test('a name is only text',()=>{
   const p=open()
