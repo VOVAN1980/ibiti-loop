@@ -28,7 +28,7 @@ h1{font-size:clamp(29px,3.5vw,43px);line-height:1.12;letter-spacing:-1.4px;font-
 .scene svg{width:100%;max-height:480px;margin:18px auto 0;flex:1}
 .scene text{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle;fill:var(--ink)}
 .scene .name{font-size:20px;font-weight:700}
-.scene .purse{font-size:18px;fill:#4d5b73}
+.scene .purse{font-size:18px;fill:#4d5b73}.scene .has{font-weight:700;fill:var(--ink)}
 .bills rect{fill:#fff;stroke:var(--amber);stroke-width:3}
 .bills text{font-size:25px;font-weight:750}
 .bills .less rect,.bills .done rect{fill:#e2fbf2;stroke:#159574}
@@ -67,8 +67,8 @@ h2{font-size:clamp(23px,2.5vw,30px);line-height:1.2;letter-spacing:-.6px;font-we
 .next:hover{background:#1c3152}
 .under{font-size:18px;color:var(--gray);margin:8px 0 16px;max-width:46em}
 .form fieldset{border:0;margin:0;padding:0;min-width:0}
-.bill{display:grid;grid-template-columns:1fr 14px 1fr 84px 34px;gap:6px;align-items:center;margin-top:7px}
-.bill.head{grid-template-columns:1fr 14px 1fr 84px 34px;font-size:14px;color:#cdd8f0;margin:0}
+.bill{display:grid;grid-template-columns:1fr 14px 1fr 98px 32px;gap:6px;align-items:center;margin-top:7px}
+.bill.head{grid-template-columns:1fr 14px 1fr 98px 32px;font-size:14px;color:#cdd8f0;margin:0}
 .bill.head span:nth-child(2){grid-column:3}
 .bill i{font-style:normal;color:var(--amber);font-weight:800;text-align:center}
 .bill input{font:inherit;font-size:16px;font-weight:600;width:100%;min-width:0;min-height:44px;padding:6px 9px;border-radius:9px;border:2px solid #40547f;background:#fff;color:var(--ink)}
@@ -81,7 +81,11 @@ h2{font-size:clamp(23px,2.5vw,30px);line-height:1.2;letter-spacing:-.6px;font-we
 .formLinks{display:flex;gap:22px;margin-top:6px}
 .formLinks button{color:var(--mint);font-weight:650;min-height:44px}.formLinks button:disabled{opacity:.45}#ownReset{color:#cdd8f0}
 fieldset:disabled{opacity:.75}
+#ownShort{display:none;margin-top:10px;font-size:17px}#ownShort b{white-space:nowrap;color:var(--mint)}#ownShort s{color:#ffc36b;text-decoration-thickness:2px}#ownShort:empty{display:none!important}
+.note .tell{color:#ffd28a;font-weight:650;margin-bottom:4px}
+.bill input::-webkit-calendar-picker-indicator{display:none!important}
 #ownPicture .who{font-size:21px;font-weight:700;stroke:#fff;stroke-width:6px;paint-order:stroke}
+#ownPicture .ghost{font-size:38px;font-weight:700;fill:#9aa7bf}
 #ownPicture .letter{font-size:32px;font-weight:800;fill:#fff}
 .bills .idle rect{stroke:#9aa7bf}.bills .idle text{fill:#4d5b73}
 .way.idle{stroke:#9aa7bf;marker-end:url(#gray)}
@@ -154,10 +158,12 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:
 @keyframes does2{0%,82%{opacity:0}87%,100%{opacity:1}}
 .steps .busy b{animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
 .bills .less,.bills .done{animation:pop .5s ease-out}@keyframes pop{0%{opacity:0}100%{opacity:1}}
+#ownPicture .bills g{animation:none}#ownPicture .bills .fresh{animation:pop .5s ease-out}
 }
-@media(max-width:1100px){.bill,.bill.head{grid-template-columns:1fr 1fr 72px 28px;gap:4px}.bill i{display:none}.bill.head span:nth-child(2){grid-column:2}.bill input{padding:6px;font-size:15.5px}.bill .money input{padding-left:18px}.bill .money:before{left:7px}}
+@media(max-width:1100px){.bill,.bill.head{grid-template-columns:1fr 1fr 72px 28px;gap:4px}.bill i{display:none}.bill.head span:nth-child(2){grid-column:2}.bill input{padding:5px;font-size:15px;letter-spacing:-.3px}.bill .money input{padding-left:18px}.bill .money:before{left:7px}}
 @media(max-width:1020px){.cards.four{grid-template-columns:1fr 1fr}}
 @media(max-width:899px){
+#ownShort{display:block}
 .stage,.how{grid-template-columns:1fr}.how{gap:28px}
 .hero{grid-template-columns:1fr;gap:12px;margin:18px 0 14px}.film{justify-self:start;border-radius:12px;box-shadow:none}.film img{display:none}.film span{font-size:16px;padding:10px 16px}
 .thirty{grid-template-columns:1fr}
@@ -169,3 +175,14 @@ body{font-size:16px}.cards.four,.cards.three{grid-template-columns:1fr}
 .form{order:-1}#ownPicture .who{font-size:25px}#ownPicture .bills text{font-size:26px}#ownResult{padding:4px 14px 18px}#datesPicture .say text{font-size:23px}#datesPicture .when text{font-size:21px}.under{font-size:16px}
 .hero p{font-size:16px;margin-top:8px}.caption{font-size:16.5px;padding:4px 14px 14px;min-height:0}.stage{gap:12px}
 }
+
+.slip{max-width:760px;margin:34px auto;padding:34px 36px}
+.slip h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.8px;margin:18px 0 20px}
+.stampBig{display:inline-block;font-size:29px;font-weight:850;letter-spacing:.5px;border:4px solid;border-radius:12px;padding:5px 18px}
+.stampBig.yes{color:var(--green);background:#e2fbf2}.stampBig.no{color:#c22f22;transform:rotate(-2deg)}.stampBig.wait{color:var(--gray);border-style:dashed}
+.slip dl{margin:0;border-top:1px solid var(--line)}
+.slip dl div{display:grid;grid-template-columns:210px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.slip dt{color:var(--gray)}.slip dd{margin:0;font-weight:600;overflow-wrap:anywhere}.slip small{color:var(--gray);font-weight:500}.slip code{font-size:14px;font-weight:500}
+.slip .else{margin-top:16px;font-size:16px;color:var(--gray)}.slip .primary{padding:14px 26px}
+a.brand{color:inherit;text-decoration:none}
+@media(max-width:640px){.slip{padding:22px 18px;margin:18px auto}.slip dl div{grid-template-columns:1fr;gap:1px}}

@@ -6,7 +6,7 @@ Source of truth: `contracts/loop/src/lib.rs`, `contracts/loop/src/types.rs`.
 |---|---|
 | Contract | `CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH` |
 | Sign-up helper | `CDMU3MYWW7WB4PHPTLCLQ6DZCGQOO6QTVQFS3GSWPM6O4KKTHIKFFRVE`, `contracts/round` |
-| Finishing helper | `CCXFRQUFBT23R75F33H7ATZKJWY6GY2HIFJJDP53MTN7OKORVL4QDCNJ`, `contracts/finish` |
+| Finishing helper | `CAOQZOQDNNCS2LO6IMHNUGSM7PLMYYHX3AWMMR3Z5FOIROUTJBLLZ7EJ`, `contracts/finish` |
 | Network | Testnet, RPC `https://soroban-testnet.stellar.org` |
 | Machine-readable | `deployments/testnet.json`, `deployments/runs/*.json` |
 
@@ -55,10 +55,11 @@ ones not yet due, and netting is final. Two safe habits follow:
   calls `revoke`, then `lift_dispute`; the creditor calls `write_off`; then the
   debtor calls `allow` again.
 
-Helper `finish(registry, loops: Vec<Vec<BytesN<32>>>, payments: Vec<Payment>)`,
-`Payment { debtor, id, amount }`: calls `settle_batch(loops)`, then `pay` for every
-payment in the given order, all or nothing. Every debtor who pays signs once, for
-the whole call. `loops` may be empty. It keeps nothing and has no rights of its own.
+Helper `finish(registry, loops: Vec<Netting>, payments: Vec<Payment>)`,
+`Netting { ids, amount }`, `Payment { debtor, id, amount }`: calls `settle_batch`,
+then `pay` for every payment in the given order, all or nothing. Every debtor who
+pays signs once, for the whole call. If a loop would take off another amount than
+the signed one, the call fails with error 1, AmountChanged. `loops` may be empty. It keeps nothing and has no rights of its own.
 `ownRest` in `web/own.js` puts the payments in an order in which the cash suffices.
 
 ## 3. Maturity rule
@@ -125,7 +126,7 @@ of all four. 74,837 is the mathematical maximum for `network30` without creating
 Its due dates were moved back 20 days for the run, so that all were due.
 CPU is what the transaction reserved. The networks of 30 are synthetic.
 
-Evidence in `deployments/runs/cafe.json`:
+Evidence in `deployments/runs/`, in `cafe.json` where no other file is named:
 
 - netting: `settled.tx`. Its only event is `netted`, there is no transfer
 - altered amount, $1,100 instead of $1,000, signed by the debtor and refused by
@@ -138,7 +139,7 @@ Evidence in `deployments/runs/cafe.json`:
 - circles and leftovers in one transaction, $1,260 to $0 with $120 of cash:
   `deployments/runs/group.json`
 
-The two refusals are failed transactions on the ledger, so anyone can open them.
+The three refusals are failed transactions on the ledger, so anyone can open them.
 
 `node scripts/testnet.mjs` followed by `cafe`, `ring30`, `batch30` or `network30`
 repeats a run, after `npm --prefix scripts install`. Stellar resets Testnet from

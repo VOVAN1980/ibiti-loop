@@ -4,28 +4,28 @@ const $=id=>document.getElementById(id)
 // #ru or #en in the address decides, otherwise what the browser's list names first.
 let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.languages.find(l=>/^(ru|en)/i.test(l))??'en')
 const tr=(a,b)=>ru?b:a
-const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US')
+const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})
 const text={
 code:['Code','Код'],
 title:['Everyone owes someone. Nobody can pay first.','Все друг другу должны. Первым заплатить не может никто.'],
-intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> <strong>IBITI Loop</strong> takes the same amount off all three bills at once. Almost all the debt is gone, and no money had to move. Press the button and watch.','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных ничего.</strong> <strong>IBITI Loop</strong> снимает одну и ту же сумму со всех трёх счетов сразу. Почти весь долг исчезает, и ни один доллар не пришлось двигать. Нажмите кнопку и смотрите.'],
+intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> <strong>IBITI Loop</strong> takes the same amount off all three bills at once. Almost all the debt is gone, and no money had to move. Press the button and watch.','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных ничего.</strong> <strong>IBITI Loop</strong> снимает одну и ту же сумму со всех трёх счетов сразу. Почти весь долг исчезает, и никому не пришлось переводить деньги. Нажмите кнопку и смотрите.'],
 film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
 howTitle:['How can a debt just disappear?','Как долг может просто исчезнуть?'],
 how1:['1. The same $970 is in every bill. Out it goes!','1. В каждом счёте одни и те же $970. Убираем!'],
 how2:['2. Anna’s $30 pay for all that is left','2. Весь остаток закрывают $30 Анны'],
 how3:['Everybody is even. Nobody wins, nobody loses.','Все в расчёте. Никто не выиграл и не потерял.'],
 ownTitle:['Now you: type in your own bills','Теперь вы: впишите свои счета'],
-ownLead:['Change any name or amount, or start again from zero. Invented names are fine. The program finds the circles by itself. Bills in Excel? Copy the three columns and paste them into the first box.','Меняйте любые имена и суммы или начните с нуля. Имена можно выдумать. Круги программа найдёт сама. Счета в Excel? Скопируйте три столбца и вставьте в первое окошко.'],
+ownLead:['Change any name or amount, or start again from zero. Invented names are fine. The program finds the circles by itself. Bills in Excel? Copy three columns (who, to whom, how much) and paste them into the first box.','Меняйте любые имена и суммы или начните с нуля. Имена можно выдумать. Круги программа найдёт сама. Счета в Excel? Скопируйте три столбца (кто, кому, сколько) и вставьте в первое окошко.'],
 ownFrom:['Who owes','Кто должен'],
 ownTo:['To whom','Кому'],
 ownSum:['How much','Сколько'],
 datesTitle:['“We are even!” Not so fast.','«Мы в расчёте!» Не так быстро.'],
-datesLead:['John owes Jessica $500 <strong>today</strong>. She owes him $500 too, but only <strong>in half a year</strong>. Cancel both, and Jessica is left without the money she needs today. <strong>Our contract says no, unless she agrees herself.</strong> We read five similar projects. None has this rule in its contract.','Джон должен Джессике $500 <strong>сегодня</strong>. Она тоже должна ему $500, но только <strong>через полгода</strong>. Если всё зачеркнуть, Джессика останется без денег, которые нужны ей сегодня. <strong>Наш контракт говорит «нет», пока она сама не согласится.</strong> Мы прочитали пять похожих проектов. Ни у одного такого правила в контракте нет.'],
-whoTitle:['Who needs this, and what do they get?','Кому это нужно и что они получат?'],
-fact:['<strong>The idea works in real life.</strong> In Slovenia a state office clears such circles every month. In 2025 about 1,000 firms a month sent in their bills, and about €58 million of debt was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to groups that have no such office.<br>And it is not only Anna: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея уже работает.</strong> В Словении такие круги каждый месяц гасит государственная служба. В 2025 году около 1 000 фирм в месяц подавали свои счета, и погашено около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это группам, у которых такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
+datesLead:['John owes Jessica $500 <strong>today</strong>. She owes him $500 too, but only <strong>in half a year</strong>. Cancel both, and Jessica is left without the money she needs today. <strong>Our contract says no, unless she agrees herself.</strong> We read five similar projects. None has this rule in its contract.','Джон должен Джессике $500 <strong>сегодня</strong>. Она тоже должна ему $500, но только <strong>через полгода</strong>. Если всё зачеркнуть, Джессика останется без денег, которые нужны ей сегодня. <strong>Наш контракт говорит «нет», пока она сама не согласится.</strong> Мы изучили пять похожих проектов. Ни у одного такого правила в контракте нет.'],
+whoTitle:['Who needs this, and what do they get?','Кому это нужно и что это даёт?'],
+fact:['<strong>The idea works in real life.</strong> In Slovenia a state office clears such circles every month. In 2025 about 1,000 firms a month sent in their bills, and about €58 million of debt was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to groups that have no such office.<br>And it is not only Anna: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея уже работает.</strong> В Словении такие круги каждый месяц гасит государственная служба. В 2025 году около 1 000 фирм в месяц подавали свои счета, и погашено около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это группам, у которых такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
 why:['Three friends can sort this out on a napkin. Thirty strangers can’t. They need one shared notebook that nobody can change in secret. That is Stellar.','Три друга разберутся на салфетке. Тридцать незнакомцев нет. Им нужна одна общая тетрадь, в которой никто ничего не изменит тайком. Это и есть Stellar.'],
-thirty:['<strong>We tried it with 30 invented companies and 96 bills.</strong> They owed $139,528. After 4 transactions on the test network they owed $64,691. More than half was gone, and no money moved. Real life is less tidy: in a <a href="https://www.mdpi.com/1911-8074/13/12/295">study with real bills from Sardinia</a> the same idea cut the net debt between firms by about 25%.','<strong>Мы проверили это на 30 выдуманных компаниях и 96 счетах.</strong> Они были должны $139 528. После 4 операций в тестовой сети осталось $64 691. Больше половины исчезло, и деньги не двигались. В жизни скромнее: в <a href="https://www.mdpi.com/1911-8074/13/12/295">исследовании на настоящих счетах с Сардинии</a> та же идея уменьшила чистый долг между фирмами примерно на 25%.'],
+thirty:['<strong>We tried it with 30 invented companies and 96 bills.</strong> They owed $139,528. After 4 transactions on the test network they owed $64,691. More than half was gone, and no money moved. Real life is less tidy: in a <a href="https://www.mdpi.com/1911-8074/13/12/295">study with real bills from Sardinia</a> the same idea cut the net debt between firms by about 25%.','<strong>Мы проверили это на 30 выдуманных компаниях и 96 счетах.</strong> Они были должны $139 528. После 4 операций в тестовой сети осталось $64 691. Больше половины исчезло, и денег никто не переводил. В жизни скромнее: в <a href="https://www.mdpi.com/1911-8074/13/12/295">исследовании на настоящих счетах с Сардинии</a> та же идея уменьшила чистый долг между фирмами примерно на 25%.'],
 cheatTitle:['We tried to cheat. Stellar has the receipts.','Мы пробовали обмануть. Вот чеки в Stellar.'],
 honestTitle:['What it is not, yet','Чего здесь пока нет'],
 foot:['IBITI Labs · Built for Stellar Hacks: Full Orbit','IBITI Labs · Сделано для Stellar Hacks: Full Orbit']
@@ -47,21 +47,21 @@ even:{open:[0,0,0],cash:[0,20,10]},
 refused:{open:[0,0,0],cash:[0,20,10]}
 }
 const stepText={
-accounts:[['Anna, Jessica and John get accounts','Анна, Джессика и Джон получают счета в сети'],['Brand new, only for you. Free test money.','Совсем новые, только для вас. Бесплатные тестовые деньги.']],
+accounts:[['Anna, Jessica and John get accounts','Анна, Джессика и Джон получают адреса в сети Stellar'],['Brand new, only for you. Free test money.','Совсем новые, только для вас. Деньги тестовые, бесплатные.']],
 opened:[['They put in their bills. Each signs once','Они вносят свои счета. Каждый подписывает один раз'],['$1,000, $980 and $970.','$1 000, $980 и $970.']],
-netted:[['$970 comes off every bill, all at once','$970 снимаются со всех счетов сразу'],['Nobody had to pay first. No money moved.','Никому не пришлось платить первым. Деньги не двигались.']],
+netted:[['$970 comes off every bill, all at once','$970 снимаются со всех счетов сразу'],['Nobody had to pay first. No money moved.','Никому не пришлось платить первым. Денег никто не переводил.']],
 paid:[['Anna pays Jessica $30','Анна платит Джессике $30'],['It is all she has, and now it is enough.','Это всё, что у неё есть, и теперь этого хватает.']],
 even:[['Jessica pays John $10','Джессика платит Джону $10'],['The $10 come out of Anna’s $30. Everybody is even.','Она берёт их из тех $30, что дала Анна. Все в расчёте.']],
-refused:[['A cheat sends the same bills again','Обманщик отправляет те же счета ещё раз'],['Refused! These bills are already closed.','Отказано! Эти счета уже закрыты.']]
+refused:[['A cheat sends the same bills again','Обманщик отправляет те же счета ещё раз'],['Refused! These bills are already closed.','Отказано! Эти счета уже закрыты.'],['Will it work a second time?','Получится ли у него второй раз?']]
 }
 const captions={
 idle:['Anna has only $30. She can’t pay Jessica until John pays her. John waits for Jessica. And Jessica waits for Anna.','У Анны только $30. Она не может заплатить Джессике, пока ей не заплатит Джон. Джон ждёт Джессику. А Джессика ждёт Анну.'],
-accounts:['Three new accounts are ready on the Stellar test network.','Три новых счёта готовы в тестовой сети Stellar.'],
+accounts:['Three new accounts are ready on the Stellar test network.','Три новых адреса готовы в тестовой сети Stellar.'],
 opened:['All three bills are confirmed by both sides. Now look at the numbers…','Все три счёта подтвердили обе стороны. Теперь следите за цифрами…'],
 netted:['Gone! Anna owed $1,000. Now she owes $30, and she has $30.','Исчезло! Анна была должна $1 000. Теперь она должна $30, и $30 у неё есть.'],
 paid:['Anna paid. Now Jessica can pay John.','Анна заплатила. Теперь Джессика может заплатить Джону.'],
 even:['Everybody is even. $2,950 of debt was closed with only $30 of cash.','Все в расчёте. $2 950 долга закрыли, имея всего $30 наличными.'],
-refused:['Everybody is even, and the cheat got nothing.','Все в расчёте, а обманщик не получил ничего.']
+refused:['A cheat sent the same bills again. Stellar refused: they are already closed.','Обманщик отправил те же счета ещё раз. Stellar отказал: они уже закрыты.']
 }
 const who=[
 ['anna-happy',['Anna, who owes','Анна, которая должна'],['Her debt shrinks from $1,000 to $30, without a loan.','Её долг уменьшился с $1 000 до $30, без кредита.']],
@@ -70,14 +70,14 @@ const who=[
 ['stellar',['Stellar','Сеть Stellar'],['New everyday users: shops and workshops that settle their bills on its network.','Новых обычных пользователей: магазины и мастерские, которые закрывают счета в её сети.']]
 ]
 const why=[
-[['One yes is enough','Одного «да» хватает'],['Each firm allows clearing once and picks an end date. New bills are covered too, as soon as both sides confirm them. So nobody holds up the others.','Фирма один раз разрешает погашать круги и выбирает дату окончания. Новые счета тоже подходят, как только их подтвердят обе стороны. Поэтому никто не задерживает остальных.']],
+[['One yes is enough','Одного «да» хватает'],['Each firm allows clearing once and picks an end date. New bills are covered too, as soon as both sides confirm them. So nobody holds up the others.','Фирма один раз разрешает погашать круги и выбирает дату окончания. Это касается и новых счетов, как только их подтвердят обе стороны. Поэтому никто не задерживает остальных.']],
 [['No boss','Нет хозяина'],['The rules are a program on Stellar that nobody owns and nobody can change. It never holds anyone’s money.','Правила записаны в программе внутри Stellar. У неё нет владельца, изменить её нельзя, и чужих денег она не держит.']],
 [['Almost free','Почти бесплатно'],['Writing down Anna’s three bills cost 0.76 XLM, about 9 cents. Clearing the circle cost far less than one cent.','Записать три счёта стоило 0,76 XLM, около 9 центов. Погасить круг Анны стоило намного меньше одного цента.']]
 ]
 const honest=[
 ['It runs on the test network with test money. There is no security audit and there are no real customers yet.','Работает в тестовой сети с тестовыми деньгами. Аудита безопасности и настоящих клиентов пока нет.'],
 ['The story and the companies are invented. The transactions are real.','История и компании выдуманы. Операции настоящие.'],
-['Amounts and accounts are public on Stellar. The contract knows that both sides confirmed a bill, not that the goods arrived.','Суммы и счета в Stellar видны всем. Контракт знает, что счёт подтвердили обе стороны, но не знает, пришёл ли товар.']
+['Amounts and accounts are public on Stellar. The contract knows that both sides confirmed a bill, not that the goods arrived.','Суммы и адреса в Stellar видны всем. Контракт знает, что счёт подтвердили обе стороны, но не знает, пришёл ли товар.']
 ]
 const glyph={
 group:'<svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="28" fill="#d9f7ec"/><g fill="#159574"><circle cx="28" cy="19" r="7"/><circle cx="16" cy="25" r="5.5"/><circle cx="40" cy="25" r="5.5"/><path d="M16 43c0-9 5-14 12-14s12 5 12 14zM7 40c0-7 3-9.500 8-9.500-1.500 3-2 6-2 9.500zM49 40c0-7-3-9.500-8-9.500 1.500 3 2 6 2 9.500z"/></g></svg>',
@@ -87,19 +87,20 @@ const run={state:'idle',mode:'live',steps:{},seconds:0}
 let timer=0
 const last=()=>names.filter(n=>run.steps[n]).at(-1)
 function receipt(url,label){
-  if(!/^https:\/\/stellar\.expert\/explorer\/testnet\/(tx\/[a-f0-9]{64}|account\/G[A-Z2-7]{55})$/.test(url))throw Error('Unexpected explorer URL')
-  return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+  const id=/^https:\/\/stellar\.expert\/explorer\/testnet\/(?:tx\/([a-f0-9]{64})|account\/(G[A-Z2-7]{55}))$/.exec(url)
+  if(!id)throw Error('Unexpected explorer URL')
+  return '<a href="receipt.html#'+tr('en','ru')+'/'+(id[1]??id[2])+'" target="_blank" rel="noopener">'+label+' ↗</a>'
 }
 function drawScene(){
-  const step=last(),{open,cash}=after[step]??start,happy=names.indexOf(step)>=2,even=names.indexOf(step)>=4
-  $('people').innerHTML=people.map((p,i)=>'<g transform="translate('+p.x+' '+p.y+')"><circle r="62" fill="'+(happy?'#159574':'#f0a020')+'"/><image href="'+faces[p.key+(happy?'-happy':'-worry')]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="88" class="name">'+tr(...p.name)+'</text><text y="111" class="purse">'+tr(...p.job)+' · '+tr('has ','есть ')+money(cash[i])+'</text></g>').join('')
+  const step=run.shown??last(),{open,cash}=after[step]??start,happy=names.indexOf(step)>=2,even=names.indexOf(step)>=4
+  $('people').innerHTML=people.map((p,i)=>'<g transform="translate('+p.x+' '+p.y+')"><circle r="62" fill="'+(happy?'#159574':'#f0a020')+'"/><image href="'+faces[p.key+(happy?'-happy':'-worry')]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="88" class="name">'+tr(...p.name)+'</text><text y="110" class="purse">'+tr(...p.job)+'</text><text y="134" class="purse has">'+tr('has ','есть ')+money(cash[i])+'</text></g>').join('')
   $('bills').innerHTML=open.map((sum,i)=>{
     const done=!sum
     $('way'+i).setAttribute('class','way'+(done?' done':happy?' less':''))
     return '<g transform="translate('+billAt[i]+')" class="'+(done?'done':happy?'less':'')+'"><rect x="-56" y="-23" width="112" height="46" rx="14"/><text y="9">'+(done?'✓ ':'')+money(sum)+'</text></g>'
   }).join('')
   $('big').textContent=even?'$0':happy?'$2,910'.replace(',',ru?' ':','):money(2950)
-  $('small').textContent=even?tr('left to pay','осталось заплатить'):happy?tr('of debt gone','долга исчезло'):tr('of debt, all stuck','долга, и всё стоит')
+  $('small').textContent=even?tr('left to pay','осталось заплатить'):happy?tr('of debt gone','долга исчезло'):tr('of debt, all stuck','долга, и все ждут')
   $('big').setAttribute('class',happy?'good':'')
   $('caption').textContent=tr(...captions[step??'idle'])
   $('picture').textContent=people.map((p,i)=>tr(...p.name)+' → '+tr(...people[(i+1)%3].name)+' '+money(open[i])).join(', ')
@@ -108,8 +109,8 @@ function drawScene(){
 function stepList(names,texts,run){
   const next=names.find(n=>!run.steps[n])
   return names.map((name,i)=>{
-    const data=run.steps[name],[title,detail]=texts[name],no=name==='refused'
-    return '<li class="'+(data?'ready':run.state==='running'&&name===next?'busy':'')+(no?' cheat':'')+'"><b aria-hidden="true">'+(data?(no?'✕':'✓'):i+1)+'</b><div><strong>'+tr(...title)+'</strong><p>'+tr(...detail)+(data?.tx?' '+receipt(data.tx,tr('Receipt','Чек')):data?.account?' '+receipt(data.account,tr('The account','Счёт в сети')):'')+'</p></div></li>'
+    const data=run.steps[name],[title,detail,pending]=texts[name],no=name==='refused'
+    return '<li class="'+(data?'ready':run.state==='running'&&name===next?'busy':'')+(no?' cheat':'')+'"><b aria-hidden="true">'+(data?(no?'✕':'✓'):i+1)+'</b><div><strong>'+tr(...title)+'</strong><p>'+tr(...(data||!pending?detail:pending))+(data?.tx?' '+receipt(data.tx,tr('Receipt','Чек')):data?.account?' '+receipt(data.account,tr('The address','Адрес в сети')):'')+'</p></div></li>'
   }).join('')
 }
 const silent=['The test network did not answer. Please press again. ','Тестовая сеть не ответила. Нажмите ещё раз. ']
@@ -118,7 +119,7 @@ function drawSteps(){
   $('playTitle').textContent=ended?tr('Everybody is even!','Все в расчёте!'):busy?(run.mode==='live'?tr('Happening right now','Происходит прямо сейчас'):tr('Our recorded run','Наш записанный запуск')):tr('Help Anna. Press the button.','Помогите Анне. Нажмите кнопку.')
   $('live').disabled=busy
   $('live').textContent=busy?(run.mode==='live'?tr('Running on Stellar…','Идёт в сети Stellar…'):tr('Playing…','Показываем…')):run.steps.netted&&run.mode==='live'?tr('Run it again','Запустить ещё раз'):tr('Run it live on Stellar','Запустить вживую в Stellar')
-  $('note').innerHTML=ended?(run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: Stellar shows <b>Successful</b>. The last one says <b>Failed</b>, because the cheat was refused. Do not count the last seven zeros there: 9700000000 means $970.','Откройте любой чек: Stellar пишет <b>Successful</b> (успешно). На последнем <b>Failed</b> (отклонено), потому что обман не прошёл. Последние семь нулей в суммах там не считайте: 9700000000 это $970.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
+  $('note').innerHTML=ended?(run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: it asks Stellar itself. The last one says <b>Refused</b>, because the cheat did not get through.','Откройте любой чек: он спрашивает саму сеть Stellar. На последнем написано <b>Отказано</b>, потому что обман не прошёл.'):busy&&run.mode!=='live'?tr('A recording, about 15 seconds. Its receipts are real.','Это запись, около 15 секунд. Чеки в ней настоящие.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
   $('steps').innerHTML=stepList(names,stepText,run)
   $('problem').hidden=run.state!=='failed'
   $('problem').textContent=tr('The test network did not answer. Please press again, or watch our recorded run below: its receipts are real too. ','Тестовая сеть не ответила. Нажмите ещё раз или посмотрите нашу запись ниже: её чеки тоже настоящие. ')+(run.error??'')
@@ -139,6 +140,7 @@ function drawChain(){
     places.map(([x,i,does])=>'<g transform="translate('+x+' 88)"><circle r="60" fill="#159574"/><image href="'+faces[people[i].key+'-happy']+'" x="-56" y="-56" width="112" height="112" clip-path="url(#round)"/><text y="90" class="name">'+tr(...people[i].name)+'</text><g class="does does'+i+'"><rect x="-86" y="106" width="172" height="44" rx="14"/><text y="136">'+does+'</text></g></g>').join('')+
     '<g transform="translate(197 52)">'+note(30,'class="go30"')+'</g><g transform="translate(320 88)">'+note(20,'class="go20"')+'</g><g transform="translate(433 52)">'+note(10,'class="go10"')+'</g>'
 }
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 /** A banknote travels along `path` inside `box`. */
 function travel(box,path,sum,ms){
   box.innerHTML=note(sum)
@@ -149,14 +151,14 @@ function travel(box,path,sum,ms){
 }
 /** The same along an arrow of the big picture. */
 function fly(sum,way){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(still())return
   travel($('flying'),$('way'+way).getAttribute('d'),sum,1800)
   clearTimeout(fly.timer)
   fly.timer=setTimeout(()=>{$('flying').innerHTML=''},2100)
 }
 /** $970 leaves each of the three bills. */
 function cut(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(still())return
   $('flying').innerHTML=billAt.map(([x,y],i)=>'<g transform="translate('+x+' '+(i===1?y+96:y)+')"><text class="minus">−$970</text></g>').join('')
   clearTimeout(fly.timer)
   fly.timer=setTimeout(()=>{$('flying').innerHTML=''},2100)
@@ -164,6 +166,7 @@ function cut(){
 const card=(head,body,extra='')=>'<article>'+extra+'<h3>'+head+'</h3><p>'+body+'</p></article>'
 function render(){
   document.documentElement.lang=ru?'ru':'en'
+  document.title='IBITI Loop · '+tr(...text.title)
   document.querySelectorAll('[data-t]').forEach(n=>n.innerHTML=tr(...text[n.dataset.t]))
   $('locale').textContent=ru?'English':'Русский'
   $('bars').innerHTML=[1000,980,970].map((sum,i)=>'<div class="bar3"><span>'+[tr('Anna owes Jessica','Анна должна Джессике'),tr('Jessica owes John','Джессика должна Джону'),tr('John owes Anna','Джон должен Анне')][i]+' <b>'+money(sum)+'</b></span><div><i><s>$970</s></i><em'+(sum>970?'':' class="zero"')+'>'+(sum>970?money(sum-970):'✓ $0')+'</em></div></div>').join('')
@@ -178,7 +181,7 @@ function render(){
     [['My money today for a debt in half a year','Мои деньги сегодня за долг через полгода'],['Nobody may use my money early, unless I said yes. You can try it above.','Никто не возьмёт мои деньги раньше срока, пока я не сказал «да». Это можно попробовать выше.'],proof.early]
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
-  $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://stellar.expert/explorer/testnet/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
+  $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://testnet.steexp.com/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
   drawScene();drawSteps();drawOwn(true);drawDates()
 }
 function loadLive(){
@@ -197,16 +200,29 @@ function arrive(name,data){
   if(name==='refused'&&data.code!==5)throw Error('Unexpected rejection code '+data.code)
   run.steps[name]=data
   run.seconds=Math.round(data.seconds??0)
+  clearTimeout(arrive.timer)
+  run.shown=undefined
+  const flight={paid:[30,0,'netted'],even:[10,1,'paid']}[name]
+  if(flight&&!still()){
+    // The picture changes when the banknote arrives, not before.
+    run.shown=flight[2]
+    arrive.timer=setTimeout(()=>{run.shown=undefined;drawScene()},1850)
+  }
   drawScene();drawSteps()
   if(name==='netted')cut()
-  if(name==='paid')fly(30,0)
-  if(name==='even')fly(10,1)
+  if(flight)fly(flight[0],flight[1])
 }
 function begin(mode){
   clearTimeout(timer)
-  Object.assign(run,{state:'running',mode,steps:{},error:''})
+  clearTimeout(arrive.timer)
+  Object.assign(run,{state:'running',mode,steps:{},shown:undefined,error:''})
   drawScene();drawSteps()
-  if(innerWidth<900)document.querySelector('.scene').scrollIntoView({block:'start',behavior:'smooth'})
+  inView(document.querySelector('.scene'))
+}
+/** Scrolls only if the picture is not completely on the screen. */
+function inView(scene){
+  const {top,bottom}=scene.getBoundingClientRect()
+  if(top<0||bottom>innerHeight)scene.scrollIntoView({block:'start',behavior:'smooth'})
 }
 function end(state,error=''){
   Object.assign(run,{state,error})

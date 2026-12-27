@@ -36,6 +36,11 @@ page('index.html','story.html','story.css',
   data({liveVersion:createHash('sha256').update(read('live.js')).digest('hex').slice(0,8),faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx}}),read('solver.js'),read('own.js'),read('story.js'),read('play.js'))
 fs.writeFileSync('index.html',read('index.html').replace('art:film',()=>portrait('film')))
 
+// receipt.html: one transaction in plain words, read from Stellar by the visitor's browser.
+const deployment=JSON.parse(read('../deployments/testnet.json'))
+page('receipt.html','receipt.template.html','story.css',
+  data({contracts:{'IBITI Loop':deployment.contract,'IBITI Round':deployment.round,'IBITI Finish':deployment.finish}}),read('receipt.js'))
+
 // network.html: thirty companies, for those who want the numbers.
 page('network.html','template.html','style.css',read('engine.js'),read('solver.js'),
   data({examples,networkData:{before,seed,now},native,ledger}),read('network-ui.js'),read('ui.js'))

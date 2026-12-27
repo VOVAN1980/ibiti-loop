@@ -81,7 +81,7 @@ h2 i{color:var(--blue)}
 .linklike,a{color:#1447cc;text-underline-offset:3px}
 .linklike{font-size:14px;text-decoration:underline}
 #explain{overflow-wrap:anywhere}
-@media(max-width:540px){#shape button{padding:7px 8px}#dataLabel{padding:10px;font-size:12px}#fullRing text{font-size:17px}}
+@media(max-width:540px){#shape{flex-wrap:wrap;flex:1 1 100%;max-width:100%}#shape button{padding:9px 8px;flex:1 1 auto}#dataLabel{padding:10px;font-size:12px}#fullRing text{font-size:17px}}
 .review{margin-top:20px}
 .ledger{padding:0 25px;flex-wrap:wrap}
 #export{color:var(--blue)}

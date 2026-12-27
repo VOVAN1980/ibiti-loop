@@ -42,13 +42,18 @@ function showSource(){
  const run=activeProof(),proof=$('proof')
  const i=run.batches?.findIndex(b=>part<b.end)
  proof.hidden=false
- proof.href=run.batches?run.batches[i].tx:run.tx
+ proof.href=receiptUrl(run.batches?run.batches[i].tx:run.tx)
  proof.textContent=run.batches?tr('See transaction ','Операция ')+(i+1)+tr(' of ',' из ')+run.batches.length+tr(' on Stellar',' в Stellar')+' ↗':tr('See the transaction on Stellar ↗','Операция в Stellar ↗')
- $('dataLabel').innerHTML=tr('Real transactions on the Stellar test network. Fee: ','Настоящие операции в тестовой сети Stellar. Комиссия: ')+run.feeXlm+' XLM'+
+ $('dataLabel').innerHTML=tr('Real transactions on the Stellar test network. Fee: ','Настоящие операции в тестовой сети Stellar. Комиссия: ')+Number(run.feeXlm).toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:4})+' XLM'+
    (run.batches?'<br>'+run.batches.map(b=>txAnchor(b.tx,tr('Circles ','Круги ')+(b.end-b.loops+1)+'–'+b.end)).join(' · '):'')
  $('footText').textContent=tr('Invented companies and test money. This page shows a recording and sends nothing.','Выдуманные компании и тестовые деньги. Страница показывает запись и ничего не отправляет.')
 }
+/** Our receipt page asks Stellar itself and links to other explorers. */
+function receiptUrl(url){
+ const id=/^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/([a-f0-9]{64})$/.exec(url)
+ if(!id)throw Error('Unexpected explorer URL')
+ return 'receipt.html#'+tr('en','ru')+'/'+id[1]
+}
 function txAnchor(url,caption){
- if(!/^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/[a-f0-9]{64}$/.test(url))throw Error('Unexpected explorer URL')
- return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+caption+' ↗</a>'
+ return '<a href="'+receiptUrl(url)+'" target="_blank" rel="noopener">'+caption+' ↗</a>'
 }

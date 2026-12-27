@@ -1,25 +1,36 @@
 // The visitor's own bills: reads the form, finds the circles, and when there is
 // none, says which bill would close one. No page and no network in here.
-const OWN={people:6,bills:8,sum:999999}
+// Amounts are whole cents.
+const OWN={people:6,bills:8,sum:99999999}
+const OWN_CURRENCY=/[$€£₽₴₸¥]|(?:usd|eur|gbp|rub|uah|chf|pln|zł|руб|грн)\.?/gi
+/** An amount as people write it: 1200, 1,200, 1.200, 1 200.50, 12,50 €. NaN for everything else. */
+function ownSum(text){
+  const s=String(text??'').replace(OWN_CURRENCY,'').replace(/[\s'’]+/g,' ').trim()
+  const m=/^(\d+|[1-9]\d{0,2}(?: \d{3})+|[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d{0,2}(?:\.\d{3})+)(?:([.,])(\d{1,2}))?$/.exec(s)
+  if(!m||(m[2]&&m[1].includes(m[2])))return NaN
+  const cents=Number(m[1].replace(/\D/g,''))*100+Number((m[3]??'').padEnd(2,'0'))
+  return cents>0&&cents<=OWN.sum?cents:NaN
+}
+const ownClean=s=>String(s??'').trim().replace(/\s+/g,' ')
+const ownEmpty=r=>!ownClean(r.from)&&!ownClean(r.to)&&!ownClean(r.sum)
 /** `rows`: [{from,to,sum}] as typed. The same name in other letters is the same person. */
 function ownPlan(rows){
   const names=[],bills=[],bad={}
-  const clean=s=>String(s??'').trim().replace(/\s+/g,' ')
   const person=name=>{
     const i=names.findIndex(n=>n.toLowerCase()===name.toLowerCase())
     return i<0?names.push(name)-1:i
   }
   rows.forEach((row,i)=>{
-    const from=clean(row.from),to=clean(row.to),sum=clean(row.sum).replace(/[$\s,]/g,'')
-    if(!from&&!to&&!sum)return
-    if(!from||!to||!sum)bad[i]='empty'
+    if(ownEmpty(row))return
+    const from=ownClean(row.from),to=ownClean(row.to),amount=ownSum(row.sum)
+    if(!from||!to||!ownClean(row.sum))bad[i]='empty'
     else if(from.toLowerCase()===to.toLowerCase())bad[i]='self'
-    else if(!/^[0-9]{1,6}$/.test(sum)||!Number(sum))bad[i]='sum'
-    else bills.push({row:i,debtor:person(from),creditor:person(to),amount:Number(sum)})
+    else if(!amount)bad[i]='sum'
+    else bills.push({row:i,debtor:person(from),creditor:person(to),amount})
   })
-  const plan={names,bills,bad,loops:[],cuts:[],after:bills.map(b=>b.amount),total:bills.reduce((s,b)=>s+b.amount,0)}
-  plan.left=plan.total
-  if(!bills.length||names.length>OWN.people)return {...plan,tooMany:names.length>OWN.people}
+  const total=bills.reduce((s,b)=>s+b.amount,0)
+  const plan={names,bills,bad,loops:[],cuts:[],after:bills.map(b=>b.amount),total,left:total,most:0,cash:names.map(()=>0),payments:[],tooMany:names.length>OWN.people}
+  if(!bills.length||plan.tooMany)return plan
   const solved=solveNetwork(bills.map((b,i)=>({id:'B'+i,debtor:'P'+b.debtor,creditor:'P'+b.creditor,asset:'USD',eligible:true,remaining:String(b.amount)})))
   plan.loops=solved.loops.map(loop=>loop.map(id=>Number(id.slice(1))))
   plan.cuts=solved.cuts.map(Number)
@@ -47,11 +58,22 @@ function ownRest({names,bills,after}){
   }
   return {cash,payments}
 }
-/** Rows copied from a spreadsheet: who owes, to whom, how much. Lines without an amount, such as a heading, are left out. */
-function ownPaste(text){
-  const lines=String(text).split(/\r?\n/).map(line=>line.split(/\t|;/).map(cell=>cell.trim())).filter(cells=>cells.length>2)
-  const rows=lines.map(([from,to,sum])=>({from:from.slice(0,16),to:to.slice(0,16),sum:sum.replace(/^[^0-9]+/,'').replace(/[.,]00\D*$/,'').replace(/[^0-9]+$/,'')})).filter(r=>r.sum)
-  return {rows:rows.slice(0,OWN.bills),more:Math.max(0,rows.length-OWN.bills)}
+/**
+ * Rows copied from a spreadsheet, put in at line `at`: who owes, to whom, how
+ * much. A heading is left out. Returns null when the text is one plain value,
+ * otherwise the new rows, how many lines did not fit, and `unread` when there
+ * were no three columns. An amount that cannot be read stays as it is, so that
+ * the form marks it.
+ */
+function ownPaste(rows,at,text){
+  const lines=String(text).split(/\r?\n/).filter(line=>line.trim()),cells=lines.map(line=>line.split(/\t|;/).map(ownClean))
+  if(lines.length<2&&cells[0]?.length<2)return null
+  if(!cells.every(c=>c.length===3))return {unread:true}
+  if(!/\d/.test(cells[0][2]))cells.shift()
+  if(!cells.length)return {unread:true}
+  const fresh=cells.map(([from,to,sum])=>({from,to,sum}))
+  const all=[...rows.slice(0,at),...fresh,...rows.slice(at)].filter(r=>!ownEmpty(r))
+  return {rows:all.slice(0,OWN.bills),more:Math.max(0,all.length-OWN.bills)}
 }
 /** The one bill that turns the longest chain of debts into a circle. */
 function ownMissing(bills){

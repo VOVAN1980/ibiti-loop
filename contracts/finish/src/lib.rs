@@ -10,13 +10,14 @@
 //! same money. So a group needs only as much cash as its members owe on balance.
 //!
 //! It stores nothing, never holds tokens and has no rights in IBITI Loop. A
-//! debtor signs once, and the signature covers the whole plan.
+//! debtor signs once, and the signature covers the whole plan: every payment and
+//! the amount each loop must take off. If a bill has changed since, nothing happens.
 
 #[cfg(test)]
 mod test;
 
 use soroban_sdk::{
-    contract, contractclient, contractimpl, contracttype, Address, BytesN, Env, Vec,
+    contract, contractclient, contracterror, contractimpl, contracttype, Address, BytesN, Env, Vec,
 };
 
 /// The part of IBITI Loop used here.
@@ -24,6 +25,14 @@ use soroban_sdk::{
 pub trait Loop {
     fn settle_batch(env: Env, loops: Vec<Vec<BytesN<32>>>) -> Vec<i128>;
     fn pay(env: Env, id: BytesN<32>, amount: i128);
+}
+
+/// Invoices of one loop, in order, and the amount it takes off each of them.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Netting {
+    pub ids: Vec<BytesN<32>>,
+    pub amount: i128,
 }
 
 /// `debtor` pays `amount` of invoice `id`, straight to its creditor.
@@ -35,19 +44,27 @@ pub struct Payment {
     pub amount: i128,
 }
 
+#[contracterror]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Error {
+    /// A loop took off another amount than the one that was signed.
+    AmountChanged = 1,
+}
+
 #[contract]
 pub struct FinishContract;
 
 #[contractimpl]
 impl FinishContract {
     /// Nets `loops`, then makes `payments` one after another. Every debtor who
-    /// pays signs once, nobody else signs. Returns the amount of each loop.
+    /// pays signs once, nobody else signs. All or nothing.
     pub fn finish(
         env: Env,
         registry: Address,
-        loops: Vec<Vec<BytesN<32>>>,
+        loops: Vec<Netting>,
         payments: Vec<Payment>,
-    ) -> Vec<i128> {
+    ) -> Result<(), Error> {
         let mut signed: Vec<Address> = Vec::new(&env);
         for payment in payments.iter() {
             if !signed.contains(&payment.debtor) {
@@ -57,14 +74,21 @@ impl FinishContract {
             }
         }
         let registry = LoopClient::new(&env, &registry);
-        let mut amounts = Vec::new(&env);
         if !loops.is_empty() {
-            amounts = registry.settle_batch(&loops);
+            let mut ids = Vec::new(&env);
+            let mut expected = Vec::new(&env);
+            for netting in loops.iter() {
+                ids.push_back(netting.ids);
+                expected.push_back(netting.amount);
+            }
+            if registry.settle_batch(&ids) != expected {
+                return Err(Error::AmountChanged);
+            }
         }
         for payment in payments.iter() {
             // IBITI Loop asks the invoice's own debtor, so a wrong name fails here.
             registry.pay(&payment.id, &payment.amount);
         }
-        amounts
+        Ok(())
     }
 }

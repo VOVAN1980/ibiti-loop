@@ -1,10 +1,10 @@
 const $=id=>document.getElementById(id)
 const labels={
-ring:['One big circle','Один большой круг'],batch:['10 small circles','10 маленьких кругов'],network:['Real-life tangle','Клубок, как в жизни'],
-maximum:['The most that can be cleared','Больше погасить нельзя'],
+ring:['One big circle','Один большой круг'],batch:['10 small circles','10 маленьких кругов'],network:['Big tangle','Большой клубок'],
+maximum:['The most that can be cleared','Можно погасить, не больше'],
 guide:['How it works','Как это работает'],title:['30 companies, one tangle of bills','30 компаний, один клубок счетов'],
 map:['Who owes whom','Кто кому должен'],
-gross:['Owed before','Были должны'],left:['Still owed after','Осталось должны'],moved:['Money moved','Переведено денег'],
+gross:['Owed before','Было долгов'],left:['Still owed after','Осталось долгов'],moved:['Money moved','Переведено денег'],
 invoices:['Bills','Счета'],positions:['Balance of each company','Баланс каждой компании'],
 dismiss:['Got it','Понятно'],
 run:['Clear the circles','Погасить круги'],reset:['Start again','Начать заново'],
@@ -83,6 +83,7 @@ function table(){
 }
 function render(){
   document.documentElement.lang=ru?'ru':'en'
+  document.title='IBITI Loop · '+t('title')
   document.body.classList.toggle('done',done)
   document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
   $('langname').textContent=tr('RU','EN')
@@ -103,16 +104,17 @@ function render(){
   if(choice===3)$('upper').textContent=money(model.upper)
   graph()
   showSource()
-  $('actionTitle').textContent=done?tr('Debt cleared','Долга погашено'):tr('Debt that can disappear','Столько долга может исчезнуть')
-  $('amount').textContent=money(model.netted)
+  // The big number is the debt itself, so that pressing the button visibly shrinks it.
+  $('actionTitle').textContent=done?tr('Debt now','Долг теперь'):tr('All the debt together','Весь долг вместе')
+  $('amount').textContent=money(done?model.left:model.total)
   const ratio=Number((model.netted*10000n+model.total/2n)/model.total)/100
-  $('ratio').textContent=ratio.toLocaleString(ru?'ru-RU':'en-US')+'%'
-  $('qualifier').textContent=tr('of all the debt','всего долга')
-  $('bar').firstElementChild.style.width=ratio+'%'
+  $('ratio').textContent=money(model.netted)+' ('+ratio.toLocaleString(ru?'ru-RU':'en-US')+'%)'
+  $('qualifier').textContent=done?tr('is gone','исчезло'):tr('of it can just go','из него можно просто убрать')
+  $('bar').firstElementChild.style.width=(done?ratio:0)+'%'
   $('total').textContent=money(model.total)
-  $('left').textContent=money(model.left)
+  $('left').textContent=done?money(model.left):'?'
   $('run').innerHTML=icon(done?'reset':'run')+t(done?'reset':'run')
-  $('result').textContent=$('actionTitle').textContent+' '+money(model.netted)+'. '+t('left')+' '+money(model.left)
+  $('result').textContent=$('actionTitle').textContent+' '+$('amount').textContent+'. '+$('ratio').textContent+' '+$('qualifier').textContent
   table()
 }
 function choose(index){

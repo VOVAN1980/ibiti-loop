@@ -57,6 +57,11 @@ impl World {
         }
     }
 
+    fn circle(&self, ids: &[&BytesN<32>], amount: i128) -> Vec<Netting> {
+        let ids = Vec::from_iter(&self.env, ids.iter().map(|id| (*id).clone()));
+        vec![&self.env, Netting { ids, amount }]
+    }
+
     fn cash(&self) -> std::vec::Vec<i128> {
         let token = TokenClient::new(&self.env, &self.asset);
         self.firms.iter().map(|f| token.balance(f)).collect()
@@ -73,15 +78,14 @@ impl World {
 fn anna_closes_everything_with_her_30_dollars() {
     let w = world(&[30, 0, 0]);
     let (a, b, c) = (w.bill(0, 1, 1000), w.bill(1, 2, 980), w.bill(2, 0, 970));
-    let loops = vec![&w.env, vec![&w.env, a.clone(), b.clone(), c.clone()]];
+    let loops = w.circle(&[&a, &b, &c], 970);
     let payments = vec![&w.env, w.payment(0, &a, 30), w.payment(1, &b, 10)];
-    let amounts = w.finish.finish(&w.registry.address, &loops, &payments);
+    w.finish.finish(&w.registry.address, &loops, &payments);
     // Only the two who pay signed, each once.
     let signed = w.env.auths();
     assert_eq!(signed.len(), 2);
     assert!(signed.iter().any(|(who, _)| *who == w.firms[0]));
     assert!(signed.iter().any(|(who, _)| *who == w.firms[1]));
-    assert_eq!(amounts, vec![&w.env, 970]);
     assert_eq!(w.open(&[&a, &b, &c]), [0, 0, 0]);
     assert_eq!(w.cash(), [0, 20, 10]);
 }
@@ -112,7 +116,7 @@ fn one_debtor_with_two_payments_signs_once() {
 fn one_dollar_short_and_nothing_happens() {
     let w = world(&[29, 0, 0]);
     let (a, b, c) = (w.bill(0, 1, 1000), w.bill(1, 2, 980), w.bill(2, 0, 970));
-    let loops = vec![&w.env, vec![&w.env, a.clone(), b.clone(), c.clone()]];
+    let loops = w.circle(&[&a, &b, &c], 970);
     let payments = vec![&w.env, w.payment(0, &a, 30), w.payment(1, &b, 10)];
     assert!(w
         .finish
@@ -126,19 +130,32 @@ fn one_dollar_short_and_nothing_happens() {
 fn a_loop_that_is_gone_stops_the_payments() {
     let w = world(&[30, 0, 0]);
     let (a, b, c) = (w.bill(0, 1, 1000), w.bill(1, 2, 980), w.bill(2, 0, 970));
-    let ids = vec![&w.env, a.clone(), b, c];
-    w.registry.settle(&ids);
+    let loops = w.circle(&[&a, &b, &c], 970);
+    w.registry.settle(&loops.get_unchecked(0).ids);
     let payments = vec![&w.env, w.payment(0, &a, 30)];
     assert!(w
         .finish
-        .try_finish(&w.registry.address, &vec![&w.env, ids], &payments)
+        .try_finish(&w.registry.address, &loops, &payments)
         .is_err());
     assert_eq!(w.cash(), [30, 0, 0]);
 }
 
+#[test]
+fn a_bill_that_changed_after_signing_stops_everything() {
+    let w = world(&[30, 0, 500]);
+    let (a, b, c) = (w.bill(0, 1, 1000), w.bill(1, 2, 980), w.bill(2, 0, 970));
+    let loops = w.circle(&[&a, &b, &c], 970);
+    let payments = vec![&w.env, w.payment(0, &a, 30), w.payment(1, &b, 10)];
+    w.registry.pay(&c, &500);
+    let result = w.finish.try_finish(&w.registry.address, &loops, &payments);
+    assert_eq!(result, Err(Ok(Error::AmountChanged)));
+    assert_eq!(w.open(&[&a, &b, &c]), [1000, 980, 470]);
+    assert_eq!(w.cash(), [530, 0, 0]);
+}
+
 /// Without `mock_all_auths`: only the listed firm has signed the listed plan.
 fn sign(w: &World, who: usize, signed: &Vec<Payment>, id: &BytesN<32>, amount: i128, to: usize) {
-    let none: Vec<Vec<BytesN<32>>> = vec![&w.env];
+    let none: Vec<Netting> = vec![&w.env];
     let transfer = MockAuthInvoke {
         contract: &w.asset,
         fn_name: "transfer",
@@ -166,7 +183,7 @@ fn sign(w: &World, who: usize, signed: &Vec<Payment>, id: &BytesN<32>, amount: i
 fn a_signature_is_good_for_its_own_plan_only() {
     let w = world(&[100, 0, 0]);
     let (a, b) = (w.bill(0, 1, 60), w.bill(0, 2, 40));
-    let none: Vec<Vec<BytesN<32>>> = vec![&w.env];
+    let none: Vec<Netting> = vec![&w.env];
     let agreed = vec![&w.env, w.payment(0, &a, 60)];
     let more = vec![&w.env, w.payment(0, &a, 60), w.payment(0, &b, 40)];
 

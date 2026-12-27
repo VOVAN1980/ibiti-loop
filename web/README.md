@@ -11,10 +11,16 @@
   nothing. The page finds the circles again in the browser and stops with an error
   if its amounts differ from the recorded ones.
 
-Both work in English and Russian and need no server: open them directly, with
+- **`receipt.html`**, one transaction or account in plain words. The browser reads it
+  from `horizon-testnet.stellar.org`; the page adds nothing from our files except the
+  addresses of our contracts. We made it because StellarExpert answers "not found"
+  when it is too busy.
+
+All work in English and Russian and need no server: open them directly, with
 `live.js` beside them. They are generated, so edit the parts and build again:
 
-    node web/build.mjs                  story.*, own.js, play.js -> index.html, template.html and ui.js -> network.html
+    node web/build.mjs                  story.*, own.js, play.js -> index.html, template.html and ui.js -> network.html,
+                                        receipt.template.html and receipt.js -> receipt.html
     npm --prefix scripts run bundle     scripts/live.mjs -> live.js
 
 A number appears in the story only after it was read back from the ledger. If a
@@ -25,10 +31,11 @@ balance is not the expected one, the page stops and says so.
     node web/test.mjs            amounts and refusals of the page's own calculation
     node web/solver-test.mjs     the solver never exceeds the maximum and never breaks a rule
     node web/own-test.mjs        the visitor's own bills: circles, mistakes, 500 random groups
+    node web/page-test.mjs       presses every button of the story page with good and bad input
     node web/sixty.mjs           how close it comes to the maximum on 60 other networks
     node web/generate.mjs        writes network30.json again, always the same
 
-`link-runs.mjs` builds `ledger.json` and checks hashes, destinations, function
+`link-runs.mjs <project> <tx-proof.json>` built `ledger.json` from our deployment runs and checks hashes, destinations, function
 names and success or failure against recorded RPC answers in `tx-proof.json`.
 `verify-rpc.mjs` downloads those answers while the network still has them.
 

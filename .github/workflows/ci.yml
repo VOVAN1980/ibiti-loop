@@ -36,5 +36,8 @@ jobs:
       - run: node web/test.mjs
       - run: node web/solver-test.mjs
       - run: node web/own-test.mjs
+      - run: node web/page-test.mjs
       - run: node web/sixty.mjs
+      # live.js and the pages are built from these sources.
+      - run: npm --prefix scripts ci && npm --prefix scripts run bundle
       - run: node web/build.mjs && git diff --exit-code web

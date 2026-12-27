@@ -2,7 +2,7 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 
-const files = { '/': 'index.html', '/index.html': 'index.html', '/network.html': 'network.html', '/live.js': 'live.js' }
+const files = { '/': 'index.html', '/index.html': 'index.html', '/network.html': 'network.html', '/receipt.html': 'receipt.html', '/live.js': 'live.js' }
 const types = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8' }
 const port = Number(process.env.PORT ?? 4180)
 

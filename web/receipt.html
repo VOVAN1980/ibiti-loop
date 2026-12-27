@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IBITI Loop · Receipt</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#131f39;--blue:#2456de;--gray:#4d5b73;--line:#dbe1ed;--mint:#68ebbe;--green:#0b7a5c;--amber:#f0a020}
+body{margin:0;color:var(--ink);background:#f5f7fb;font:17px/1.5 'Segoe UI',system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.wrap{width:min(1140px,93%);margin:auto}
+h1,h2,h3,p,ol,ul{margin:0}
+a{color:#1447cc;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a:focus-visible,button:focus-visible{outline:3px solid #e29216;outline-offset:3px}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:5px;font-size:23px;font-weight:750;letter-spacing:-.9px;white-space:nowrap}
+.brand svg{margin-right:5px}.brand span{color:var(--blue)}
+nav{display:flex;gap:22px;align-items:center;font-size:15px;font-weight:600}
+nav a,nav button{color:var(--gray);text-decoration:none;min-height:44px;display:flex;align-items:center}
+nav a:hover,nav button:hover{color:var(--blue)}
+.hero{display:grid;grid-template-columns:1fr 250px;gap:34px;align-items:center;margin:26px 0 22px}
+h1{font-size:clamp(29px,3.5vw,43px);line-height:1.12;letter-spacing:-1.4px;font-weight:750;text-wrap:balance}
+.hero p{margin-top:11px;font-size:18px;color:var(--gray);max-width:44em}
+.hero strong{color:var(--ink)}
+.film{position:relative;display:block;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #12204e2b;text-decoration:none}
+.film img{display:block;width:100%;height:auto}
+.film span{display:block;background:#121f3a;color:white;font-size:14px;font-weight:650;padding:8px 12px}
+.film span:before{content:'▶ ';color:var(--mint)}
+.card{background:white;border:1px solid var(--line);border-radius:22px}
+.stage{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.scene{display:flex;flex-direction:column;background:linear-gradient(#fff,#fbf8ff)}
+.scene svg{width:100%;max-height:480px;margin:18px auto 0;flex:1}
+.scene text{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle;fill:var(--ink)}
+.scene .name{font-size:20px;font-weight:700}
+.scene .purse{font-size:18px;fill:#4d5b73}.scene .has{font-weight:700;fill:var(--ink)}
+.bills rect{fill:#fff;stroke:var(--amber);stroke-width:3}
+.bills text{font-size:25px;font-weight:750}
+.bills .less rect,.bills .done rect{fill:#e2fbf2;stroke:#159574}
+.bills .less text,.bills .done text{fill:var(--green)}
+.way{fill:none;stroke:var(--amber);stroke-width:4;marker-end:url(#arrow)}
+.way.less,.way.done{stroke:#159574;marker-end:url(#ok)}
+.way.done{stroke-dasharray:3 9;stroke-linecap:round}
+#big{font-size:47px;font-weight:800;letter-spacing:-1px;fill:#b45a06}
+#big.good{fill:var(--green)}
+#small{font-size:19px;font-weight:600;fill:#4d5b73}
+.caption{padding:10px 26px 22px;text-align:center;font-size:18px;font-weight:600;min-height:86px;text-wrap:balance}
+.play{padding:24px 26px 20px;background:#121f3a;color:white;border:0}
+.play h2{font-size:24px}
+h2{font-size:clamp(23px,2.5vw,30px);line-height:1.2;letter-spacing:-.6px;font-weight:720}
+.primary{display:block;text-align:center;text-decoration:none;border-radius:14px;background:var(--mint);color:#06281f;font-size:20px;font-weight:750;padding:16px 18px;transition:background .16s}
+.primary:hover{background:#97fbd9}
+.play .primary{width:100%;margin:14px 0 10px}
+.play .primary:disabled{opacity:.8;cursor:progress}
+.note{font-size:15px;color:#cdd8f0}
+.steps{list-style:none;padding:0;margin:14px 0 6px}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:8px 0;color:#b9c6e2}
+.steps b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;border:2px solid #52648c}
+.steps strong{font-size:16px;line-height:1.35;display:block;font-weight:650}
+.steps p{font-size:14.5px;line-height:1.4}
+.steps .ready{color:#d6e1f8}
+.steps .ready strong{color:white}
+.steps .ready b{background:#1fae86;border-color:#1fae86;color:white}
+.steps .ready.cheat b{background:#e0483a;border-color:#e0483a}
+.steps .busy strong{color:white}
+.steps .busy b{color:transparent;border-color:#52648c;border-top-color:var(--mint)}
+.play a{color:var(--mint);font-weight:650;white-space:nowrap}
+#recorded{color:#cdd8f0;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+#recorded:hover{color:white}
+.problem{background:#fff4e2;color:#6b4708;border-radius:12px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere;margin:8px 0}
+.next{display:block;width:100%;border:2px solid var(--mint);color:var(--mint);border-radius:12px;font-weight:700;padding:10px;margin-top:8px}
+.next:hover{background:#1c3152}
+.under{font-size:18px;color:var(--gray);margin:8px 0 16px;max-width:46em}
+.form fieldset{border:0;margin:0;padding:0;min-width:0}
+.bill{display:grid;grid-template-columns:1fr 14px 1fr 98px 32px;gap:6px;align-items:center;margin-top:7px}
+.bill.head{grid-template-columns:1fr 14px 1fr 98px 32px;font-size:14px;color:#cdd8f0;margin:0}
+.bill.head span:nth-child(2){grid-column:3}
+.bill i{font-style:normal;color:var(--amber);font-weight:800;text-align:center}
+.bill input{font:inherit;font-size:16px;font-weight:600;width:100%;min-width:0;min-height:44px;padding:6px 9px;border-radius:9px;border:2px solid #40547f;background:#fff;color:var(--ink)}
+.bill input:focus-visible{outline:3px solid var(--mint);outline-offset:0}
+.bill .money{position:relative}.bill .money input{padding-left:21px}
+.bill .money:before{content:'$';position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#4d5b73;font-weight:600}
+.bill.bad input{border-color:#ff8f82;background:#fff1ef}
+.bill button{color:#cdd8f0;font-size:19px;min-height:44px;border-radius:9px}.bill button:hover{background:#26385f;color:white}
+.why{color:#ffb4aa;font-size:14.5px;margin:3px 0 0}
+.formLinks{display:flex;gap:22px;margin-top:6px}
+.formLinks button{color:var(--mint);font-weight:650;min-height:44px}.formLinks button:disabled{opacity:.45}#ownReset{color:#cdd8f0}
+fieldset:disabled{opacity:.75}
+#ownShort{display:none;margin-top:10px;font-size:17px}#ownShort b{white-space:nowrap;color:var(--mint)}#ownShort s{color:#ffc36b;text-decoration-thickness:2px}#ownShort:empty{display:none!important}
+.note .tell{color:#ffd28a;font-weight:650;margin-bottom:4px}
+.bill input::-webkit-calendar-picker-indicator{display:none!important}
+#ownPicture .who{font-size:21px;font-weight:700;stroke:#fff;stroke-width:6px;paint-order:stroke}
+#ownPicture .ghost{font-size:38px;font-weight:700;fill:#9aa7bf}
+#ownPicture .letter{font-size:32px;font-weight:800;fill:#fff}
+.bills .idle rect{stroke:#9aa7bf}.bills .idle text{fill:#4d5b73}
+.way.idle{stroke:#9aa7bf;marker-end:url(#gray)}
+#ownPicture .bills text{font-size:21px}
+#ownResult{padding:4px 24px 22px;text-align:center}
+#ownResult .sums{font-size:33px;font-weight:800;letter-spacing:-.8px;color:var(--green)}
+#ownResult .sums s{color:#b45a06;text-decoration-thickness:3px}
+#ownResult p{font-size:18px;font-weight:600;text-wrap:balance}
+#ownResult ul{list-style:none;padding:0;margin:8px 0 0;font-size:16px;color:var(--gray)}
+#ownResult .most{color:var(--green);font-weight:650}#ownResult li{margin-top:3px;overflow-wrap:anywhere}#ownResult li b{color:var(--green);white-space:nowrap}
+#ownResult button,.note button{border:2px solid var(--blue);color:var(--blue);border-radius:12px;font-weight:700;padding:9px 16px;margin-top:10px}
+#ownResult button:hover{background:#edf2ff}.note button{border-color:var(--mint);color:var(--mint);display:block}
+#datesPicture .when rect{stroke:none}
+#datesPicture .today rect{fill:#c6392b}#datesPicture .later rect{fill:#5b6b88}
+#datesPicture .when text{font-size:18px;font-weight:750;fill:#fff}
+#datesPicture .say rect,#datesPicture .say path{fill:#e9eefc}
+#datesPicture .say text{font-size:20px;font-weight:650}
+#datesPicture .no rect{fill:#fff;stroke:#c22f22;stroke-width:5}#datesPicture .no text{font-size:32px;font-weight:850;fill:#c22f22}
+#datesPicture .yes rect{fill:#e2fbf2;stroke:#159574;stroke-width:4}#datesPicture .yes text{font-size:26px;font-weight:800;fill:var(--green)}
+.block{margin-top:44px}
+.card.block{padding:30px 32px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:18px}
+.how h3{font-size:20px;margin-bottom:14px}
+.bar3+.bar3{margin-top:13px}
+.bar3 span{font-size:16px}
+.bar3>div{display:flex;gap:5px;margin-top:5px;font-weight:750;font-size:18px}
+.bar3 i,.bar3 em{font-style:normal;border-radius:10px;padding:7px 6px;text-align:center;white-space:nowrap}
+.bar3 i{background:#eef1f6;color:#6a768c;flex:1;border:2px dashed #b9c3d4}
+.bar3 s{text-decoration-thickness:2px}
+.bar3 em{background:#ffdc9b;color:#6f4300;min-width:74px;border:2px solid #f0a020}
+.bar3 .zero{background:#e2fbf2;color:var(--green);border-color:#159574}
+#chain{width:100%;display:block;overflow:visible}
+#chain text{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle}
+#chain .name{font-size:22px;font-weight:700;fill:var(--ink)}
+#chain .does rect{fill:#e2fbf2;stroke:#159574;stroke-width:2.500}
+#chain .does text{font-size:21px;font-weight:750;fill:var(--green)}
+#chain .noteSum,.scene .noteSum{font-size:22px;font-weight:800;fill:#fff}
+.go20{opacity:0}
+.scene .minus{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle;font-size:30px;font-weight:850;fill:#d13b2d;stroke:#fff;stroke-width:7px;paint-order:stroke}
+.even{margin-top:20px;text-align:center;font-size:21px;font-weight:750;color:var(--green)}
+.cards{display:grid;gap:16px;margin-top:18px}
+.cards.four{grid-template-columns:repeat(4,1fr)}.cards.three{grid-template-columns:repeat(3,1fr)}
+.cards article{background:white;border:1px solid var(--line);border-radius:18px;padding:20px}
+.cards img,.cards article>svg{width:56px;height:56px;border-radius:50%;display:block;margin-bottom:12px}
+h3{font-size:18px;line-height:1.3;font-weight:700}
+.cards p{font-size:16px;color:var(--gray);margin-top:6px}
+.fact{margin-top:16px}
+.dark{background:#121f3a;color:white;border:0}
+.lead{font-size:20px;margin-top:12px;color:#dfe8fb;max-width:43em}
+.dark article{background:#1b2b4e;border-color:#31456f}
+.dark .cards p{color:#cdd8f0}
+.thirty{display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center;margin-top:24px}
+.thirty a:not(.primary){color:var(--mint)}
+.stamp{display:inline-block;color:#c22f22;border:3px solid #c22f22;border-radius:8px;font-size:15px;font-weight:800;letter-spacing:.5px;padding:1px 9px;transform:rotate(-3deg);margin-bottom:12px}
+#honest{padding-left:22px;margin-top:12px}
+#honest li{margin-top:7px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--gray);font-size:15px;padding:28px 0 36px}
+@media(prefers-reduced-motion:no-preference){
+.minus{animation:minus 2s ease-out both}@keyframes minus{0%{opacity:0;transform:translateY(-14px)}20%,55%{opacity:1;transform:translateY(-40px)}100%{opacity:0;transform:translateY(-78px)}}
+.playing .bar3 i{animation:out 8s 4}.playing .bar3 s{animation:strike 8s 4}
+.playing .go30{animation:go30 8s 4}.playing .go10{animation:go10 8s 4}.playing .go20{animation:go20 8s 4}
+.playing .does0{animation:does0 8s 4}.playing .does1{animation:does1 8s 4}.playing .does2{animation:does2 8s 4}
+@keyframes out{0%,10%{background:#bff3df;color:#07513d;border-color:#159574;transform:none}18%{background:#ffd9d4;color:#b22b1f;border-color:#d13b2d;transform:scale(1.02)}30%,100%{transform:none}}
+@keyframes strike{0%,12%{text-decoration-color:transparent}20%,100%{text-decoration-color:currentColor}}
+@keyframes go30{0%,34%{transform:translate(-108px,72px)}56%,62%{transform:translate(118px,72px);opacity:1}63%,94%{transform:translate(118px,72px);opacity:0}95%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+@keyframes go10{0%,61%{transform:translate(-108px,72px);opacity:0}63%{transform:translate(-108px,72px);opacity:1}82%,87%{transform:translate(118px,72px);opacity:1}90%,94%{transform:translate(118px,72px);opacity:0}95%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+@keyframes go20{0%,61%{opacity:0;transform:none}63%{opacity:1;transform:none}78%{opacity:1;transform:translateY(128px)}82%,100%{opacity:0;transform:translateY(128px)}}
+@keyframes does0{0%,34%{opacity:0}40%,100%{opacity:1}}
+@keyframes does1{0%,76%{opacity:0}81%,100%{opacity:1}}
+@keyframes does2{0%,82%{opacity:0}87%,100%{opacity:1}}
+.steps .busy b{animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+.bills .less,.bills .done{animation:pop .5s ease-out}@keyframes pop{0%{opacity:0}100%{opacity:1}}
+#ownPicture .bills g{animation:none}#ownPicture .bills .fresh{animation:pop .5s ease-out}
+}
+@media(max-width:1100px){.bill,.bill.head{grid-template-columns:1fr 1fr 72px 28px;gap:4px}.bill i{display:none}.bill.head span:nth-child(2){grid-column:2}.bill input{padding:5px;font-size:15px;letter-spacing:-.3px}.bill .money input{padding-left:18px}.bill .money:before{left:7px}}
+@media(max-width:1020px){.cards.four{grid-template-columns:1fr 1fr}}
+@media(max-width:899px){
+#ownShort{display:block}
+.stage,.how{grid-template-columns:1fr}.how{gap:28px}
+.hero{grid-template-columns:1fr;gap:12px;margin:18px 0 14px}.film{justify-self:start;border-radius:12px;box-shadow:none}.film img{display:none}.film span{font-size:16px;padding:10px 16px}
+.thirty{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+body{font-size:16px}.cards.four,.cards.three{grid-template-columns:1fr}
+.scene .name{font-size:26px}.scene .purse,#small{font-size:22px}.bills text{font-size:29px}.scene svg{margin-top:12px}#chain .name{font-size:28px}#chain .does text{font-size:24px}h1{font-size:27px;letter-spacing:-1px}
+.card.block{padding:22px 18px}.play{padding:20px 18px 14px}.block{margin-top:32px}
+.form{order:-1}#ownPicture .who{font-size:25px}#ownPicture .bills text{font-size:26px}#ownResult{padding:4px 14px 18px}#datesPicture .say text{font-size:23px}#datesPicture .when text{font-size:21px}.under{font-size:16px}
+.hero p{font-size:16px;margin-top:8px}.caption{font-size:16.5px;padding:4px 14px 14px;min-height:0}.stage{gap:12px}
+}
+
+.slip{max-width:760px;margin:34px auto;padding:34px 36px}
+.slip h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.8px;margin:18px 0 20px}
+.stampBig{display:inline-block;font-size:29px;font-weight:850;letter-spacing:.5px;border:4px solid;border-radius:12px;padding:5px 18px}
+.stampBig.yes{color:var(--green);background:#e2fbf2}.stampBig.no{color:#c22f22;transform:rotate(-2deg)}.stampBig.wait{color:var(--gray);border-style:dashed}
+.slip dl{margin:0;border-top:1px solid var(--line)}
+.slip dl div{display:grid;grid-template-columns:210px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.slip dt{color:var(--gray)}.slip dd{margin:0;font-weight:600;overflow-wrap:anywhere}.slip small{color:var(--gray);font-weight:500}.slip code{font-size:14px;font-weight:500}
+.slip .else{margin-top:16px;font-size:16px;color:var(--gray)}.slip .primary{padding:14px 26px}
+a.brand{color:inherit;text-decoration:none}
+@media(max-width:640px){.slip{padding:22px 18px;margin:18px auto}.slip dl div{grid-template-columns:1fr;gap:1px}}
+</style></head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" id="home" href="./" translate="no"><svg viewBox="0 0 42 36" width="43" fill="none" stroke-width="5.6" stroke-linecap="round" aria-hidden="true"><path stroke="#2659ee" d="M17 14C3 -4 -3 32 12 27C18 25 24 11 30 9C45 5 39 40 25 22"/><path stroke="#23ab8c" d="M11 27C18 26 24 10 31 9"/></svg>IBITI <span>Loop</span></a>
+<nav><button id="locale"></button></nav>
+</div></header>
+<main class="wrap">
+<article class="card slip" id="slip" aria-live="polite"></article>
+</main>
+<script>const {contracts}={"contracts":{"IBITI Loop":"CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH","IBITI Round":"CDMU3MYWW7WB4PHPTLCLQ6DZCGQOO6QTVQFS3GSWPM6O4KKTHIKFFRVE","IBITI Finish":"CAOQZOQDNNCS2LO6IMHNUGSM7PLMYYHX3AWMMR3Z5FOIROUTJBLLZ7EJ"}};
+// A receipt in plain words. The browser asks a public server of the Stellar
+// test network for one transaction or account and shows its answer. Nothing
+// about the transaction is taken from our own files. Address: #en/<id>.
+const $=id=>document.getElementById(id)
+let [lang,id]=location.hash.slice(1).split('/')
+if(!id)[id,lang]=[lang,'']
+let ru=lang?lang==='ru':/^ru/i.test(navigator.languages.find(l=>/^(ru|en)/i.test(l))??'en')
+const tr=(a,b)=>ru?b:a
+const horizon='https://horizon-testnet.stellar.org/'
+const kind=/^[a-f0-9]{64}$/.test(id)?'tx':/^G[A-Z2-7]{55}$/.test(id)?'account':''
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const link=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+const small=address=>address.slice(0,4)+'…'+address.slice(-4)
+// What each function of our contracts does: when it went through, and when it was refused.
+const words={
+open:[['The bills were written down. Both sides of every bill signed.','Счета записаны. Каждый счёт подписали обе стороны.']],
+settle:[['The same amount came off every bill of the circle, all at once.','Со всех счетов круга сразу сняли одну и ту же сумму.'],['Somebody tried to clear these bills, and the contract said no.','Кто-то пробовал погасить эти счета, но контракт сказал «нет».']],
+settle_batch:[['Several circles of bills were cleared, all at once.','Несколько кругов счетов погашены сразу.']],
+finish:[['The circles were cleared and the rest was paid, all at once.','Круги погашены, и остаток заплачен, всё сразу.']],
+pay:[['A bill was paid.','Счёт оплачен.']],
+allow:[['A firm gave its permission.','Фирма дала своё согласие.']],
+accept:[['A bill was confirmed by the one who owes.','Тот, кто должен, подтвердил счёт.'],['Somebody tried to confirm a bill with another amount, and the contract said no.','Кто-то пробовал подтвердить счёт с другой суммой, но контракт сказал «нет».']]
+}
+/** The address of a contract inside a call, compared with ours. */
+function contractOf(parameter){
+  const bytes=Uint8Array.from(atob(parameter?.value??''),c=>c.charCodeAt(0)).slice(8)
+  const same=address=>{
+    let bits='';for(const c of address)bits+='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5,'0')
+    return bytes.length===32&&bytes.every((b,i)=>b===parseInt(bits.slice(8+8*i,16+8*i),2))
+  }
+  return Object.entries(contracts).find(([,address])=>same(address))
+}
+let answer
+async function ask(path){
+  // A transaction of a second ago may not have reached this server yet.
+  for(let i=0;;i++){
+    const reply=await fetch(horizon+path,{cache:'no-store'})
+    if(reply.ok)return reply.json()
+    if(i===5||reply.status!==404&&reply.status<429)throw Object.assign(Error(),{status:reply.status})
+    await new Promise(r=>setTimeout(r,1500))
+  }
+}
+async function load(){
+  answer={state:'wait'};draw()
+  try{
+    if(!kind)throw Object.assign(Error(),{status:404})
+    if(kind==='account')answer={state:'ok',account:await ask('accounts/'+id)}
+    else{
+      const [tx,operations]=await Promise.all([ask('transactions/'+id),ask('transactions/'+id+'/operations?limit=100')])
+      answer={state:'ok',tx,operations:operations._embedded.records}
+    }
+  }catch(e){answer={state:e.status===404?'none':'busy'}}
+  draw()
+}
+const number=n=>Number(n).toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:7})
+const amount=(sum,code)=>code==='DEMOUSD'?'$'+number(sum)+tr(' of test money',' тестовых денег'):number(sum)+' '+esc(code??'XLM')
+const row=(head,body)=>'<div><dt>'+head+'</dt><dd>'+body+'</dd></div>'
+function elsewhere(){
+  const lab='https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash='+id+';;'
+  const list=kind==='tx'?[link(lab,'Stellar Lab')]:[]
+  list.push(link('https://testnet.steexp.com/'+kind+'/'+id,'Stellar Explorer'),link('https://stellar.expert/explorer/testnet/'+kind+'/'+id,'StellarExpert'),link(horizon+(kind==='tx'?'transactions/':'accounts/')+id,tr('raw data','сырые данные')))
+  return '<p class="else">'+tr('Your browser has just asked Stellar’s own server. You can also check on other sites: ','Ваш браузер только что спросил сервер самой сети Stellar. Можно проверить и на других сайтах: ')+list.join(' · ')+'</p><p class="else">'+tr('StellarExpert says “not found” when it is too busy. Then use another link.','StellarExpert пишет «not found», когда перегружен. Тогда откройте другую ссылку.')+'</p>'
+}
+function draw(){
+  document.documentElement.lang=ru?'ru':'en'
+  document.title='IBITI Loop · '+tr('Receipt','Чек')
+  $('locale').textContent=ru?'English':'Русский'
+  $('home').href='./'+(ru?'#ru':'#en')
+  const {state,tx,account,operations}=answer
+  if(state==='wait')$('slip').innerHTML='<p class="stampBig wait">'+tr('Asking Stellar…','Спрашиваем Stellar…')+'</p>'
+  else if(state==='none')$('slip').innerHTML='<h1>'+tr('Stellar does not know this number.','В сети Stellar нет такого номера.')+'</h1><p>'+tr('Please open the receipt from our page again.','Откройте чек с нашей страницы ещё раз.')+'</p>'
+  else if(state==='busy')$('slip').innerHTML='<h1>'+tr('Stellar did not answer.','Stellar не ответил.')+'</h1><button class="primary" id="again">'+tr('Ask again','Спросить ещё раз')+'</button>'+(kind?elsewhere():'')
+  else if(account)$('slip').innerHTML='<p class="stampBig yes">✓ '+tr('REAL','НАСТОЯЩИЙ')+'</p><h1>'+tr('This address exists on the Stellar test network.','Этот адрес есть в тестовой сети Stellar.')+'</h1><dl>'+
+    row(tr('Address','Адрес'),'<code>'+esc(account.account_id)+'</code>')+row(tr('Money on it','Деньги на нём'),account.balances.map(b=>amount(b.balance,b.asset_code)).join('<br>'))+'</dl>'+elsewhere()
+  else{
+    const call=operations.find(o=>o.type==='invoke_host_function'),name=call?.parameters?.[1]?.type==='Sym'?atob(call.parameters[1].value).slice(8).replace(/\0/g,''):''
+    const ours=contractOf(call?.parameters?.[0]),said=ours&&words[name]?.[tx.successful?0:1]
+    const moved=tx.successful?operations.flatMap(o=>o.asset_balance_changes??[]).filter(c=>c.type==='transfer'):[]
+    $('slip').innerHTML='<p class="stampBig '+(tx.successful?'yes':'no')+'">'+(tx.successful?'✓ '+tr('SUCCESSFUL','УСПЕШНО'):'✕ '+tr('REFUSED','ОТКАЗАНО'))+'</p><h1>'+(said?tr(...said):tx.successful?tr('This transaction went through.','Эта операция прошла.'):tr('This transaction was refused.','В этой операции отказано.'))+'</h1><dl>'+
+      row(tr('Money moved','Переведено денег'),moved.length?moved.map(c=>amount(c.amount,c.asset_code)+' <small>'+small(esc(c.from))+' → '+small(esc(c.to))+'</small>').join('<br>'):'<b>$0</b>'+(tx.successful?'':' '+tr('Nothing changed on any bill.','Ни один счёт не изменился.')))+
+      row(tr('When','Когда'),new Date(tx.created_at).toLocaleString(ru?'ru-RU':'en-GB',{dateStyle:'long',timeStyle:'medium'}))+
+      row(tr('Network fee','Плата сети'),number(tx.fee_charged/1e7)+' XLM')+
+      (call?row(tr('Contract','Контракт'),(ours?esc(ours[0])+' <small>'+small(ours[1])+'</small>':tr('not ours','не наш'))+(name?' · <code>'+esc(name)+'</code>':'')):'')+
+      row(tr('Number of the transaction','Номер операции'),'<code>'+id+'</code>')+'</dl>'+elsewhere()
+  }
+  if($('again'))$('again').onclick=load
+}
+$('locale').onclick=()=>{ru=!ru;history.replaceState(null,'','#'+(ru?'ru':'en')+'/'+id);draw()}
+addEventListener('hashchange',()=>location.reload())
+load()
+</script>
+</body></html>

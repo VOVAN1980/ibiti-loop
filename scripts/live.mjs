@@ -156,12 +156,14 @@ export class Testnet {
 
   /**
    * Nets the loops and pays what is left, all in one transaction or not at all.
-   * `payments`: [{ debtor, id, amount }], `debtor` is a position in `firms`.
+   * `loops`: [{ ids, amount }], `payments`: [{ debtor, id, amount }], `debtor`
+   * is a position in `firms`. Those who pay sign all of these amounts.
    */
   async finish(payer, account, firms, loops, payments) {
     const field = (name, val) => [nativeToScVal(name, { type: 'symbol' }), val]
     return this.together(payer, account, firms, this.finisher, 'finish', [
-      addr(this.deployment.contract), nativeToScVal(loops.map(idList)),
+      addr(this.deployment.contract),
+      nativeToScVal(loops.map(l => map([field('amount', i128(l.amount)), field('ids', idList(l.ids))]))),
       nativeToScVal(payments.map(p => map([
         field('amount', i128(p.amount)), field('debtor', addr(firms[p.debtor].publicKey())), field('id', nativeToScVal(unhex(p.id))),
       ]))),
@@ -283,15 +285,17 @@ export async function liveRound(deployment, onStep = () => {}) {
 
 /**
  * A visitor's own bills, from debts to "everybody is even" in one transaction.
- * `bills`: [{ debtor, creditor, amount }] with positions among the firms and
- * whole dollars, `loops`: positions in `bills`, in order, `payments`:
- * [{ bill, amount }] for what the loops leave, `cash`: what each firm owes on
- * balance. Only amounts and new accounts reach the network, never a name.
+ * All amounts are whole cents. `bills`: [{ debtor, creditor, amount }] with
+ * positions among the firms, `loops`: positions in `bills`, in order, `cuts`:
+ * what each loop takes off, `payments`: [{ bill, amount }] for what the loops
+ * leave, `cash`: what each firm owes on balance. Only amounts and new accounts
+ * reach the network, never a name.
  */
-export async function ownBills(deployment, { bills, loops, payments, cash }, onStep = () => {}) {
+export async function ownBills(deployment, { bills, loops, cuts, payments, cash }, onStep = () => {}) {
   const started = Date.now()
   const net = new Testnet(deployment)
   const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
+  const CENT = UNIT / 100n, units = cents => BigInt(cents) * CENT
 
   const [payer, issuer, ...firms] = await net.accounts(cash.length + 2)
   const account = await patient(() => net.server.getAccount(payer.publicKey()))
@@ -299,18 +303,21 @@ export async function ownBills(deployment, { bills, loops, payments, cash }, onS
 
   // The cash is prepared in the background, it is needed at the end.
   const dollar = net.dollar(issuer)
-  const ready = net.issue(issuer, dollar.asset, firms, cash).then(() => null, error => error)
+  const ready = net.issue(issuer, dollar.asset, firms, cash.map(c => c && (c / 100).toFixed(2))).then(() => null, error => error)
 
   const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
-  const { hash, ids } = await net.open(payer, account, firms, bills.map(b => ({ ...b, amount: BigInt(b.amount) * UNIT, due })), dollar.id)
-  step('opened', { tx: net.link(hash) })
+  const { hash, ids } = await net.open(payer, account, firms, bills.map(b => ({ ...b, amount: units(b.amount), due })), dollar.id)
+  step('opened', { tx: net.link(hash), ids })
 
   const failure = await ready
   if (failure) throw failure
-  const done = await net.finish(payer, account, firms, loops.map(loop => loop.map(i => ids[i])),
-    payments.map(p => ({ debtor: bills[p.bill].debtor, id: ids[p.bill], amount: BigInt(p.amount) * UNIT })))
-  const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT))
-  step('even', { tx: net.link(done.hash), cuts: done.value.map(x => Number(x / UNIT)), open })
+  const done = await net.finish(payer, account, firms,
+    loops.map((loop, i) => ({ ids: loop.map(b => ids[b]), amount: units(cuts[i]) })),
+    payments.map(p => ({ debtor: bills[p.bill].debtor, id: ids[p.bill], amount: units(p.amount) })))
+  // From here on the debts are cleared, whatever happens to our last question.
+  const amounts = await net.openAmounts(account, ids).catch(error => { throw Object.assign(error, { tx: net.link(done.hash) }) })
+  const open = amounts.map(x => Number(x / CENT))
+  step('even', { tx: net.link(done.hash), open })
   return { ids, open }
 }
 

@@ -1,6 +1,7 @@
 {
   "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
-  "finish": "CCXFRQUFBT23R75F33H7ATZKJWY6GY2HIFJJDP53MTN7OKORVL4QDCNJ",
+  "finish": "CAOQZOQDNNCS2LO6IMHNUGSM7PLMYYHX3AWMMR3Z5FOIROUTJBLLZ7EJ",
+  "note": "amounts in cents",
   "names": [
     "Baker",
     "Farmer",
@@ -11,27 +12,27 @@
     {
       "debtor": 0,
       "creditor": 1,
-      "amount": 300
+      "amount": 30000
     },
     {
       "debtor": 1,
       "creditor": 2,
-      "amount": 380
+      "amount": 38000
     },
     {
       "debtor": 2,
       "creditor": 0,
-      "amount": 400
+      "amount": 40000
     },
     {
       "debtor": 2,
       "creditor": 3,
-      "amount": 100
+      "amount": 10000
     },
     {
       "debtor": 3,
       "creditor": 1,
-      "amount": 80
+      "amount": 8000
     }
   ],
   "loops": [
@@ -46,37 +47,51 @@
       4
     ]
   ],
+  "cuts": [
+    30000,
+    8000
+  ],
   "payments": [
     {
       "bill": 2,
-      "amount": 100
+      "amount": 10000
     },
     {
       "bill": 3,
-      "amount": 20
+      "amount": 2000
     }
   ],
   "cash": [
     0,
     0,
-    120,
+    12000,
     0
   ],
+  "invoices": {
+    "Baker -> Farmer": "7e4363e472a6dbd0bad20b4f50403517f99bfb8aebf35a4622776dd85ee5e5bb",
+    "Farmer -> Mechanic": "c26d7c9e18c4f989e2848694c93ded4c280d382c407ebb2e9f26fe917aa8c0e8",
+    "Mechanic -> Baker": "96cda356d2b26cb012ead6da0fd4939b0c65bfc619f34e0e922bfd0f76ed665d",
+    "Mechanic -> Tailor": "a97c07dac32d7e735401192aea9fb9df8aad28ba785e886154514d9af887fe4c",
+    "Tailor -> Farmer": "dec0127f1f10a30cf0cc89309036cd6a8e9c4b0daae8d8a84fb92b533fb2a399"
+  },
   "steps": {
     "accounts": {
-      "account": "https://stellar.expert/explorer/testnet/account/GCECGT3JOCUDF5ZXUCTX5SUZOVJQUDY2I6IFYIGX6YD2FSOIPDABUIOI",
-      "seconds": 4.266
+      "account": "https://stellar.expert/explorer/testnet/account/GB7WXTLYP4DYMGXV3KQW3NFVXJHQTV6HBJ4WDNKDJG742IVDWRL2T3PC",
+      "seconds": 8.764
     },
     "opened": {
-      "tx": "https://stellar.expert/explorer/testnet/tx/eee44756b6b5119b95535790d9ba9e8a86628e3b69673e0e949140ec938942bf",
-      "seconds": 8.85
+      "tx": "https://stellar.expert/explorer/testnet/tx/bff4941c36d6ba01b14228640558d50040f5665795a5f4c9e653debdc8b7211d",
+      "ids": [
+        "7e4363e472a6dbd0bad20b4f50403517f99bfb8aebf35a4622776dd85ee5e5bb",
+        "c26d7c9e18c4f989e2848694c93ded4c280d382c407ebb2e9f26fe917aa8c0e8",
+        "96cda356d2b26cb012ead6da0fd4939b0c65bfc619f34e0e922bfd0f76ed665d",
+        "a97c07dac32d7e735401192aea9fb9df8aad28ba785e886154514d9af887fe4c",
+        "dec0127f1f10a30cf0cc89309036cd6a8e9c4b0daae8d8a84fb92b533fb2a399"
+      ],
+      "seconds": 11.387
     },
     "even": {
-      "tx": "https://stellar.expert/explorer/testnet/tx/2bd7e87f574941a58601d53c99cec3de54c3ff01c1cde66053862bc18d6f0967",
-      "cuts": [
-        300,
-        80
-      ],
+      "tx": "https://stellar.expert/explorer/testnet/tx/f67c25148b5c64520c506244bc08b766c42a847e223a617b4c6cd904b9347303",
       "open": [
         0,
         0,
@@ -84,7 +99,7 @@
         0,
         0
       ],
-      "seconds": 19.028
+      "seconds": 21.754
     }
   }
 }

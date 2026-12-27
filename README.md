@@ -49,26 +49,26 @@ Two more things to try on the same page:
 The same page on your computer: `node scripts/serve.mjs`. It needs only Node.js.
 
 **Recorded on Stellar.** Contract
-[`CD73QSIW…H65DUH`](https://stellar.expert/explorer/testnet/contract/CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH)
+[`CD73QSIW…H65DUH`](https://testnet.steexp.com/contract/CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH)
 on Testnet:
 
 | What happened | Transaction |
 |---|---|
-| Three firms, $2,950 becomes $40 | [8448a172](https://stellar.expert/explorer/testnet/tx/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
-| 30 firms in one circle, one transaction | [1cfeb5f3](https://stellar.expert/explorer/testnet/tx/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
-| Four firms, five bills: two circles cleared **and** the last $120 paid, one transaction | [2bd7e87f](https://stellar.expert/explorer/testnet/tx/2bd7e87f574941a58601d53c99cec3de54c3ff01c1cde66053862bc18d6f0967) |
-| The same bills cleared twice: **refused**, error 5 | [12857d66](https://stellar.expert/explorer/testnet/tx/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
-| Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://stellar.expert/explorer/testnet/tx/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
-| My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
+| Three firms, $2,950 becomes $40 | [8448a172](https://vovan1980.github.io/ibiti-loop/receipt.html#en/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
+| 30 firms in one circle, one transaction | [1cfeb5f3](https://vovan1980.github.io/ibiti-loop/receipt.html#en/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
+| Four firms, five bills: two circles cleared **and** the last $120 paid, one transaction | [f67c2514](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f67c25148b5c64520c506244bc08b766c42a847e223a617b4c6cd904b9347303) |
+| The same bills cleared twice: **refused**, error 5 | [12857d66](https://vovan1980.github.io/ibiti-loop/receipt.html#en/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
+| Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://vovan1980.github.io/ibiti-loop/receipt.html#en/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
+| My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
 
-A refused transaction says "Failed" in the explorer. That is the contract saying
-no. Click the small double arrow on the right to see the error number. Amounts
-there have seven extra zeros: 11000000000 is $1,100.
+Each link opens a receipt in plain words: "Successful" or "Refused", and how much
+money moved. Your browser reads it from Stellar's own server, not from us, and the
+receipt links to three independent explorers.
 
 The story and the firms are invented, the document hashes are random, and the
 dollars are our own test token. The transactions are real. Built for Stellar
 Hacks: Full Orbit; all our code was written from 26 December 2026 on, and the
-contract was [created on Stellar](https://stellar.expert/explorer/testnet/tx/edb8a899d32862d55adf48b56eed7840b1384e37e31eadbed90f03a8d6a69242)
+contract was [created on Stellar](https://vovan1980.github.io/ibiti-loop/receipt.html#en/edb8a899d32862d55adf48b56eed7840b1384e37e31eadbed90f03a8d6a69242)
 that evening.
 
 ## Who it is for
@@ -111,8 +111,8 @@ outside Stellar.
    others. Where every firm signs each settlement, it can turn down a bad date by not
    signing; here the contract does it, so one permission is safe. If I am owed $10,000 today and owe $10,000 in half a year, netting
    would take my cash now for a debt I do not have to pay yet. The contract refuses, unless I have set how long a shift I
-   accept: [refused on Testnet](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
-   error 14. The page has a button that shows both answers live. With an allowed shift of zero, which our runs use, a loop nets once
+   accept: [refused on Testnet](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
+   error 14. The page has a button that shows both answers live. With an allowed shift of zero, which all runs use until Jessica says yes, a loop nets once
    all its invoices are due, or if they share one due date.
 2. **Say yes to netting once,** as in OneStroke, but with your own end date and
    the right to take it back. Every new invoice is still confirmed by both sides.
@@ -154,8 +154,9 @@ the same token through the same contract.
 4. **Settle.** The contract takes the smallest open amount off every invoice.
 5. **Pay the rest.** In Anna's story, $30 of cash closes the last $40 of debt.
    The payments can follow one by one, or together with the circles in a single
-   transaction: `contracts/finish`. Each firm that pays signs once, for exactly this
-   plan. If one payment fails, no circle is cleared and no money moves. The program
+   transaction: `contracts/finish`. Each firm that pays signs once, for exactly these
+   amounts. If one payment fails, or a bill has changed since the signing, no circle
+   is cleared and no money moves. The program
    orders the payments so that the same dollar works several times, and the group
    needs only what its members owe on balance.
 
@@ -203,11 +204,11 @@ node scripts/testnet.mjs live      # Anna's story, 30 seconds
 node scripts/testnet.mjs group     # five bills of four firms: circles and leftovers in one transaction
 node scripts/testnet.mjs early     # our own rule about due dates: refused, then allowed by the one who waits
 node scripts/testnet.mjs cafe      # Anna's story with two cheats, about a minute
-node scripts/testnet.mjs ledger    # reads our four recorded runs back from Stellar, sends nothing
+node scripts/testnet.mjs ledger    # reads five recorded runs back from Stellar, sends nothing
 ```
 
-**The 47 contract tests.** The first time they build for 2 to 3 minutes and take
-about 1 GB of disk. At the end you see "7 passed", "36 passed" and "4 passed":
+**The 48 contract tests.** The first time they build for 2 to 3 minutes and take
+about 1 GB of disk. At the end you see "8 passed", "36 passed" and "4 passed":
 
 ```sh
 cargo test
@@ -233,7 +234,7 @@ deployments` brings ours back.
 
 ## What is checked
 
-- **47 tests.** In 3,600 random attempts the contract's answer is compared with a
+- **48 tests.** In 3,600 random attempts the contract's answer is compared with a
   second, separately written model. The 36 tests of the main contract also pass
   on the contract downloaded from Stellar. `node scripts/testnet.mjs download`
   saves it; then set `LOOP_WASM` to the full path of `target/onchain/ibiti_loop.wasm`
@@ -243,8 +244,11 @@ deployments` brings ours back.
   needs Python 3 and about 10 minutes.
 - **The contract on Stellar is this code.** On every push GitHub builds all three
   contracts and compares their SHA-256 with the ones on Testnet.
+- **The page.** `web/page-test.mjs` presses its buttons with good and bad input, and
+  GitHub rebuilds the pages and `web/live.js` from the sources on every push and
+  compares them with the published ones.
 - **An independent checker** that shares no code with the contract accepts
-  the amounts read back from the ledger after all four runs, for example
+  the amounts read back from the ledger after the four runs with recorded state, for example
   `node check/check.mjs deployments/state/network30.json`. It reads our files; to
   compare them with Stellar, run the `ledger` command above. It shows $0 for the
   café, because the last $40 was paid afterwards.
@@ -272,7 +276,7 @@ deployments` brings ours back.
 | `contracts/round` | optional helper: a group signs up with one signature each |
 | `contracts/finish` | optional helper: circles cleared and the rest paid in one transaction |
 | `scripts` | Testnet deployment and runs, the live round used by the page |
-| `web` | the two pages, the solver, recorded results; `web/live.js` is a generated bundle with the Stellar JavaScript SDK |
+| `web` | the pages, the solver, recorded results; `web/live.js` is a generated bundle with the Stellar JavaScript SDK |
 | `check` | the independent checker and the planted bugs |
 | `docs/INTERFACE.md` | functions, errors and data formats |
 

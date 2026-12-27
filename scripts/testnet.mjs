@@ -10,9 +10,9 @@
 //   node testnet.mjs group     five bills of four firms: loops and leftovers in one transaction
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
-//   node testnet.mjs ledger    reads the four runs back from Stellar, sends nothing
+//   node testnet.mjs ledger    reads our five recorded runs back from Stellar, sends nothing
 //   node testnet.mjs download  saves the contract from Stellar to target/onchain/
-//   node testnet.mjs renew     pays both contracts' storage for the longest time allowed
+//   node testnet.mjs renew     pays the storage of all three contracts for the longest time allowed
 //
 // Runs are saved in target/runs/. Add --record to replace our evidence in
 // deployments/runs/, which the page shows.
@@ -340,19 +340,26 @@ async function finisher() {
 /** The example of the page's form: two circles that share a bill, then $120 of cash. */
 async function group() {
   const names = ['Baker', 'Farmer', 'Mechanic', 'Tailor']
-  const bills = [[0, 1, 300], [1, 2, 380], [2, 0, 400], [2, 3, 100], [3, 1, 80]].map(([debtor, creditor, amount]) => ({ debtor, creditor, amount }))
-  const plan = { bills, loops: [[0, 1, 2], [1, 3, 4]], payments: [{ bill: 2, amount: 100 }, { bill: 3, amount: 20 }], cash: [0, 0, 120, 0] }
+  const bills = [[0, 1, 300], [1, 2, 380], [2, 0, 400], [2, 3, 100], [3, 1, 80]]
+    .map(([debtor, creditor, dollars]) => ({ debtor, creditor, amount: dollars * 100 }))
+  const plan = {
+    bills, loops: [[0, 1, 2], [1, 3, 4]], cuts: [30_000, 8_000],
+    payments: [{ bill: 2, amount: 10_000 }, { bill: 3, amount: 2_000 }], cash: [0, 0, 12_000, 0],
+  }
   const deployment = load('deployments/testnet.json'), steps = {}
   const lines = {
     accounts: d => `1. Four new test accounts. ${names[0]}: ${d.account}`,
     opened: d => `2. Five bills, $1,260 of debt: ${d.tx}`,
-    even: d => `3. One transaction: ${d.cuts.map(x => '$' + x).join(' and ')} off the two circles, and the Mechanic pays the last $120. Left: ${d.open.map(x => '$' + x).join(', ')}: ${d.tx}`,
+    even: d => `3. One transaction: $300 and $80 off the two circles, and the Mechanic pays the last $120. Left: ${d.open.map(x => '$' + x / 100).join(', ')}: ${d.tx}`,
   }
   await ownBills(deployment, plan, (name, data) => {
     steps[name] = data
     say(lines[name](data))
   })
-  record('group', { contract: deployment.contract, finish: deployment.finish, names, ...plan, steps })
+  record('group', {
+    contract: deployment.contract, finish: deployment.finish, note: 'amounts in cents', names, ...plan,
+    invoices: Object.fromEntries(steps.opened.ids.map((id, i) => [`${names[bills[i].debtor]} -> ${names[bills[i].creditor]}`, id])), steps,
+  })
 }
 
 /** The round of the page's button. With --record the page plays it as its recording. */
@@ -457,7 +464,7 @@ async function early() {
 async function ledger() {
   const net = new Testnet(load('deployments/testnet.json'))
   const nobody = new Account(Keypair.random().publicKey(), '0')
-  const table = { cafe: [2950n, 0n], ring30: [34350n, 4350n], batch30: [34350n, 4350n], network30: [139528n, 64691n] }
+  const table = { cafe: [2950n, 0n], ring30: [34350n, 4350n], batch30: [34350n, 4350n], network30: [139528n, 64691n], group: [1260n, 0n] }
   for (const [name, expected] of Object.entries(table)) {
     const ids = Object.values(load(`deployments/runs/${name}.json`).invoices)
     let before = 0n, now = 0n
@@ -470,10 +477,10 @@ async function ledger() {
     }
     const dollars = x => '$' + (x / UNIT).toLocaleString('en-US')
     if (before !== expected[0] * UNIT || now !== expected[1] * UNIT) throw Error(`${name} differs: ${dollars(before)} -> ${dollars(now)}`)
-    const note = name === 'cafe' ? ' ($40 after the netting, then paid with $30 of cash)' : ''
+    const note = { cafe: ' ($40 after the netting, then paid with $30 of cash)', group: ' ($120 of cash paid the rest, in the same transaction)' }[name] ?? ''
     say(`${name.padEnd(10)} ${String(ids.length).padStart(3)} invoices  ${dollars(before)} -> ${dollars(now)}  OK${note}`)
   }
-  say('All four runs on Stellar match the README.')
+  say('All five runs on Stellar match the README.')
 }
 
 /** The compiled contract as it is on Stellar, for `LOOP_WASM=... cargo test`. */
