@@ -19,6 +19,7 @@ settle_batch:[['Several circles of bills were cleared, all at once.','Неско
 finish:[['The circles were cleared and the rest was paid, all at once.','Круги погашены, и остаток заплачен, всё сразу.']],
 pay:[['A bill was paid.','Счёт оплачен.']],
 allow:[['A firm gave its permission.','Фирма дала своё согласие.']],
+write_off:[['A debt was forgiven by the one who waited for the money.','Долг простил тот, кому были должны.'],['Somebody tried to wipe out their own debt, and was refused.','Кто-то хотел стереть свой собственный долг, но ему отказали.']],
 accept:[['A bill was confirmed by the one who owes.','Тот, кто должен, подтвердил счёт.'],['Somebody tried to confirm a bill with another amount, and was refused.','Кто-то пробовал подтвердить счёт с другой суммой, но ему отказали.']]
 }
 /** The address of a contract inside a call, compared with ours. */

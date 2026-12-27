@@ -63,6 +63,7 @@ on Testnet:
 | The same bills cleared twice: **refused**, error 5 | [12857d66](https://vovan1980.github.io/ibiti-loop/receipt.html#en/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
 | Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://vovan1980.github.io/ibiti-loop/receipt.html#en/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
 | My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
+| Jessica tries to wipe out her own debt: **refused**, only the creditor may | [2d44bb6a](https://vovan1980.github.io/ibiti-loop/receipt.html#en/2d44bb6a5e2ca2325809ff5050e7212fac7d6dae9e32c85024f0f16488bdcb52) |
 
 Each link opens a receipt in plain words: "Successful" or "Refused", and how much
 money moved. Your browser reads it from Stellar's own server, not from us, and the
@@ -262,6 +263,8 @@ deployments` brings ours back.
   that minds has to wait for confidential amounts.
 - The contract knows that both sides confirmed an invoice, not that it is genuine
   or that the goods were delivered.
+- It does not collect money. When a bill falls due, the debtor has to pay it; the
+  contract keeps the signed debt on record and does not let the debtor erase it.
 - Either side can freeze an invoice by disputing it, and only that side can lift it.
   The contract has no judge and no time limit: the two firms have to agree.
 - Permission covers every accepted invoice in that asset, also ones not yet due.

@@ -8,6 +8,7 @@
 //   node testnet.mjs round     uploads the helper that signs a group up in one go
 //   node testnet.mjs finish    uploads the helper that nets and pays the rest in one go
 //   node testnet.mjs group     five bills of four firms: loops and leftovers in one transaction
+//   node testnet.mjs forgive   somebody who owes tries to forgive the debt herself: refused
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
 //   node testnet.mjs ledger    reads our five recorded runs back from Stellar, sends nothing
@@ -326,6 +327,24 @@ async function round() {
   console.log(readFileSync(file('deployments/testnet.json'), 'utf8'))
 }
 
+/** Jessica owes John $500 in summer and tries to forgive the debt herself. */
+async function forgive() {
+  const net = new Testnet(load('deployments/testnet.json'))
+  const [john, jessica] = await net.accounts(2)
+  const account = await server.getAccount(jessica.publicKey())
+  const amount = 500n * UNIT, due = BigInt(Math.floor(Date.now() / 1000) + 180 * 86_400)
+  const { hash, ids } = await net.open(jessica, account, [john, jessica], [{ debtor: 1, creditor: 0, amount, due }])
+  say(`1. Jessica owes John $500 in summer, both signed: ${explorer(hash)}`)
+  const refused = await net.send(jessica, net.doomed(account, ids, [john, jessica], undefined, net.writeOff(ids[0], amount)))
+  const [open] = await net.openAmounts(account, ids)
+  if (refused.ok || open !== amount) throw Error('the debt is gone')
+  say(`2. She tries to forgive it herself. REFUSED, only John could: ${explorer(refused.hash)}`)
+  say(`3. She still owes $${open / UNIT}.`)
+  record('forgive', {
+    contract: net.deployment.contract, registered: explorer(hash), refusedForgiving: { tx: explorer(refused.hash) }, stillOwed: Number(open / UNIT),
+  })
+}
+
 async function finisher() {
   const helper = await upload('ibiti_finish')
   save('deployments/testnet.json', {
@@ -514,7 +533,7 @@ async function renew() {
   console.log(explorer(done.hash))
 }
 
-const commands = { ledger, download, renew, deploy, round, finish: finisher, group, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
+const commands = { ledger, download, renew, deploy, round, finish: finisher, group, forgive, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)

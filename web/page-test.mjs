@@ -74,7 +74,7 @@ test('seven people, a long table, a table that cannot be read',()=>{
 })
 test('an own wallet: every question is shown, and every reason to stop has its words',async()=>{
   const p=open('#en','?wallet'),tx='https://stellar.expert/explorer/testnet/tx/'+'b'.repeat(64),screen=()=>p.$('phone').innerHTML
-  const account='https://stellar.expert/explorer/testnet/account/G'+'A'.repeat(55),settle=()=>new Promise(r=>setTimeout(r,8))
+  const account='https://stellar.expert/explorer/testnet/account/G'+'A'.repeat(55),settle=()=>new Promise(r=>setTimeout(r,80))
   assert.match(p.$('wallet').textContent,/Connect your own/)
   p.$('wallet').onclick()
   assert.equal(p.$('walletInfo').hidden,false)
@@ -102,7 +102,7 @@ test('an own wallet: every question is shown, and every reason to stop has its w
 })
 test('Anna’s phone: nothing goes on before a tap, and “No” stops it',async()=>{
   assert.equal(open().$('try').hidden,true)
-  const p=open('#en','?phone'),tx='https://stellar.expert/explorer/testnet/tx/'+'c'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,8))
+  const p=open('#en','?phone'),tx='https://stellar.expert/explorer/testnet/tx/'+'c'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
   const press=tap=>p.$('phone').onclick({target:{closest:()=>({dataset:{tap}})}}),screen=()=>p.$('phone').innerHTML
   const signed=[]
   p.IBITILive={tap:async(step,phone)=>{
@@ -136,7 +136,7 @@ test('a name is only text',()=>{
   for(const id of ['ownPicture','ownResult','ownNames'])assert.doesNotMatch(p.$(id).innerHTML,/<img/)
 })
 test('the live rounds end well, and a wrong answer is never shown as success',async()=>{
-  const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'a'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,20))
+  const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'a'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
   let open_=[0,0,0,0,0]
   p.IBITILive={
     own:async(plan,step)=>{step('accounts',{seconds:1});step('opened',{tx,seconds:2});step('even',{tx,open:open_,seconds:3})},

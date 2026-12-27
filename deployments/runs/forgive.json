@@ -1,0 +1,8 @@
+{
+  "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
+  "registered": "https://stellar.expert/explorer/testnet/tx/b658a6311480bee16cf8938384170629391adc65187164c93a63bda9b3ca3e1c",
+  "refusedForgiving": {
+    "tx": "https://stellar.expert/explorer/testnet/tx/2d44bb6a5e2ca2325809ff5050e7212fac7d6dae9e32c85024f0f16488bdcb52"
+  },
+  "stillOwed": 500
+}

@@ -25,6 +25,7 @@ ownSum:['How much','Сколько'],
 datesTitle:['John does not want to pay','Джон не хочет платить'],
 datesLead:['Jessica has to pay her rent today. John owes her $500, but he says: “In summer you have to give me $500 too. So let’s say nobody pays anybody!” He would keep his money. And her rent?','Джессике сегодня платить за аренду. Джон должен ей $500, но говорит: «Ты ведь летом тоже обязана отдать мне $500. Давай никто никому не платит!» Деньги останутся у него. А как же аренда?'],
 datesRule:['<strong>IBITI Loop does not cancel a debt against the will of the one who waits for the money.</strong> We looked at five similar projects: none of them watches out for this by itself.','<strong>IBITI Loop не отменит долг, если против тот, кто ждёт денег.</strong> Мы посмотрели пять похожих проектов: ни один сам за этим не следит.'],
+lifeTitle:['How would you use it?','Как этим пользоваться?'],
 whoTitle:['Who needs this?','Кому это нужно?'],
 fact:['<strong>It already works in real life.</strong> In Slovenia the state clears such circles every month. In 2025 about €58 million of debt went away like that (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to people who have no such office.<br>And Anna is not alone: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни это уже работает.</strong> В Словении такие круги каждый месяц гасит государство. В 2025 году так исчезло около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это тем, у кого такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -73,6 +74,12 @@ const who=[
 ['group',['The one who brings them together','Тому, кто собрал всех вместе'],['A market, a cooperative, a network of suppliers. Presses the button once a month, and cannot change the amounts.','Рынок, кооператив, сеть поставщиков. Нажимает кнопку раз в месяц, а подменить суммы не может.']],
 ['stellar',['Stellar','Сети Stellar'],['New people: shops and workshops that settle up there.','Новые люди: магазины и мастерские, которые рассчитываются в ней.']]
 ]
+const life=[
+[['Everybody joins','Все входят в одну программу'],['The café, the print shop, the courier: all who owe each other something.','Кафе, типография, курьер: все, кто что-то должен друг другу.']],
+[['They write it down','Записывают долги'],['Who owes whom, how much and by what day. Both sign.','Кто кому должен, сколько и до какого дня. Подписывают оба.']],
+[['They say yes once','Один раз говорят «да»'],['Yes, you may clear what we owe each other in a circle.','Да, можно убирать то, что мы должны друг другу по кругу.']],
+[['One presses the button','Кто-то нажимает кнопку'],['Once a month, for example. The circles are gone. What is left everybody pays, on the day they agreed.','Например, раз в месяц. Круги исчезают. Остаток каждый платит сам, в тот день, о котором договорились.']]
+]
 const why=[
 [['You say yes once','Сказал «да» один раз'],['No collecting signatures every month. One is on holiday, the others do not wait.','Не нужно каждый месяц собирать подписи. Один уехал в отпуск, остальные не ждут.']],
 [['Nobody cheats','Никто не подменит'],['Everybody sees the amounts, and nobody can change them in secret. We never hold your money.','Суммы видят все, и тайком их не изменить. А чужих денег мы не держим.']],
@@ -80,6 +87,7 @@ const why=[
 ]
 const honest=[
 ['It is test money. There are no real customers and no security audit yet.','Деньги тестовые. Настоящих клиентов и проверки безопасности пока нет.'],
+['The program does not take money out of anybody’s pocket. Everybody pays by themselves. But nobody can wipe out a debt in secret: two people signed it.','Программа сама не забирает деньги ни у кого. Каждый платит сам. Но стереть долг тайком нельзя: под ним две подписи.'],
 ['The story and the companies are invented. What happens on Stellar is real.','История и компании выдуманы. А всё, что происходит в сети Stellar, настоящее.'],
 ['Everybody can see the amounts. And the program does not know if the goods arrived: it trusts the two signatures.','Суммы видны всем. И программа не знает, привезли ли товар: она верит двум подписям.']
 ]
@@ -184,13 +192,15 @@ function render(){
   $('bars').innerHTML=[1000,980,970].map((sum,i)=>'<div class="bar3"><span>'+[tr('Anna owes Jessica','Анна должна Джессике'),tr('Jessica owes John','Джессика должна Джону'),tr('John owes Anna','Джон должен Анне')][i]+' <b>'+money(sum)+'</b></span><div><i><s>$970</s></i><em'+(sum>970?'':' class="zero"')+'>'+(sum>970?money(sum-970):'✓ $0')+'</em></div></div>').join('')
   drawChain()
   $('who').innerHTML=who.map(([pic,head,body])=>card(tr(...head),tr(...body),faces[pic]?'<img src="'+faces[pic]+'" alt="" width="56" height="56">':glyph[pic])).join('')
+  $('life').innerHTML=life.map(([head,body],i)=>card(tr(...head),tr(...body),'<span class="num">'+(i+1)+'</span>')).join('')
   $('why').innerHTML=why.map(([head,body])=>card(tr(...head),tr(...body))).join('')
   $('thirtyLink').textContent=tr('See the 30 companies','Посмотреть 30 компаний')
   $('thirtyLink').href='network.html'+(ru?'#ru':'#en')
   $('cheats').innerHTML=[
+    [['John does not want to pay today','Джон не хочет платить сегодня'],['Today means today. The debt stays.','Сегодня значит сегодня. Долг остаётся.'],proof.early],
+    [['Jessica wants to wipe out her debt for summer','Джессика хочет стереть свой летний долг'],['Only John could, she owes it to him. The debt stays.','Стереть его мог бы только Джон: это ему должны. Долг остаётся.'],proof.forgive],
     [['The same bills twice','Те же счета дважды'],['They are already closed. A second time does not work.','Они уже закрыты. Второй раз не пройдёт.'],proof.repeat],
-    [['Anna’s bill: $1,100 instead of $1,000','Счёт Анны: $1 100 вместо $1 000'],['Both must sign the same amount. It was not the same.','Подписать должны оба, и одну сумму. А она не совпала.'],proof.altered],
-    [['John does not want to pay today','Джон не хочет платить сегодня'],['Today means today. The debt stays.','Сегодня значит сегодня. Долг остаётся.'],proof.early]
+    [['Anna’s bill: $1,100 instead of $1,000','Счёт Анны: $1 100 вместо $1 000'],['Both must sign the same amount. It was not the same.','Подписать должны оба, и одну сумму. А она не совпала.'],proof.altered]
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://testnet.steexp.com/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'

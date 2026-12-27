@@ -220,6 +220,11 @@ export class Testnet {
     return this.loop.call('settle', idList(ids))
   }
 
+  /** Forgives a part of a debt. Only the one who waits for the money may do it. */
+  writeOff(id, amount) {
+    return this.loop.call('write_off', nativeToScVal(unhex(id)), i128(amount))
+  }
+
   /** `firm` lets its money be used up to `days` earlier than it is freed from its own debt. */
   allow(firm, asset, days) {
     const seconds = BigInt(days) * 86_400n, expires = BigInt(Math.floor(Date.now() / 1000)) + 30n * 86_400n
@@ -227,11 +232,11 @@ export class Testnet {
   }
 
   /**
-   * A netting that the contract will refuse. Simulation answers with the error
+   * A netting, or another `operation`, that the contract will refuse. Simulation answers with the error
    * only, so the entries it reads are listed here by hand. That way the refusal
    * itself is written on the ledger and has a receipt.
    */
-  doomed(account, ids, firms, asset = this.deployment.demoAsset) {
+  doomed(account, ids, firms, asset = this.deployment.demoAsset, operation = this.settle(ids)) {
     const entry = (...key) => xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
       contract: this.loop.address().toScAddress(), key: nativeToScVal(key), durability: xdr.ContractDataDurability.persistent,
     }))
@@ -243,7 +248,7 @@ export class Testnet {
       .setReadWrite([...ids.map(id => entry(name('Invoice'), nativeToScVal(unhex(id)))), ...each('Position')])
       .setResources(10_000_000, 60_000, 10_000).setResourceFee(5_000_000).build()
     return new TransactionBuilder(account, { fee: '10000', networkPassphrase: this.deployment.passphrase })
-      .addOperation(this.settle(ids)).setSorobanData(data).setTimeout(1800).build()
+      .addOperation(operation).setSorobanData(data).setTimeout(1800).build()
   }
 
   /** The demo dollar of one visitor. Its id is known before it exists. */
