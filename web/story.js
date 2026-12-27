@@ -8,7 +8,7 @@ const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US',{minimumFractionD
 const text={
 code:['Code','Код'],
 title:['Everyone owes someone. Nobody can pay first.','Все друг другу должны. Первым заплатить не может никто.'],
-intro:['Anna has to give Jessica $1,000 by Friday, or her café will not open on Monday. <strong>All she has is $30.</strong> John owes her $970, but he is waiting for Jessica. And Jessica is waiting for Anna.','До пятницы Анна должна отдать Джессике $1 000, иначе в понедельник кафе не откроется. <strong>А у неё есть только $30.</strong> Джон должен ей $970, но сам ждёт денег от Джессики. А Джессика ждёт их от Анны.'],
+intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> Everybody waits for everybody. Press the button and watch how <strong>IBITI Loop</strong> gets them out.','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных пусто.</strong> Все ждут друг друга. Нажмите кнопку и смотрите, как <strong>IBITI Loop</strong> их выручает.'],
 film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
 howTitle:['How can a debt just disappear?','Как долг может просто исчезнуть?'],
 how1:['1. The same $970 is in every bill. Out it goes!','1. В каждом счёте одни и те же $970. Убираем!'],
@@ -54,17 +54,17 @@ const stepText={
 accounts:[['Anna, Jessica and John join Stellar','Анна, Джессика и Джон входят в сеть Stellar'],['Brand new, only for you. The money is test money.','Совсем новые, только для вас. Деньги тестовые.']],
 opened:[['They write down who owes whom','Они записывают, кто кому должен'],['Anna owes $1,000, Jessica $980, John $970.','Анна должна $1 000, Джессика $980, Джон $970.']],
 netted:[['$970 comes off every bill, all at once','$970 исчезают из всех счетов сразу'],['Nobody had to pay anything for it.','Платить за это никому не пришлось.']],
-paid:[['Anna pays Jessica $30','Анна платит Джессике $30'],['It is all she has. And now it is enough!','Это всё, что у неё есть. И теперь этого хватает!']],
+paid:[['Anna pays Jessica $30','Анна платит Джессике $30'],['It is all she has, and now it is enough.','Это всё, что у неё есть, и теперь этого хватает.']],
 even:[['Jessica pays John $10','Джессика платит Джону $10'],['The $10 come out of Anna’s $30. Everybody is even.','Она берёт их из тех $30, что дала Анна. Все в расчёте.']],
 refused:[['A cheat sends the same bills again','Обманщик приносит те же счета ещё раз'],['Refused! These bills are already closed.','Отказано! Эти счета уже закрыты.'],['Will it work a second time?','Получится ли у него второй раз?']]
 }
 const captions={
-idle:['Anna waits for John. John waits for Jessica. And Jessica waits for Anna. So Anna is waiting for herself!','Анна ждёт Джона. Джон ждёт Джессику. А Джессика ждёт Анну. Выходит, Анна ждёт саму себя!'],
+idle:['Anna has only $30. She can’t pay Jessica until John pays her. John waits for Jessica. And Jessica waits for Anna.','У Анны только $30. Она не может заплатить Джессике, пока ей не заплатит Джон. Джон ждёт Джессику. А Джессика ждёт Анну.'],
 accounts:['All three are here.','Все трое на месте.'],
 opened:['The debts are written down. Now watch the numbers…','Долги записаны. Теперь следите за цифрами…'],
-netted:['Gone! Anna owed $1,000. Now she owes only $30, and she has $30!','Исчезло! Анна была должна $1 000. Теперь она должна всего $30, и $30 у неё есть!'],
+netted:['Gone! Anna owed $1,000. Now she owes $30, and she has $30.','Исчезло! Анна была должна $1 000. Теперь она должна $30, и $30 у неё есть.'],
 paid:['Anna paid. Now Jessica can pay John.','Анна заплатила. Теперь Джессика может заплатить Джону.'],
-even:['Everybody is even. On Monday the café will open!','Все в расчёте. В понедельник кафе откроется!'],
+even:['Everybody is even. Anna’s $30 were enough to close $2,950 of debt.','Все в расчёте. Чтобы закрыть $2 950 долга, хватило $30 Анны.'],
 refused:['A cheat brought the same bills again. No luck: they are already closed.','Обманщик принёс те же счета ещё раз. Не вышло: они уже закрыты.']
 }
 const who=[

@@ -40,7 +40,7 @@ failed:['The wallet did not work as expected. Open it, unlock it, reload this pa
 const order=['bills','clear','pay']
 const button=(tap,words)=>'<button type="button" class="'+(tap==='no'?'no':'yes')+'" data-tap="'+tap+'">'+words+'</button>'
 const sheets={
-start:()=>'<h3>'+tr('You are Anna','Вы Анна')+'</h3><p>'+tr('By Friday you have to pay $1,000, or the café closes. And all you have is $30.','До пятницы нужно отдать $1 000, а то кафе закроется. А у вас только $30.')+'</p>'+button('start',tr('Start','Начать')),
+start:()=>'<h3>'+tr('You are Anna','Вы Анна')+'</h3><p>'+tr('You owe $1,000 and have only $30. Let’s get you out of this.','Вы должны $1 000, а есть только $30. Давайте это исправим.')+'</p>'+button('start',tr('Start','Начать')),
 bills:()=>'<h3>'+tr('Confirm your bills?','Подтвердить ваши счета?')+'</h3><ul>'+
   '<li><span>'+tr('You owe Jessica','Вы должны Джессике')+'</span><b>'+money(1000)+'</b></li>'+
   '<li><span>'+tr('John owes you','Джон должен вам')+'</span><b>'+money(970)+'</b></li>'+
@@ -64,7 +64,7 @@ function drawPhone(){
   const clock=new Date().toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})
   const coming=busy&&balance===null
   const sheet=busy?(ask&&own?'<h3>'+tr(asks[ask-1][0],asks[ask-1][1])+'</h3><p>'+tr(asks[ask-1][2],asks[ask-1][3])+' '+tr('No wallet window? Open Varial yourself.','Окно кошелька не открылось? Откройте Varial сами.')+'</p>'+button('stop',tr('Stop','Остановить')):ask?'<small class="count">'+(order.indexOf(ask)+1)+' / 3</small>'+sheets[ask]():'<p class="wait2">'+tryWaiting()+'</p>'):
-    state==='done'?'<h3>'+tr('Everybody is even!','Все в расчёте!')+'</h3><p>'+(own?tr('Signed by your own wallet.','Подписал ваш кошелёк.'):tr('On Monday the café will open!','В понедельник кафе откроется!'))+'</p>'+button('start',own?tr('Now with the demo phone','Теперь с демо-телефоном'):tr('Once more','Ещё раз')):
+    state==='done'?'<h3>'+tr('Everybody is even!','Все в расчёте!')+'</h3><p>'+(own?tr('Signed by your own wallet.','Подписал ваш кошелёк.'):tr('Your three taps, '+me.seconds+' seconds.','Три ваших нажатия, '+me.seconds+' с.'))+'</p>'+button('start',own?tr('Now with the demo phone','Теперь с демо-телефоном'):tr('Once more','Ещё раз')):
     state==='failed'?'<small class="problem2">'+tr(...me.problem)+'</small>'+button('start',own?tr('Use the demo phone','Взять демо-телефон'):tr('Start again','Начать снова')):sheets.start()
   const key=state+ask+(busy&&!ask),fresh=me.sheet!==key // the card slides in only when it is another one
   me.sheet=key
