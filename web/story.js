@@ -8,16 +8,16 @@ const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US')
 const text={
 code:['Code','Код'],
 title:['Everyone owes someone. Nobody can pay first.','Все друг другу должны. Первым заплатить не может никто.'],
-intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>IBITI Loop</strong> takes the same $970 off all three bills at once. <strong>$2,910 of debt is gone, and no money had to move.</strong>','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>IBITI Loop</strong> снимает одни и те же $970 со всех трёх счетов сразу. <strong>$2 910 долга исчезло, и ни один доллар не пришлось двигать.</strong>'],
-film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
+intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> <strong>IBITI Loop</strong> takes the same $970 off all three bills at once. <strong>$2,910 of debt is gone, and no money had to move.</strong>','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных ничего.</strong> <strong>IBITI Loop</strong> снимает одни и те же $970 со всех трёх счетов сразу. <strong>$2 910 долга исчезло, и ни один доллар не пришлось двигать.</strong>'],
+film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
 howTitle:['How can a debt just disappear?','Как долг может просто исчезнуть?'],
 how1:['The same $970 is hiding in every bill. Each of the three waits for it, and each of the three owes it.','В каждом счёте прячутся одни и те же $970. Каждый из троих их ждёт, и каждый из троих их должен.'],
-how2:['So we take it off all three bills. Everybody gets $970 less and pays $970 less. <strong>Nobody wins, nobody loses, and only $30 and $10 are left to pay.</strong>','Поэтому мы снимаем их со всех трёх счетов. Каждый получит на $970 меньше и заплатит на $970 меньше. <strong>Никто не выиграл и не потерял, а заплатить осталось только $30 и $10.</strong>'],
+how2:['So we take it off all three bills. Everybody gets $970 less and pays $970 less. <strong>Nobody wins, nobody loses, and only $30 and $10 are left to pay.</strong><br><br>Anna’s $30 are enough for both. She gives them to Jessica. Jessica takes $10 out of them for John and keeps $20.','Поэтому мы снимаем их со всех трёх счетов. Каждый получит на $970 меньше и заплатит на $970 меньше. <strong>Никто не выиграл и не потерял, а заплатить осталось только $30 и $10.</strong><br><br>На всё хватает тех $30, что есть у Анны. Она отдаёт их Джессике. Джессика берёт из них $10 для Джона, а $20 оставляет себе.'],
 whoTitle:['Who needs this, and what do they get?','Кому это нужно и что они получат?'],
 fact:['<strong>The idea works in real life.</strong> In Slovenia a state office clears such circles every month. In 2025 about 1,000 firms a month sent in their bills, and about €58 million of debt was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to groups that have no such office.<br>And it is not only Anna: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея уже работает.</strong> В Словении такие круги каждый месяц гасит государственная служба. В 2025 году около 1 000 фирм в месяц подавали свои счета, и погашено около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это группам, у которых такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
 why:['Three friends can sort this out on a napkin. Thirty strangers can’t. They need one shared notebook that nobody can change in secret. That is Stellar.','Три друга разберутся на салфетке. Тридцать незнакомцев нет. Им нужна одна общая тетрадь, в которой никто ничего не изменит тайком. Это и есть Stellar.'],
-thirty:['<strong>We tried it with 30 invented companies and 96 bills.</strong> They owed $139,528. After 4 transactions on the test network they owed $64,691. More than half was gone, and no money moved. Real life is less tidy: in a <a href="https://www.mdpi.com/1911-8074/13/12/295">study with real bills from Sardinia</a> the same idea cut the net debt between firms by about 25%.','<strong>Мы проверили это на 30 выдуманных компаниях и 96 счетах.</strong> Они были должны $139 528. После 4 операций в тестовой сети осталось $64 691. Больше половины исчезло, и деньги не двигались. В жизни скромнее: в <a href="https://www.mdpi.com/1911-8074/13/12/295">исследовании на настоящих счетах с Сардинии</a> та же идея уменьшила чистый долг между фирмами примерно на 25%.'],
+thirty:['<strong>We tried it with 30 invented companies and 96 bills.</strong> They owed $139,528. After 4 transactions on the test network they owed $64,691. More than half was gone, and no money moved. Real life is less tidy: in a <a href="https://www.mdpi.com/1911-8074/13/12/295">study with real bills from Sardinia</a> the same idea cut the net debt between firms by about 25%.','<strong>Мы проверили это на 30 выдуманных компаниях и 96 счетах.</strong> Они были должны $139 528. После 4 операций в тестовой сети осталось $64 691. Больше половины исчезло, и деньги не двигались. В жизни скромнее: в <a href="https://www.mdpi.com/1911-8074/13/12/295">исследовании на настоящих счетах с Сардинии</a> та же идея уменьшила чистый долг между фирмами примерно на 25%.'],
 cheatTitle:['We tried to cheat. Stellar has the receipts.','Мы пробовали обмануть. Вот чеки в Stellar.'],
 honestTitle:['What it is not, yet','Чего здесь пока нет'],
 foot:['IBITI Labs · Built for Stellar Hacks: Full Orbit','IBITI Labs · Сделано для Stellar Hacks: Full Orbit']
@@ -40,23 +40,23 @@ refused:{open:[0,0,0],cash:[0,20,10]}
 }
 const stepText={
 accounts:[['Anna, Jessica and John get accounts','Анна, Джессика и Джон получают счета в сети'],['Brand new, only for you. Free test money.','Совсем новые, только для вас. Бесплатные тестовые деньги.']],
-opened:[['They put in their bills. Each signs once','Они вносят свои счета. Каждый подписывает один раз'],['$1,000, $980 and $970.','$1 000, $980 и $970.']],
+opened:[['They put in their bills. Each signs once','Они вносят свои счета. Каждый подписывает один раз'],['$1,000, $980 and $970.','$1 000, $980 и $970.']],
 netted:[['$970 comes off every bill, all at once','$970 снимаются со всех счетов сразу'],['Nobody had to pay first. No money moved.','Никому не пришлось платить первым. Деньги не двигались.']],
 paid:[['Anna pays Jessica $30','Анна платит Джессике $30'],['It is all she has, and now it is enough.','Это всё, что у неё есть, и теперь этого хватает.']],
-even:[['Jessica pays John $10','Джессика платит Джону $10'],['Everybody is even.','Все в расчёте.']],
+even:[['Jessica pays John $10','Джессика платит Джону $10'],['She takes them out of Anna’s $30. Everybody is even.','Она берёт их из тех $30, что дала Анна. Все в расчёте.']],
 refused:[['A cheat sends the same bills again','Обманщик отправляет те же счета ещё раз'],['Refused! These bills are already closed.','Отказано! Эти счета уже закрыты.']]
 }
 const captions={
-idle:['Anna can’t pay Jessica until John pays her. John waits for Jessica. And Jessica waits for Anna.','Анна не может заплатить Джессике, пока ей не заплатит Джон. Джон ждёт Джессику. А Джессика ждёт Анну.'],
+idle:['Anna has only $30. She can’t pay Jessica until John pays her. John waits for Jessica. And Jessica waits for Anna.','У Анны только $30. Она не может заплатить Джессике, пока ей не заплатит Джон. Джон ждёт Джессику. А Джессика ждёт Анну.'],
 accounts:['Three new accounts are ready on the Stellar test network.','Три новых счёта готовы в тестовой сети Stellar.'],
 opened:['All three bills are confirmed by both sides. Now look at the numbers…','Все три счёта подтвердили обе стороны. Теперь следите за цифрами…'],
-netted:['Gone! Anna owed $1,000. Now she owes $30, and she has $30.','Исчезло! Анна была должна $1 000. Теперь она должна $30, и $30 у неё есть.'],
+netted:['Gone! Anna owed $1,000. Now she owes $30, and she has $30.','Исчезло! Анна была должна $1 000. Теперь она должна $30, и $30 у неё есть.'],
 paid:['Anna paid. Now Jessica can pay John.','Анна заплатила. Теперь Джессика может заплатить Джону.'],
-even:['Everybody is even. $2,950 of debt was closed with only $30 of cash.','Все в расчёте. $2 950 долга закрыли, имея всего $30 наличными.'],
+even:['Everybody is even. $2,950 of debt was closed with only $30 of cash.','Все в расчёте. $2 950 долга закрыли, имея всего $30 наличными.'],
 refused:['Everybody is even, and the cheat got nothing.','Все в расчёте, а обманщик не получил ничего.']
 }
 const who=[
-['anna-happy',['Anna, who owes','Анна, которая должна'],['Her debt shrinks from $1,000 to $30, without a loan.','Её долг уменьшился с $1 000 до $30, без кредита.']],
+['anna-happy',['Anna, who owes','Анна, которая должна'],['Her debt shrinks from $1,000 to $30, without a loan.','Её долг уменьшился с $1 000 до $30, без кредита.']],
 ['john-happy',['John, who waits','Джон, который ждёт'],['He stops waiting for somebody else to pay first.','Он больше не ждёт, пока кто-то заплатит первым.']],
 ['group',['Who presses the button?','Кто нажимает кнопку?'],['The organiser of a cooperative or a supplier network, once a month. The organiser cannot change a single number.','Организатор кооператива или сети поставщиков, раз в месяц. Изменить хотя бы одну цифру он не может.']],
 ['stellar',['Stellar','Сеть Stellar'],['Everyday firms whose bills and payments happen on its network.','Обычные фирмы, чьи счета и платежи проходят в её сети.']]
@@ -123,7 +123,7 @@ function render(){
   $('thirtyLink').href='network.html'+(ru?'#ru':'#en')
   $('cheats').innerHTML=[
     [['The same bills twice','Те же счета дважды'],['A closed bill cannot be cleared again.','Закрытый счёт нельзя погасить ещё раз.'],proof.repeat],
-    [['$1,100 instead of $1,000','$1 100 вместо $1 000'],['Both sides must confirm exactly the same amount.','Обе стороны должны подтвердить одну и ту же сумму.'],proof.altered],
+    [['$1,100 instead of $1,000','$1 100 вместо $1 000'],['Both sides must confirm exactly the same amount.','Обе стороны должны подтвердить одну и ту же сумму.'],proof.altered],
     [['My money today for a debt in half a year','Мои деньги сегодня за долг через полгода'],['Our own rule: each firm decides how much time it is ready to give away. Without its yes, the answer is no.','Наше собственное правило: фирма сама решает, сколько времени готова уступить. Без её «да» ответ «нет».'],proof.early]
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')

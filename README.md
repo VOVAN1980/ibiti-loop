@@ -7,13 +7,14 @@
 
 [![Anna on the phone with a final notice for $1,000: waiting for herself?!](docs/cover.jpg)](https://youtu.be/nGL2Fr_Vu2w)
 
-Anna's café owes Jessica's print shop $1,000. Anna has $30.
+Anna's café owes Jessica's print shop $1,000. Anna has only $30.
 John, the courier, owes Anna $970, but he waits for $980 from Jessica.
 And Jessica waits for Anna. *Anna is waiting for herself.*
 
 IBITI Loop takes the same $970 off all three bills in one Stellar transaction.
-Now Anna owes $30, and she has $30. She pays Jessica, Jessica pays John $10, and
-everybody is even: $2,950 of debt closed with $30 of cash and no loan.
+Now Anna owes $30, and she has $30. She pays Jessica, Jessica takes $10 out of it
+for John, and everybody is even: $2,950 of debt closed with $30 of cash and no
+loan.
 
 **Who needs this?** Small firms that wait for money from each other.
 
