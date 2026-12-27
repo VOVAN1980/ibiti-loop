@@ -27,6 +27,13 @@ test('mistakes are marked and left out',()=>{
 test('a seventh person is too many',()=>{
   assert.equal(plan([['A','B','1'],['C','D','1'],['E','F','1'],['G','A','1']]).tooMany,true)
 })
+test('rows copied from a spreadsheet',()=>{
+  const paste=text=>JSON.parse(JSON.stringify(vm.runInNewContext(read('solver.js')+read('own.js')+';ownPaste')(text)))
+  assert.deepEqual(paste('Who owes\tTo whom\tHow much\r\nMia\tLeo\t$1,200.00\r\nLeo\tMia\t1 000 €\r\n'),{rows:[{from:'Mia',to:'Leo',sum:'1,200'},{from:'Leo',to:'Mia',sum:'1 000'}],more:0})
+  assert.deepEqual(paste('just a name').rows,[])
+  assert.equal(paste('A;B;12.50').rows[0].sum,'12.50') // cents are not dropped, the form asks for whole dollars
+  assert.deepEqual([paste('A\tB\t1\n'.repeat(11)).rows.length,paste('A\tB\t1\n'.repeat(11)).more],[8,3])
+})
 test('no one gains or loses, 500 random groups',()=>{
   let s=7
   const pick=n=>(s=Math.imul(s,48271)%2147483647,Math.abs(s)%n)
@@ -36,6 +43,6 @@ test('no one gains or loses, 500 random groups',()=>{
     const p=plan(rows),net=Array(6).fill(0)
     p.bills.forEach((b,i)=>{const cut=b.amount-p.after[i];assert(cut>=0&&p.after[i]>=0);net[b.debtor]-=cut;net[b.creditor]+=cut})
     assert(net.every(x=>x===0))
-    assert(p.loops.length||p.missing)
+    assert(p.loops.length?p.total-p.left<=p.most:p.missing)
   }
 })

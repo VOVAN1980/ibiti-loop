@@ -167,7 +167,8 @@ already due; for the uneven network the due dates were moved back 20 days.
 
 Registering permissions and invoices costs more than netting them, mostly rent
 for half a year of storage: about 0.76 XLM in total for the café, 16.2 XLM for
-the 96 invoices. On top of that the first invoice on a new contract pays the rent
+the 96 invoices. At the price of 27 December 2026 ($0.115) that is about 9 cents
+and $1.86. On top of that the first invoice on a new contract pays the rent
 of the contract itself, 27.8 XLM on Testnet. In our recorded café run three firms
 proposed at the same moment and each was charged this. Whoever runs a group can
 pay it for everybody instead: `node scripts/testnet.mjs renew`, every two months.

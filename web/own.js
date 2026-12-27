@@ -25,8 +25,15 @@ function ownPlan(rows){
   plan.cuts=solved.cuts.map(Number)
   plan.after=solved.after.map(b=>Number(b.remaining))
   plan.left=Number(solved.left)
+  plan.most=Number(solved.upper) // nobody could clear more, the solver checks the proof
   if(!plan.loops.length)plan.missing=ownMissing(bills)
   return plan
+}
+/** Rows copied from a spreadsheet: who owes, to whom, how much. Lines without an amount, such as a heading, are left out. */
+function ownPaste(text){
+  const lines=String(text).split(/\r?\n/).map(line=>line.split(/\t|;/).map(cell=>cell.trim())).filter(cells=>cells.length>2)
+  const rows=lines.map(([from,to,sum])=>({from:from.slice(0,16),to:to.slice(0,16),sum:sum.replace(/^[^0-9]+/,'').replace(/[.,]00\D*$/,'').replace(/[^0-9]+$/,'')})).filter(r=>r.sum)
+  return {rows:rows.slice(0,OWN.bills),more:Math.max(0,rows.length-OWN.bills)}
 }
 /** The one bill that turns the longest chain of debts into a circle. */
 function ownMissing(bills){

@@ -14,7 +14,7 @@ const colors=['#2659ee','#0b7a5c','#b4460b','#7a3fd0','#b0246a','#35607f']
 const own={state:'idle',steps:{},touched:false,rows:[]}
 const ownSteps=['accounts','opened','netted']
 const ownText={
-accounts:[['Everybody gets a new test account','Каждый получает новый тестовый счёт в сети'],['Names stay on this page. Stellar sees only the amounts.','Имена остаются на этой странице. Stellar видит только суммы.']],
+accounts:[['Everybody gets a new test account','Каждый получает новый тестовый счёт в сети'],['Names stay on this page. Stellar sees test accounts, amounts and dates.','Имена остаются на этой странице. Stellar видит тестовые счета, суммы и даты.']],
 opened:[['All bills are written down','Все счета записаны'],['The one who owes and the one who waits both sign.','Подписывают оба: и кто должен, и кто ждёт.']],
 netted:[['All circles are cleared at once','Все круги погашены сразу'],['One transaction. No money moved.','Одна операция. Деньги не двигались.']]
 }
@@ -73,6 +73,7 @@ function drawOwnResult(){
       tr(money(gone)+' of debt is gone. Nobody paid anything.',money(gone)+' долга исчезло. Никто ничего не платил.'):
       plan.loops.length===1?tr('One circle found. '+money(gone)+' of debt can go.','Найден круг. Можно убрать '+money(gone)+' долга.'):
       tr(plan.loops.length+' circles found. '+money(gone)+' of debt can go.','Найдено кругов: '+plan.loops.length+'. Можно убрать '+money(gone)+' долга.'))+'</p><ul>'+
+    '<li class="most">'+(gone===plan.most?tr('More is not possible. The program proves it.','Больше убрать нельзя. Программа это доказывает.'):tr('The most possible is '+money(plan.most)+'.','Самое большее, что возможно: '+money(plan.most)+'.'))+'</li>'+
     plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+money(plan.cuts[i])+' on each bill','−'+money(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+'</ul>'
   $('ownResult').innerHTML=html
 }
@@ -114,6 +115,14 @@ function edited(form){
 $('ownRows').oninput=e=>{
   own.rows[e.target.closest('.bill').dataset.row][e.target.dataset.k]=e.target.value
   edited(false)
+}
+$('ownRows').onpaste=e=>{
+  const {rows,more}=ownPaste(e.clipboardData.getData('text'))
+  if(!rows.length)return
+  e.preventDefault()
+  own.rows=rows
+  edited(true)
+  if(more)$('ownNote').insertAdjacentHTML('afterbegin','<p>'+tr('This page takes the first 8 bills. Not taken: ','Страница берёт первые 8 счетов. Не взято: ')+more+'.</p>')
 }
 $('ownRows').onclick=e=>{
   const drop=e.target.closest('[data-drop]')
@@ -169,7 +178,7 @@ const dateSteps=['opened','refused','agreed','netted']
 const dateText={
 opened:[['Both bills are written down','Оба счёта записаны'],['$500 today, and $500 in half a year.','$500 сегодня и $500 через полгода.']],
 refused:[['John tries to cancel them','Джон пробует их зачеркнуть'],['Refused! Jessica did not agree to wait.','Отказано! Джессика не соглашалась ждать.']],
-agreed:[['Jessica changes her mind and signs','Джессика передумала и подписывает'],['It is her money and her time, so only she can say yes.','Это её деньги и её время, поэтому «да» может сказать только она.']],
+agreed:[['Jessica changes her mind and signs','Джессика передумала и подписывает'],['It is her money, so only she can say yes. Her yes lasts 30 days, and she can take it back.','Это её деньги, поэтому «да» может сказать только она. Оно действует 30 дней, и его можно забрать.']],
 netted:[['John tries again','Джон пробует ещё раз'],['Now it works. Both bills are closed.','Теперь получилось. Оба счёта закрыты.']]
 }
 const dateCaptions={
