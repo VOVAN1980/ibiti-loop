@@ -241,12 +241,12 @@ const small=address=>address.slice(0,4)+'…'+address.slice(-4)
 // What each function of our contracts does: when it went through, and when it was refused.
 const words={
 open:[['The bills were written down. Both sides of every bill signed.','Счета записаны. Каждый счёт подписали обе стороны.']],
-settle:[['The same amount came off every bill of the circle, all at once.','Со всех счетов круга сразу сняли одну и ту же сумму.'],['Somebody tried to clear these bills, and the contract said no.','Кто-то пробовал погасить эти счета, но контракт сказал «нет».']],
+settle:[['The same amount came off every bill of the circle, all at once.','Со всех счетов круга сразу сняли одну и ту же сумму.'],['Somebody tried to clear these bills, and was refused.','Кто-то пробовал погасить эти счета, но ему отказали.']],
 settle_batch:[['Several circles of bills were cleared, all at once.','Несколько кругов счетов погашены сразу.']],
 finish:[['The circles were cleared and the rest was paid, all at once.','Круги погашены, и остаток заплачен, всё сразу.']],
 pay:[['A bill was paid.','Счёт оплачен.']],
 allow:[['A firm gave its permission.','Фирма дала своё согласие.']],
-accept:[['A bill was confirmed by the one who owes.','Тот, кто должен, подтвердил счёт.'],['Somebody tried to confirm a bill with another amount, and the contract said no.','Кто-то пробовал подтвердить счёт с другой суммой, но контракт сказал «нет».']]
+accept:[['A bill was confirmed by the one who owes.','Тот, кто должен, подтвердил счёт.'],['Somebody tried to confirm a bill with another amount, and was refused.','Кто-то пробовал подтвердить счёт с другой суммой, но ему отказали.']]
 }
 /** The address of a contract inside a call, compared with ours. */
 function contractOf(parameter){
@@ -307,7 +307,7 @@ function draw(){
       row(tr('Money moved','Переведено денег'),moved.length?moved.map(c=>amount(c.amount,c.asset_code)+' <small>'+small(esc(c.from))+' → '+small(esc(c.to))+'</small>').join('<br>'):'<b>$0</b>'+(tx.successful?'':' '+tr('Nothing changed on any bill.','Ни один счёт не изменился.')))+
       row(tr('When','Когда'),new Date(tx.created_at).toLocaleString(ru?'ru-RU':'en-GB',{dateStyle:'long',timeStyle:'medium'}))+
       row(tr('Network fee','Плата сети'),number(tx.fee_charged/1e7)+' XLM')+
-      (call?row(tr('Contract','Контракт'),(ours?esc(ours[0])+' <small>'+small(ours[1])+'</small>':tr('not ours','не наш'))+(name?' · <code>'+esc(name)+'</code>':'')):'')+
+      (call?row(tr('Program','Программа'),(ours?esc(ours[0])+' <small>'+small(ours[1])+'</small>':tr('not ours','не наш'))+(name?' · <code>'+esc(name)+'</code>':'')):'')+
       row(tr('Number of the transaction','Номер операции'),'<code>'+id+'</code>')+'</dl>'+elsewhere()
   }
   if($('again'))$('again').onclick=load

@@ -25,6 +25,16 @@ test('starts in both languages, the example has two circles',()=>{
   assert.match(open('#en').$('ownResult').innerHTML,/2 circles found/)
   assert.match(open('#ru').$('ownResult').innerHTML,/Найдено кругов: 2/)
 })
+test('every step says something, in both languages',()=>{
+  for(const language of ['#en','#ru']){
+    const p=open(language)
+    for(const id of ['steps','ownSteps','datesSteps']){
+      const lines=[...p.$(id).innerHTML.matchAll(/<strong>(.*?)<\/strong><p>(.*?)<\/p>/g)]
+      assert(lines.length>2)
+      for(const [,title,detail] of lines)assert(title.length>9&&detail.length>4,id+': '+title+' / '+detail)
+    }
+  }
+})
 test('no sum without an owner: every picture says how much each person has',()=>{
   const p=open('#en','?phone'),purses=id=>[...p.$(id).innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
   assert.deepEqual(purses('people'),['$30','$0','$0'])

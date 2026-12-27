@@ -17,9 +17,9 @@ const colors=['#2659ee','#0b7a5c','#b4460b','#7a3fd0','#b0246a','#35607f']
 const own={state:'idle',steps:{},touched:false,rows:[]}
 const ownSteps=['accounts','opened','even']
 const ownText={
-accounts:[['Everybody gets a new test account','Каждый получает новый адрес в тестовой сети'],['Names stay on this page. Stellar sees test accounts, amounts and dates.','Имена остаются на этой странице. Stellar видит тестовые адреса, суммы и даты.']],
-opened:[['All bills are written down','Все счета записаны'],['The one who owes and the one who waits both sign.','Каждый счёт подписывают оба: и должник, и тот, кому должны.']],
-even:[['Circles cleared, the rest paid','Круги погашены, остаток заплачен'],['One transaction: everything happens, or nothing at all.','Одна операция: или всё сразу, или совсем ничего.']]
+accounts:[['Everybody joins Stellar','Все входят в сеть Stellar'],['Names stay here. Only test addresses, amounts and dates go out.','Имена остаются здесь. В сеть идут только тестовые адреса, суммы и даты.']],
+opened:[['It is written down who owes whom','Записано, кто кому должен'],['Both have signed: who owes, and to whom.','Подписали оба: и кто должен, и кому.']],
+even:[['Debts gone, the rest paid','Долги убраны, остаток заплачен'],['Either everything at once, or nothing.','Или всё сразу, или ничего.']]
 }
 const mistakes={
 self:['Nobody can owe themselves. Change one name.','Нельзя быть должным самому себе. Измените одно имя.'],
@@ -243,17 +243,17 @@ $('ownRun').onclick=async()=>{
 const when={state:'idle',steps:{}}
 const dateSteps=['opened','refused','agreed','netted']
 const dateText={
-opened:[['Both debts are written down','Оба долга записаны'],['John pays today, Jessica pays in summer.','Джону платить сегодня, Джессике летом.']],
-refused:[['John asks to cancel both debts','Джон просит отменить оба долга'],['Refused! Jessica needs her money today.','Отказано! Деньги нужны Джессике сегодня.'],['Let us see what the contract says.','Посмотрим, что ответит контракт.']],
-agreed:[['Now Jessica agrees herself','Теперь Джессика согласна сама'],['Another customer paid her, and the rent is paid. Her yes lasts 30 days, and she can take it back.','Ей заплатил другой клиент, и аренда уже оплачена. Согласие действует 30 дней, его можно отозвать.'],['Only she can say yes.','Сказать «да» может только она.']],
-netted:[['John asks again','Джон просит ещё раз'],['Now it works. Both debts are cancelled.','Теперь можно. Оба долга отменены.'],['And now, with her yes?','А теперь, с её согласием?']]
+opened:[['John owes Jessica $500 today','Джон должен Джессике $500 сегодня'],['She will owe him $500 in summer.','А она ему $500 летом.']],
+refused:[['John: “Nobody pays anybody!”','Джон: «Никто никому не платит!»'],['Refused! Jessica needs her money today.','Отказано! Джессике деньги нужны сегодня.'],['Will it work?','Получится?']],
+agreed:[['The rent is paid, and Jessica agrees','Аренда оплачена, и Джессика согласна'],['Another customer paid her.','Ей заплатил другой клиент.'],['Only she decides.','Решает только она.']],
+netted:[['John asks again','Джон просит ещё раз'],['Now it works: she agreed herself.','Теперь можно: она согласилась сама.'],['And now?','А теперь?']]
 }
 const dateCaptions={
-idle:['If both debts are cancelled, Jessica cannot pay her rent today.','Если отменить оба долга, Джессике сегодня нечем платить за аренду.'],
-opened:['Now John asks to cancel both debts…','Сейчас Джон попросит отменить оба долга…'],
-refused:['The contract said no. John has to give Jessica her $500 today.','Контракт сказал «нет». Джон должен отдать Джессике $500 сегодня.'],
-agreed:['Another customer paid Jessica, and she paid the rent. Now she can wait, and she says yes.','Джессике заплатил другой клиент, и она оплатила аренду. Теперь она может подождать и говорит «да».'],
-netted:['Both debts are cancelled, and nobody is hurt: Jessica agreed herself.','Оба долга отменены, и никто не обижен: Джессика согласилась сама.']
+idle:['Jessica has to pay her rent today. And John does not want to give her the $500.','Джессике сегодня платить за аренду. А Джон не хочет отдавать ей $500.'],
+opened:['Now John tries to get away with it…','Сейчас Джон попробует отвертеться…'],
+refused:['No luck! John has to give Jessica her $500 today.','Не вышло! Джон должен отдать Джессике $500 сегодня.'],
+agreed:['Another customer paid Jessica, and the rent is paid. Now she agrees.','Джессике заплатил другой клиент, и аренда оплачена. Теперь она согласна.'],
+netted:['Now nobody owes anybody. And nobody is hurt.','Теперь никто никому не должен. И никто не обижен.']
 }
 function drawDates(){
   const step=dateSteps.filter(n=>when.steps[n]).at(-1)??'idle',busy=when.state==='running',done=when.state==='done',closed=step==='netted',rent=step==='agreed'||closed
@@ -272,10 +272,10 @@ function drawDates(){
     '<g class="rent'+(rent?' paid':'')+'" transform="translate(530 398)"><rect x="-100" y="-29" width="200" height="58" rx="8"/><text y="-5">'+tr('RENT $500','АРЕНДА $500')+'</text><text y="19">'+(rent?tr('✓ paid','✓ оплачена'):tr('pay today!','платить сегодня!'))+'</text></g>'+
     (step==='refused'?'<g class="no" transform="translate(320 244) rotate(-7)"><rect x="-124" y="-33" width="248" height="66" rx="12"/><text y="12">'+tr('REFUSED','ОТКАЗАНО')+'</text></g>':'')
   $('datesCaption').textContent=tr(...dateCaptions[step])
-  $('datesHead').textContent=done?tr('Her yes made the difference','Всё решило её «да»'):busy?tr('Happening right now','Происходит прямо сейчас'):tr('Will John get his way?','Получится ли у Джона?')
+  $('datesHead').textContent=done?tr('Jessica decided','Решила Джессика'):busy?tr('Happening right now','Происходит прямо сейчас'):tr('Will John get his way?','Получится ли у Джона?')
   $('datesRun').disabled=busy
   $('datesRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Try it live on Stellar','Проверить вживую в Stellar')
-  $('datesNote').innerHTML=done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>: that is the contract saying no.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>: это контракт сказал «нет».'):tr('Free. No wallet. About 25 seconds. Test money.','Бесплатно. Без кошелька. Около 25 секунд. Деньги тестовые.')
+  $('datesNote').innerHTML=done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>.'):tr('Free. No wallet. About 25 seconds. Test money.','Бесплатно. Без кошелька. Около 25 секунд. Деньги тестовые.')
   $('datesSteps').innerHTML=stepList(dateSteps,dateText,when)
   $('datesProblem').hidden=when.state!=='failed'
   $('datesProblem').innerHTML=when.state==='failed'?tr(...silent)+receipt(proof.early,tr('Our recorded refusal','Наш записанный отказ')):''
