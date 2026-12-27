@@ -25,6 +25,20 @@ test('starts in both languages, the example has two circles',()=>{
   assert.match(open('#en').$('ownResult').innerHTML,/2 circles found/)
   assert.match(open('#ru').$('ownResult').innerHTML,/Найдено кругов: 2/)
 })
+test('no sum without an owner: every picture says how much each person has',()=>{
+  const p=open('#en','?phone'),purses=id=>[...p.$(id).innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
+  assert.deepEqual(purses('people'),['$30','$0','$0'])
+  assert.deepEqual(purses('t_people'),['$30','$0','$0'])
+  assert.deepEqual(purses('ownPicture'),['$0','$0','$120','$0']) // Baker, Farmer, Mechanic, Tailor
+  assert.match(p.$('ownResult').innerHTML,/the mechanic pays it from the till/)
+  assert.match(p.$('ownMoney').innerHTML,/Only the mechanic has money: \$120/)
+  p.type(0,'sum','310')
+  assert.match(p.$('ownMoney').innerHTML,/We give this test money/)
+  assert.match(p.$('ownResult').innerHTML,/from own pocket: Mechanic \$120\. That is enough/)
+  p.type(0,'sum','300')
+  assert.match(p.$('ownResult').innerHTML,/Mechanic has \$120 and pays it/)
+  assert.match(p.$('ownResult').innerHTML,/Mechanic owes \$500 and gets \$380/)
+})
 test('start from zero empties the picture, also when the language changes',()=>{
   const p=open()
   assert.match(p.$('ownPicture').innerHTML,/Baker/)
@@ -121,8 +135,9 @@ test('the live rounds end well, and a wrong answer is never shown as success',as
   for(const id of ['live','ownRun','datesRun'])await p.$(id).onclick()
   await wait()
   assert.deepEqual([p.run.state,p.own.state,p.when.state],['done','done','done'])
-  assert.match(p.$('ownResult').innerHTML,/It took only \$120 of cash/)
+  assert.match(p.$('ownResult').innerHTML,/Paid from own pocket: Mechanic \$120/)
   assert.match(p.$('steps').innerHTML,/receipt\.html#en\/a{64}/)
+  assert.deepEqual([...p.$('ownPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$100','$0','$0','$20'])
   open_=[0,0,0,5,0]
   await p.$('ownRun').onclick()
   assert.equal(p.own.state,'failed')

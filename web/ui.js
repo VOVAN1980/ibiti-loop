@@ -109,7 +109,7 @@ function render(){
   $('amount').textContent=money(done?model.left:model.total)
   const ratio=Number((model.netted*10000n+model.total/2n)/model.total)/100
   $('ratio').textContent=money(model.netted)+' ('+ratio.toLocaleString(ru?'ru-RU':'en-US')+'%)'
-  $('qualifier').textContent=done?tr('is gone','исчезло'):tr('of it can just go','из него можно просто убрать')
+  $('qualifier').textContent=done?tr('is gone. What is left each company pays from its own money.','исчезло. Остаток каждая компания платит из своих денег.'):tr('of it can just go','из него можно просто убрать')
   $('bar').firstElementChild.style.width=(done?ratio:0)+'%'
   $('total').textContent=money(model.total)
   $('left').textContent=done?money(model.left):'?'

@@ -41,7 +41,8 @@ Two more things to try on the same page:
 - **Your own bills.** Type in who owes whom and how much, or paste three columns
   from a spreadsheet. The program finds the circles and proves how much debt can go
   without any cash. Then one transaction clears all circles and pays the rest. In
-  the example $1,260 of debt becomes $0 with $120 of cash, in about 20 seconds.
+  the example $1,260 of debt becomes $0, in about 20 seconds. The mechanic owes $500
+  and is owed $380, so he adds the missing $120 from his own pocket. Nobody else pays.
   This runs with test money: no real money moves and no real debt is paid.
 - **“We are even!” Not so fast.** John owes Jessica $500 today, she owes him $500
   in half a year. John tries to cancel the two: **refused**. Jessica signs that she
@@ -57,7 +58,7 @@ on Testnet:
 |---|---|
 | Three firms, $2,950 becomes $40 | [8448a172](https://vovan1980.github.io/ibiti-loop/receipt.html#en/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
 | 30 firms in one circle, one transaction | [1cfeb5f3](https://vovan1980.github.io/ibiti-loop/receipt.html#en/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
-| Four firms, five bills: two circles cleared **and** the last $120 paid, one transaction | [f67c2514](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f67c25148b5c64520c506244bc08b766c42a847e223a617b4c6cd904b9347303) |
+| Four firms, five bills: two circles cleared **and** the last $120 paid by the mechanic, one transaction | [f67c2514](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f67c25148b5c64520c506244bc08b766c42a847e223a617b4c6cd904b9347303) |
 | The same bills cleared twice: **refused**, error 5 | [12857d66](https://vovan1980.github.io/ibiti-loop/receipt.html#en/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
 | Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://vovan1980.github.io/ibiti-loop/receipt.html#en/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
 | My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
@@ -153,7 +154,7 @@ the same token through the same contract.
    below it reaches the maximum. On 60 other networks from the same generator it
    cleared 99.4% of it on average and 95.7% at worst: `node web/sixty.mjs`.
 4. **Settle.** The contract takes the smallest open amount off every invoice.
-5. **Pay the rest.** In Anna's story, $30 of cash closes the last $40 of debt.
+5. **Pay the rest.** In Anna's story, her $30 close the last $40 of debt.
    The payments can follow one by one, or together with the circles in a single
    transaction: `contracts/finish`. Each firm that pays signs once, for exactly these
    amounts. If one payment fails, or a bill has changed since the signing, no circle

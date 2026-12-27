@@ -35,6 +35,15 @@ function ownLeft(){
   const paid=new Set(plan.payments.slice(0,own.paid).map(p=>p.bill))
   return plan.after.map((sum,i)=>paid.has(i)?0:sum)
 }
+/** Money in everybody's pocket at this moment. A sum without an owner puzzles people, so the picture always shows it. */
+function ownPurses(){
+  const purse=[...plan.cash]
+  for(const {bill,amount} of plan.payments.slice(0,own.paid??0)){
+    purse[plan.bills[bill].debtor]-=amount
+    purse[plan.bills[bill].creditor]+=amount
+  }
+  return purse
+}
 /** The picture: people on a ring, an arrow for every bill. Curved, so that two bills between the same two people stay apart. */
 function drawOwnPicture(){
   const done=own.paid!==undefined,rest=ownLeft(),n=plan.names.length,inLoop=new Set(plan.loops.flat())
@@ -53,7 +62,7 @@ function drawOwnPicture(){
   const along=([ax,ay,cx,cy,bx,by],t)=>[(1-t)*(1-t)*ax+2*t*(1-t)*cx+t*t*bx,(1-t)*(1-t)*ay+2*t*(1-t)*cy+t*t*by]
   const dots=curves.map(c=>Array.from({length:25},(_,k)=>along(c,k/24)))
   // The amount slides along its arrow until it covers no person, no name, no other amount and no other arrow.
-  const taken=at.flatMap(([x,y],i)=>[[x,y,r+5,r+5],[x,y+(above(i)?-r-16:r+19),[...brief(plan.names[i])].length*6.6+3,13]])
+  const taken=at.flatMap(([x,y],i)=>[[x,y,r+5,r+5],[x,y+(above(i)?-r-27:r+30),Math.max([...brief(plan.names[i])].length*6.6,40)+3,24]])
   const lines=plan.bills.map((b,i)=>{
     const half=(usd(b.amount).length*7+17)*scale,sum=done?rest[i]:b.amount
     const cost=([x,y])=>taken.reduce((s,[a,c,w,h])=>s+Math.max(0,half+w-Math.abs(x-a))*Math.max(0,20*scale+h-Math.abs(y-c)),0)+
@@ -64,7 +73,7 @@ function drawOwnPicture(){
     const [ax,ay,cx,cy,bx,by]=curves[i].map(Math.round)
     return {path:'M'+[ax,ay]+'Q'+[cx,cy,bx,by],x:Math.round(x),y:Math.round(y),sum,cls:done?(rest[i]?'less':'done'):inLoop.has(i)?'':'idle'}
   })
-  const before=own.drawn??[]
+  const before=own.drawn??[],purse=plan.loops.length?ownPurses():null
   own.drawn=lines.map(l=>l.sum)
   const pill=(l,i)=>{const s=(l.cls==='done'?'✓ ':'')+usd(l.sum),w=s.length*7+16;return '<g transform="translate('+l.x+' '+l.y+') scale('+scale+')" class="'+l.cls+(done&&before[i]!==l.sum?' fresh':'')+'"><rect x="'+-w+'" y="-20" width="'+2*w+'" height="40" rx="12"/><text y="8">'+s+'</text></g>'}
   if(!n){
@@ -75,7 +84,7 @@ function drawOwnPicture(){
   }
   $('ownPicture').innerHTML='<title id="ownAlt">'+plan.bills.map((b,i)=>esc(plan.names[b.debtor])+' → '+esc(plan.names[b.creditor])+' '+usd(lines[i].sum)).join(', ')+'</title><defs><marker id="gray" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path fill="#9aa7bf" d="M0 0L6 3.5L0 7l1.5-3.5Z"/></marker></defs>'+
     lines.map(l=>'<path class="way '+l.cls+'" d="'+l.path+'"/>').join('')+
-    plan.names.map((name,i)=>'<g transform="translate('+at[i].map(Math.round)+')"><circle r="'+r+'" fill="'+colors[i%6]+'"/><text class="letter" y="11">'+esc([...name][0].toUpperCase())+'</text><text class="who" y="'+(above(i)?-r-9:r+26)+'">'+esc(brief(name))+'</text></g>').join('')+
+    plan.names.map((name,i)=>'<g transform="translate('+at[i].map(Math.round)+')"><circle r="'+r+'" fill="'+colors[i%6]+'"/><text class="letter" y="11">'+esc([...name][0].toUpperCase())+'</text><text class="who" y="'+(above(i)?-r-(purse?36:9):r+25)+'">'+esc(brief(name))+'</text>'+(purse?pocket(usd(purse[i]),purse[i],above(i)?-r-10:r+49):'')+'</g>').join('')+
     '<g class="bills">'+lines.map(pill).join('')+'</g><g id="ownFlying"></g>'
   return lines
 }
@@ -88,6 +97,10 @@ function noCircle(){
 const tooMany=()=>tr('Six people at most, please. You have '+plan.names.length+'.','Не больше шести человек. Сейчас их '+plan.names.length+'.')
 const firstBill=()=>tr('Type in the first bill: who owes, to whom, how much.','Впишите первый счёт: кто должен, кому и сколько.')
 function drawOwnResult(){
+  // Whose money closes the rest, and why it is just that much.
+  const owes=p=>plan.bills.reduce((s,b)=>s+(b.debtor===p?b.amount:0),0),gets=p=>plan.bills.reduce((s,b)=>s+(b.creditor===p?b.amount:0),0)
+  const payers=plan.names.map((name,p)=>({name:esc(name),p,sum:plan.cash[p]})).filter(x=>x.sum),one=payers.length===1&&payers[0]
+  const pockets=payers.map(x=>x.name+' '+usd(x.sum)).join(', ')
   const gone=plan.total-plan.left,cash=plan.cash.reduce((s,x)=>s+x,0),shown=own.paid!==undefined,done=shown&&own.paid===plan.payments.length
   const sums='<s>'+usd(plan.total)+'</s> → '+usd(shown?ownLeft().reduce((s,x)=>s+x,0):plan.left)
   const found=plan.loops.length===1?tr('One circle found. ','Найден круг. '):tr(plan.loops.length+' circles found. ','Найдено кругов: '+plan.loops.length+'. ')
@@ -96,14 +109,19 @@ function drawOwnResult(){
   else if(!plan.bills.length)html='<p>'+firstBill()+'</p>'
   else if(!plan.loops.length)html='<p>'+noCircle()
   else html='<p class="sums">'+sums+'</p><p>'+(
-      done?(cash?tr('Everybody is even! It took only '+usd(cash)+' of cash.','Все в расчёте! Понадобилось только '+usd(cash)+'.'):tr('Everybody is even! Nobody paid anything.','Все в расчёте! Никто ничего не платил.')):
+      done?(cash?tr('Everybody is even! Paid from own pocket: '+pockets+'.','Все в расчёте! Из своих денег: '+pockets+'.'):tr('Everybody is even! Nobody paid anything.','Все в расчёте! Никто ничего не платил.')):
       shown?tr(usd(gone)+' is gone. Now the rest is paid…',usd(gone)+' исчезло. Теперь платят остаток…'):
       found+tr(usd(gone)+' of debt can just go.',usd(gone)+' долга можно просто убрать.')+
-        (!cash?'':cash<plan.left?tr(' '+usd(plan.left)+' is left, but '+usd(cash)+' of cash is enough: the same money goes from hand to hand.',' Останется '+usd(plan.left)+', но хватит '+usd(cash)+': одни и те же деньги пройдут через несколько рук.'):
-          tr(' Then '+usd(cash)+' of cash closes all the rest.',' Потом '+usd(cash)+' закроют весь остаток.')))+'</p><ul>'+
+        (!cash?'':cash<plan.left?tr(' '+usd(plan.left)+' is left. Who pays it from own pocket: '+pockets+'. That is enough, the same money goes from hand to hand.',' Останется '+usd(plan.left)+'. Кто платит из своих: '+pockets+'. Этого хватит, одни и те же деньги пройдут через несколько рук.'):
+          !own.touched?tr(' '+usd(plan.left)+' is left, and the mechanic pays it from the till.',' Останется '+usd(plan.left)+', их механик заплатит из своей кассы.'):one?tr(' '+usd(plan.left)+' is left. '+one.name+' has '+usd(one.sum)+' and pays it.',' Останется '+usd(plan.left)+'. Столько и лежит в кармане: '+one.name+' '+usd(one.sum)+'.'):tr(' '+usd(plan.left)+' is left. Who pays it from own pocket: '+pockets+'.',' Останется '+usd(plan.left)+'. Кто платит из своих: '+pockets+'.')))+'</p><ul>'+
     plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+usd(plan.cuts[i])+' on each bill','−'+usd(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+
+    payers.map(x=>'<li>'+tr(x.name+' owes '+usd(owes(x.p))+' and gets '+usd(gets(x.p))+'. The difference, ',x.name+': отдать '+usd(owes(x.p))+', получить '+usd(gets(x.p))+'. Разница ')+'<b>'+usd(x.sum)+'</b>'+tr(', is own money.',', это свои деньги.')+'</li>').join('')+
     (plan.payments.length?'<li>'+tr('Then paid: ','Потом платят: ')+plan.payments.map(({bill,amount})=>esc(plan.names[plan.bills[bill].debtor])+' → '+esc(plan.names[plan.bills[bill].creditor])+' <b>'+usd(amount)+'</b>').join(', ')+'</li>':'')+
     '<li class="most">'+(gone===plan.most?tr('Without cash, more is not possible. The program proves it.','Без денег больше убрать нельзя. Программа это доказывает.'):tr('The most possible without cash is '+usd(plan.most)+'.','Самое большее без денег: '+usd(plan.most)+'.'))+'</li></ul>'
+  // Said before any other number: who has money at all, and where it comes from.
+  $('ownMoney').innerHTML=!plan.loops.length||plan.tooMany?'':!payers.length?tr('Nobody here has any money. And nobody will need it!','Денег нет ни у кого. И они не понадобятся!'):
+    own.touched?tr('Money: <b>'+pockets+'</b>, the others have nothing. We give this test money, just as much as is missing.','Деньги: <b>'+pockets+'</b>, у остальных пусто. Эти тестовые деньги даём мы, ровно столько, сколько не хватает.'):
+    tr('Four neighbours owe each other '+usd(plan.total)+'. '+(shown?'At the start only the mechanic had money: <b>$120 in the till.</b>':'<b>Only the mechanic has money: $120 in the till.</b> The others have nothing.'),'Четыре соседа должны друг другу '+usd(plan.total)+'. '+(shown?'В начале деньги были только у механика: <b>$120 в кассе.</b>':'<b>Деньги есть только у механика: $120 в кассе.</b> У остальных пусто.'))
   $('ownShort').innerHTML=plan.loops.length&&!plan.tooMany?(shown?'':found)+'<b>'+sums+'</b>':''
   $('ownResult').innerHTML=html
 }

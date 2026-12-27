@@ -94,10 +94,15 @@ function receipt(url,label){
   if(!id)throw Error('Unexpected explorer URL')
   return '<a href="receipt.html#'+tr('en','ru')+'/'+(id[1]??id[2])+'" target="_blank" rel="noopener">'+label+' ↗</a>'
 }
+/** What somebody has, under the name. Money in a pocket is a green banknote, so that nobody asks where a sum comes from. */
+const pocket=(words,sum,y)=>{
+  const w=(words.length+5)*(innerWidth<641?12.5:10.4)+16
+  return (sum?'<rect class="pocketNote" x="'+-w/2+'" y="'+(y-19)+'" width="'+w+'" height="26" rx="6"/>':'')+'<text y="'+y+'" class="has'+(sum?' some':'')+'">'+tr('has ','есть ')+words+'</text>'
+}
 /** The big picture of round `r`. `at` is the start of its element ids. */
 function drawScene(r=run,at=''){
   const step=r.shown??last(r),{open,cash}=after[step]??start,happy=names.indexOf(step)>=2,even=names.indexOf(step)>=4
-  $(at+'people').innerHTML=people.map((p,i)=>'<g transform="translate('+p.x+' '+p.y+')"><circle r="62" fill="'+(happy?'#159574':'#f0a020')+'"/><image href="'+faces[p.key+(happy?'-happy':'-worry')]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="88" class="name">'+tr(...p.name)+(i===0&&r===me?tr(' = you',' = вы'):'')+'</text><text y="110" class="purse">'+tr(...p.job)+'</text><text y="134" class="purse has">'+tr('has ','есть ')+money(cash[i])+'</text></g>').join('')
+  $(at+'people').innerHTML=people.map((p,i)=>'<g transform="translate('+p.x+' '+p.y+')"><circle r="62" fill="'+(happy?'#159574':'#f0a020')+'"/><image href="'+faces[p.key+(happy?'-happy':'-worry')]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="88" class="name">'+tr(...p.name)+(i===0&&r===me?tr(' = you',' = вы'):'')+'</text><text y="110" class="purse">'+tr(...p.job)+'</text>'+pocket(money(cash[i]),cash[i],134)+'</g>').join('')
   $(at+'bills').innerHTML=open.map((sum,i)=>{
     const done=!sum
     $(at+'way'+i).setAttribute('class','way'+(done?' done':happy?' less':''))
