@@ -134,7 +134,7 @@ function loadLive(){
   if(window.IBITILive)return Promise.resolve()
   return new Promise((ready,fail)=>{
     const script=document.createElement('script')
-    script.src='live.js'
+    script.src='live.js?'+liveVersion // a new version is never taken from the browser's cache
     script.onload=ready
     script.onerror=()=>{script.remove();fail(Error('live.js'))}
     document.head.append(script)

@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const read=name=>fs.readFileSync(name,'utf8')
@@ -32,7 +33,7 @@ const portrait=name=>'data:image/webp;base64,'+fs.readFileSync('art/'+name+'.web
 const faces=Object.fromEntries(['anna','jessica','john'].flatMap(who=>['worry','happy'].map(mood=>[who+'-'+mood,portrait(who+'-'+mood)])))
 const {altered,repeat}=ledger.runs.cafe
 page('index.html','story.html','story.css',
-  data({faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx}}),read('story.js'))
+  data({liveVersion:createHash('sha256').update(read('live.js')).digest('hex').slice(0,8),faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx}}),read('story.js'))
 fs.writeFileSync('index.html',read('index.html').replace('art:film',()=>portrait('film')))
 
 // network.html: thirty companies, for those who want the numbers.
