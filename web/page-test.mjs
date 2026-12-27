@@ -36,7 +36,7 @@ test('every step says something, in both languages',()=>{
   }
 })
 test('no sum without an owner: every picture says how much each person has',()=>{
-  const p=open('#en','?phone'),purses=id=>[...p.$(id).innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
+  const p=open(),purses=id=>[...p.$(id).innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
   assert.deepEqual(purses('people'),['$30','$0','$0'])
   assert.deepEqual(purses('datesPicture'),['$500','$0'])
   assert.deepEqual(purses('t_people'),['$30','$0','$0'])
@@ -101,8 +101,8 @@ test('an own wallet: every question is shown, and every reason to stop has its w
   assert.deepEqual([p.me.state,Object.keys(p.me.steps).length],['failed',0])
 })
 test('Anna’s phone: nothing goes on before a tap, and “No” stops it',async()=>{
-  assert.equal(open().$('try').hidden,true)
-  const p=open('#en','?phone'),tx='https://stellar.expert/explorer/testnet/tx/'+'c'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
+  assert.equal(open().$('wallet').hidden,true) // not promised before it was tried
+  const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'c'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
   const press=tap=>p.$('phone').onclick({target:{closest:()=>({dataset:{tap}})}}),screen=()=>p.$('phone').innerHTML
   const signed=[]
   p.IBITILive={tap:async(step,phone)=>{

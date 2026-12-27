@@ -4,7 +4,9 @@
   throwaway accounts, three bills, the netting, the last two payments and a cheat
   that is refused. The link below the button plays our recorded run without
   sending anything; its receipts are real too.
-  Below it the visitor types in their own bills, up to eight between six people
+  Below it `phone.js` draws Anna's phone, where every tap is a signature. With
+  `?wallet` in the address the visitor's own Varial wallet can sign instead; we have
+  tried that only with a simulated one. Then the visitor types in their own bills, up to eight between six people
   (`own.js` finds the circles and orders the last payments, `play.js` draws them),
   and tries the rule about due dates. Names are never sent: Stellar gets the amounts and new test accounts.
 - **`network.html`**, thirty companies. It shows recorded Testnet runs and sends

@@ -265,7 +265,7 @@ a.brand{color:inherit;text-decoration:none}
 <p class="even" data-t="how3"></p>
 </section>
 
-<section class="block" id="try" hidden>
+<section class="block" id="try">
 <h2 data-t="tryTitle"></h2>
 <p class="under" data-t="tryLead"></p>
 <div class="stage">
@@ -815,7 +815,7 @@ new IntersectionObserver(([entry])=>$('how').classList.toggle('playing',entry.is
 // that a visitor can be Anna without installing anything. Its key is made in the
 // browser for one round. Each of the three taps is a real signature on Testnet.
 // Or the visitor's own Varial wallet, for those who have one.
-const tryReady=/[?&](phone|wallet)\b/.test(location.search) // for everybody once the owner has tried it
+const walletReady=/[?&]wallet\b/.test(location.search) // the own wallet, until it has been tried with a real one
 const me={state:'idle',mode:'phone',steps:{},seconds:0,balance:null,ask:'',tap:null,problem:null,open:false,abort:null}
 // What the picture says here instead of the words of the story above.
 const herself={
@@ -889,14 +889,12 @@ function drawPhone(){
     '<div class="sheet'+(fresh?' new':'')+'">'+sheet+'</div></div>'
 }
 function drawTry(){
-  $('try').hidden=!tryReady
-  if(!tryReady)return
   drawScene(me,'t_');drawPhone()
   const busy=me.state==='running'
-  $('wallet').hidden=busy
+  $('wallet').hidden=busy||!walletReady
   $('wallet').textContent=tr('Want to do it in a real wallet? Connect your own (test network)','Хотите в настоящем кошельке? Подключите свой (тестовая сеть)')
   $('wallet').setAttribute('aria-expanded',String(me.open))
-  $('walletInfo').hidden=busy||!me.open
+  $('walletInfo').hidden=busy||!me.open||!walletReady
   $('walletRules').innerHTML=walletRules.map(rule=>'<li>'+tr(...rule)+'</li>').join('')
   $('connect').textContent=tr('Connect Varial','Подключить Varial')
 }

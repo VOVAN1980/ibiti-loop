@@ -36,8 +36,11 @@ seconds you see the story happen on Stellar Testnet, with a receipt for every pa
 5. Jessica passes $10 of them on to John. Everybody is even.
 6. A cheat sends the same bills again. **Refused.**
 
-Two more things to try on the same page:
+Three more things to try on the same page:
 
+- **Anna's phone.** You are Anna. Confirm your bills, clear the circle, pay Jessica
+  $30: three taps, three real signatures on Testnet. The phone is a demonstration
+  wallet drawn by the page. Its key is made in your browser for one round.
 - **Your own bills.** Type in who owes whom and how much, or paste three columns
   from a spreadsheet. The program finds the circles and proves how much debt can go
   without any cash. Then one transaction clears all circles and pays the rest. In
