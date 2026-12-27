@@ -245,7 +245,7 @@ const dateSteps=['opened','refused','paid','rent']
 const dateText={
 opened:[['John owes Jessica $500 today','Джон должен Джессике $500 сегодня'],['And in summer she has to give him $500.','А летом она обязана отдать ему $500.']],
 refused:[['John: “Nobody pays anybody!”','Джон: «Никто никому не платит!»'],['Refused! He has to pay today.','Отказано! Платить надо сегодня.'],['Will it work?','Получится?']],
-paid:[['John gives Jessica the $500','Джон отдаёт Джессике $500'],['Now she has money for the rent.','Теперь ей есть чем платить за аренду.'],['He has to, there is no way around it.','Деваться некуда.']],
+paid:[['John gives Jessica the $500','Джон отдаёт Джессике $500'],['Now she has money for the rent.','Теперь ей есть чем платить за аренду.'],['His trick did not work: he still owes it today.','Хитрость не прошла, он всё ещё должен сегодня.']],
 rent:[['Jessica pays her rent, $500','Джессика платит за аренду $500'],['In time! And in summer she has to give John his $500.','Успела! А летом она обязана отдать Джону его $500.'],['Will she make it today?','Успеет ли она сегодня?']]
 }
 const dateCaptions={
