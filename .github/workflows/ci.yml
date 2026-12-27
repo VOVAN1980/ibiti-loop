@@ -11,6 +11,18 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
+  same-code:
+    # The contracts on Testnet are built from this repository.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.97.1 --profile minimal -t wasm32v1-none
+      - uses: stellar/stellar-cli@v30.1.0
+      - run: stellar contract build --optimize --out-dir target/wasm
+      - run: |
+          sha256sum target/wasm/*.wasm
+          echo "$(jq -r .wasmHash deployments/testnet.json)  target/wasm/ibiti_loop.wasm" | sha256sum --check
+          echo "$(jq -r .roundWasmHash deployments/testnet.json)  target/wasm/ibiti_round.wasm" | sha256sum --check
   page:
     runs-on: ubuntu-latest
     steps:
@@ -22,3 +34,5 @@ jobs:
       - run: for run in cafe ring30 batch30 network30; do node check/check.mjs deployments/state/$run.json; done
       - run: node web/test.mjs
       - run: node web/solver-test.mjs
+      - run: node web/sixty.mjs
+      - run: node web/build.mjs && git diff --exit-code web

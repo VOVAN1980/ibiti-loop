@@ -21,7 +21,20 @@ const examples=[cafe,batch,JSON.parse(read('ring30.json'))].map(({before,plan,lo
 const {before,seed,now}=JSON.parse(read('network30.json'))
 const native=JSON.parse(read('native-result.json'))
 const ledger=JSON.parse(read('ledger.json'))
+const live=JSON.parse(read('../deployments/runs/live.json')),early=JSON.parse(read('../deployments/runs/early.json'))
+if([live,early].some(run=>run.contract!==ledger.contract))throw Error('Runs of another contract')
 if(native.wasmHash&&ledger.wasmHash!==native.wasmHash)throw Error('Different WASM builds. Refresh the local probe.')
-const html=read('template.html').replace('<!--style-->',()=>read('style.css')).replace('<!--art-->',()=>read('art.svg'))
- .replace('/*logic*/',()=>[read('engine.js'),read('solver.js'),'const {examples,networkData,native,ledger}='+JSON.stringify({examples,networkData:{before,seed,now},native,ledger}).replaceAll('<','\\u003c')+';',read('network-ui.js'),read('ui.js'),read('live-ui.js')].join('\n'))
-fs.writeFileSync('index.html',html)
+const data=values=>'const {'+Object.keys(values)+'}='+JSON.stringify(values).replaceAll('<','\\u003c')+';'
+const page=(out,template,style,...logic)=>fs.writeFileSync(out,read(template).replace('<!--style-->',()=>read(style)).replace('/*logic*/',()=>logic.join('\n')))
+
+// index.html: Anna's story. The portraits are the people of the film.
+const portrait=name=>'data:image/webp;base64,'+fs.readFileSync('art/'+name+'.webp').toString('base64')
+const faces=Object.fromEntries(['anna','jessica','john'].flatMap(who=>['worry','happy'].map(mood=>[who+'-'+mood,portrait(who+'-'+mood)])))
+const {altered,repeat}=ledger.runs.cafe
+page('index.html','story.html','story.css',
+  data({faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx}}),read('story.js'))
+fs.writeFileSync('index.html',read('index.html').replace('art:film',()=>portrait('film')))
+
+// network.html: thirty companies, for those who want the numbers.
+page('network.html','template.html','style.css',read('engine.js'),read('solver.js'),
+  data({examples,networkData:{before,seed,now},native,ledger}),read('network-ui.js'),read('ui.js'))

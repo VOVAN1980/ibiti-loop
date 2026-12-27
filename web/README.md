@@ -1,49 +1,49 @@
-# IBITI Loop · Demo
+# The pages
 
-Open **index.html** directly in a modern browser. Use RU in the header or open index.html#ru. No installation or wallet is needed. Keep live.js beside index.html. “Run it live on Stellar” creates four disposable Testnet accounts in the browser, signs synthetic invoices, submits the netting and retries it to demonstrate rejection. No real funds are used. “Replay netting” works offline and submits nothing.
+- **`index.html`**, Anna's story. One button runs it live on Stellar Testnet:
+  throwaway accounts, three bills, the netting, the last two payments and a cheat
+  that is refused. The link below the button plays our recorded run without
+  sending anything; its receipts are real too.
+- **`network.html`**, thirty companies. It shows recorded Testnet runs and sends
+  nothing. The page finds the circles again in the browser and stops with an error
+  if its amounts differ from the recorded ones.
 
-## What to inspect
+Both work in English and Russian and need no server: open them directly, with
+`live.js` beside them. They are generated, so edit the parts and build again:
 
-1. **Café.** Replay netting. Each accepted invoice falls by $970. The café still owes $30 to the print shop, which owes $10 to the courier. Open the Stellar Expert link to inspect the Testnet transaction. The snapshot precedes the two subsequent payments. Network fees are separate.
-2. **Inspect rejected invoices.** The two Testnet links show a failed acceptance with the wrong amount and a failed second netting. The error codes are from the associated simulations. The unconfirmed invoice is a separate local Soroban test. The standalone page shows its saved output. The optional local server invokes the compiled test on demand.
-3. **30 businesses.** Network is synthetic. Follow any of 42 sequential loops. One loop and 10 loops are separate synthetic Testnet examples. They have identical totals but different invoices.
-4. **Net positions.** All receivables minus payables are unchanged. Export JSON to compare the original invoices, planned reductions and final amounts. No claims of real users, verification of commercial documents, legal discharge or production safety are made.
+    node web/build.mjs                  story.* -> index.html, template.html and ui.js -> network.html
+    npm --prefix scripts run bundle     scripts/live.mjs -> live.js
 
-## Reproduce from web/ with Node.js 20+
+A number appears in the story only after it was read back from the ledger. If a
+balance is not the expected one, the page stops and says so.
 
-    node generate.mjs
-    node solver-test.mjs
-    node test.mjs
-    node ../check/test.mjs
-    node ../check/check.mjs network30.json
-    node build.mjs
+## Checks
 
-The build inlines CSS, SVG, JS and the data into index.html. The offline archive includes a sibling check directory. In the full IBITI Loop repository, the following commands also compare recorded outputs when available.
+    node web/test.mjs            amounts and refusals of the page's own calculation
+    node web/solver-test.mjs     the solver never exceeds the maximum and never breaks a rule
+    node web/sixty.mjs           how close it comes to the maximum on 60 other networks
+    node web/generate.mjs        writes network30.json again, always the same
 
-    node compare.mjs ../target/loop-check
-    node compare.mjs ../deployments/state
-    node link-runs.mjs .. tx-proof.json
+`link-runs.mjs` builds `ledger.json` and checks hashes, destinations, function
+names and success or failure against recorded RPC answers in `tx-proof.json`.
+`verify-rpc.mjs` downloads those answers while the network still has them.
 
-link-runs.mjs uses the Stellar SDK installed in ../scripts. It checks hashes, destinations, function names and success/failure against recorded getTransaction responses. To refresh them while still available, run node verify-rpc.mjs .. before linking. This reads public Testnet data only. Testnet resets and RPC retention can make old transactions unavailable.
+## The network of thirty
 
-## Synthetic solver
+96 uneven invoices, seed 20261226. F26 and F27 only pay, F28 and F29 only
+receive. All invoices are due and all permissions are active.
 
-96 uneven invoices, 30 businesses, seed 20261226. F26 and F27 only pay, F28 and F29 only receive. Inputs are exact integer strings in demo dollars for a single asset. All obligations are due at the fixture timestamp and consents are active. Eligibility must be validated before solving. Do not mix in future maturities or different assets without evaluating the contract's pairwise consent and maturity rules.
+The solver first computes the maximum circulation: a unit of debt can disappear
+only if it lies on a circle. It proves its answer with a certificate, a flow and
+a price for every firm whose bound the flow reaches. The contract always takes
+the smallest open amount off a loop, so the solver then looks for loops whose
+whole reduction fits into that flow, and falls back to the best loop it finds.
+Here it reaches the maximum, $74,837 of $139,528, in 42 loops and four
+transactions. In the original run the due dates were moved back 20 days, the file
+contains the moved dates.
 
-The solver first computes maximum circulation by augmenting positive-gain residual cycles. Each forward unit earns 1 and each reverse unit costs 1. Its certificate includes a feasible flow and vertex potentials. For any balanced flow, adding p[u] - p[v] to each unit edge gain leaves its objective unchanged. Summing capacity times max(0, 1 + p[u] - p[v]) gives an upper bound. The witness flow attains it.
-
-The contract chooses the smallest remaining invoice in each loop. The planner therefore looks for cycles whose entire reduction fits the remaining optimal flow. When none fits it falls back to greedy selection. The executed sum may be below the bound on other inputs. Each step closes at least one invoice. This fixture reaches $74,837 out of $139,528 in 42 loops. The remaining balance is $64,691. Four Testnet settlement batches (11, 11, 11, 9 loops) cost 0.0593969 test XLM in total, excluding setup. The fixture timestamp is 2026-12-26 08:00 UTC. The original run moved due dates back 20 days. The fixture now uses those effective dates directly. link-runs.mjs normalizes only the archived snapshot metadata.
-
-## Optional native verification in the full Rust workspace
-
-To keep the contract source unchanged, the web folder ships the Rust example as probe.rs. Place a copy at contracts/loop/examples/loop_web_probe.rs under the project root. From that root run
+`native.mjs` replays the 42 loops on the contract itself without a network. Copy
+`probe.rs` to `contracts/loop/examples/loop_web_probe.rs`, then:
 
     cargo build --locked --example loop_web_probe
     node web/native.mjs
-    node web/build.mjs
-
-Set LOOP_WASM to the compiled WASM path before running native.mjs to replay the same test against the deployed build locally. For the interactive loopback server use
-
-    node web/native.mjs target/debug/examples/loop_web_probe.exe --serve
-
-On Linux or macOS omit .exe. Open http://127.0.0.1:4187/ and use Inspect rejected invoices, then Unconfirmed invoice. The local host mocks setup authorizations and runs settle with no extra authorizations. It never uses wallets. The saved Testnet evidence remains separate from this test.

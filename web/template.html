@@ -1,28 +1,26 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IBITI Loop · Circular netting</title>
+<title>IBITI Loop · 30 companies</title>
 <style><!--style--></style></head>
 <body>
-<!--art-->
 <header><div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 42 36" width="43" fill="none" stroke-width="5.6" stroke-linecap="round"><path stroke="#2659ee" d="M17 14C3 -4 -3 32 12 27C18 25 24 11 30 9C45 5 39 40 25 22"/><path stroke="#23ab8c" d="M11 27C18 26 24 10 31 9"/></svg>IBITI <span>Loop</span></div>
 <div class="tools">
 <button id="how"><i data-icon="help"></i><span data-t="guide"></span></button>
 <button id="locale"><i data-icon="globe"></i><span id="langname"></span></button>
-<div class="local"><b></b><span id="localLabel"></span></div>
+<a class="home" id="home" href="./"></a>
 </div></div></header>
 <main class="wrap">
 <div class="intro">
 <div><h1 data-t="title"></h1><p id="subtitle"></p></div>
-<div class="switch" id="size"><button id="small" data-t="small"></button><button id="big" data-t="big"></button></div>
+<div class="switch" id="shape"><button id="network" data-t="network"></button><button id="ring" data-t="ring"></button><button id="batch" data-t="batch"></button></div>
 </div>
 <section class="layout">
 <article class="card chart">
 <div class="row heading"><h2><i data-icon="nodes"></i><span data-t="map"></span></h2>
 <div id="stepper" hidden><button id="back">‹</button><span id="part"></span><button id="next">›</button></div>
 <span id="stage"></span></div>
-<div class="switch" id="shape" hidden><button id="network" data-t="network"></button><button id="ring" data-t="ring"></button><button id="batch" data-t="batch"></button></div>
 <div class="diagram">
 <svg viewBox="0 0 640 342" class="scene" role="img" aria-labelledby="desc">
 <title id="desc"></title>
@@ -52,17 +50,10 @@
 <div><span data-t="moved"></span><strong>$0</strong></div>
 </div>
 <div class="actions">
-<button class="primary" id="live"></button>
-<button class="ghost" id="run"></button>
-<button id="alter"><i data-icon="shield"></i><span data-t="alter"></span></button>
+<button class="primary" id="run"></button>
 <a id="proof" target="_blank" rel="noopener noreferrer" hidden></a>
 </div>
 </article>
-</section>
-<section class="card" id="livePanel" aria-live="polite" hidden>
-<div class="row"><h2 id="liveTitle"></h2><span id="liveTime"></span></div>
-<ol id="liveSteps"></ol>
-<p id="liveError" hidden></p>
 </section>
 <div id="result" aria-live="polite" class="sr"></div>
 <section class="card review">

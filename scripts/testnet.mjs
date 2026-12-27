@@ -8,14 +8,16 @@
 //   node testnet.mjs round     uploads the helper that signs a group up in one go
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
+//   node testnet.mjs ledger    reads the four runs back from Stellar, sends nothing
+//   node testnet.mjs renew     pays both contracts' storage for the longest time allowed
 //
 // Every key is random, lives only in memory and is dropped at the end. The
 // contract has no owner, so nothing is lost with the deployer key.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import {
-  Account, Address, Asset, BASE_FEE, Contract, Keypair, Networks, Operation,
-  TransactionBuilder, nativeToScVal, rpc, scValToNative,
+  Account, Address, Asset, BASE_FEE, Contract, Keypair, Networks, Operation, SorobanDataBuilder,
+  TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk'
 import { Refused, Testnet, idList, liveRound } from './live.mjs'
 
@@ -303,7 +305,16 @@ async function round() {
   console.log(readFileSync(file('deployments/testnet.json'), 'utf8'))
 }
 
-const live = () => liveRound(load('deployments/testnet.json'), (name, data) => console.log(name, JSON.stringify(data)))
+/** The round of the page's button. The page also plays this recording. */
+async function live() {
+  const deployment = load('deployments/testnet.json'), steps = {}
+  await liveRound(deployment, (name, data) => {
+    steps[name] = data
+    console.log(name, JSON.stringify(data))
+  })
+  mkdirSync(file('deployments/runs/'), { recursive: true })
+  save('deployments/runs/live.json', { contract: deployment.contract, steps })
+}
 
 /** The uneven synthetic network: overlapping loops, netted in the solver's order. */
 async function overlapping() {
@@ -391,7 +402,49 @@ async function early() {
   console.log(readFileSync(file('deployments/runs/early.json'), 'utf8'))
 }
 
-const commands = { deploy, round, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
+/**
+ * Asks the contract itself for every invoice of the four recorded runs. Nothing
+ * is signed or sent. The café shows 0, because its last $40 was paid afterwards.
+ */
+async function ledger() {
+  const net = new Testnet(load('deployments/testnet.json'))
+  const nobody = new Account(Keypair.random().publicKey(), '0')
+  for (const name of ['cafe', 'ring30', 'batch30', 'network30']) {
+    const ids = Object.values(load(`deployments/runs/${name}.json`).invoices)
+    let before = 0n, now = 0n
+    for (let i = 0; i < ids.length; i += 48) {
+      const sim = await net.simulate(net.build(nobody, net.loop.call('invoices', list(ids.slice(i, i + 48)))))
+      for (const { amount, open } of scValToNative(sim.result.retval)) {
+        before += amount
+        now += open
+      }
+    }
+    const dollars = x => '$' + (x / UNIT).toLocaleString('en-US')
+    console.log(`${name.padEnd(10)} ${String(ids.length).padStart(3)} invoices   before ${dollars(before).padStart(9)}   open now ${dollars(now).padStart(8)}`)
+  }
+}
+
+/** Anyone may pay the storage rent of a contract. Without it the network archives the contract. */
+async function renew() {
+  const deployment = load('deployments/testnet.json')
+  const keys = [[deployment.contract, deployment.wasmHash], [deployment.round, deployment.roundWasmHash]].flatMap(([id, hash]) => [
+    new Contract(id).getFootprint(),
+    xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(hash, 'hex') })),
+  ])
+  const payer = await funded()
+  const tx = new TransactionBuilder(await server.getAccount(payer.publicKey()), { fee: '100000', networkPassphrase: network })
+    .addOperation(Operation.extendFootprintTtl({ extendTo: 3_110_399 }))
+    .setSorobanData(new SorobanDataBuilder().setReadOnly(keys).build()).setTimeout(120).build()
+  const done = await must(payer, await server.prepareTransaction(tx))
+  const { entries, latestLedger } = await server.getLedgerEntries(...keys)
+  for (const entry of entries) {
+    const days = Math.floor((entry.liveUntilLedgerSeq - latestLedger) * 5 / 86_400)
+    console.log(`paid until ledger ${entry.liveUntilLedgerSeq}, about ${days} days`)
+  }
+  console.log(explorer(done.hash))
+}
+
+const commands = { ledger, renew, deploy, round, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)

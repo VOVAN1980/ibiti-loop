@@ -7,50 +7,57 @@
 
 [![Anna on the phone with a final notice for $1,000: waiting for herself?!](docs/cover.jpg)](https://youtu.be/nGL2Fr_Vu2w)
 
-Anna's café owes the print shop $1,000. She has $30. A courier owes her $970, so
-she calls him. He would pay, but he is waiting for $980 from the print shop. She
-calls the print shop. They would pay him, as soon as one café pays them $1,000.
-Which café? *Yours.*
+Anna's café owes Jessica's print shop $1,000. Anna has $30.
+John, the courier, owes Anna $970, but he waits for $980 from Jessica.
+And Jessica waits for Anna. *Anna is waiting for herself.*
 
-Everybody was waiting for everybody. IBITI Loop takes $970 off all three bills in
-one Stellar transaction: $2,950 of debt becomes $40, no money moves, nobody's net
-balance changes. Anna now owes $30, and she has $30.
+IBITI Loop takes the same $970 off all three bills in one Stellar transaction.
+Now Anna owes $30, and she has $30. She pays Jessica, Jessica pays John $10, and
+everybody is even: $2,950 of debt closed with $30 of cash and no loan.
 
 **Who needs this?** Small firms that wait for money from each other.
 
-**What do they get?** The firm that owes: a debt closed without a loan. The firm
-that waits: an end to the waiting. Whoever runs the group: less cash needed for
-the same business. Stellar: everyday firms whose bills, nettings and remaining
-payments are transactions on its network.
-
-Built for Stellar Hacks: Full Orbit. All our code in this repository was written
-during the submission period, from 26 December 2026. `web/live.js` is a generated
-bundle that also contains the Stellar JavaScript SDK. The story is invented, the
-transactions are real.
+**What do they get?** The firm that owes: a much smaller debt, without a loan. The
+firm that waits: an end to the waiting. Whoever runs the group: less cash needed
+for the same business. Stellar: everyday firms whose bills and payments are
+transactions on its network.
 
 ## Try it
 
-**In the browser: [vovan1980.github.io/ibiti-loop](https://vovan1980.github.io/ibiti-loop/)**
-Press **Run it live on Stellar**. You get your own round on Testnet in about 20
-seconds, with a link to every transaction: no wallet, nothing to install. The last
-step sends the same loop again, and the contract refuses it.
+**Open [vovan1980.github.io/ibiti-loop](https://vovan1980.github.io/ibiti-loop/)
+and press "Run it live on Stellar".** No wallet, nothing to install. In about 30
+seconds you see the story happen on Stellar Testnet, with a receipt for every step:
+
+1. Anna, Jessica and John get new test accounts.
+2. They put in their three bills. Each signs once.
+3. $970 comes off every bill, all at once. No money moves.
+4. Anna pays Jessica $30.
+5. Jessica pays John $10. Everybody is even.
+6. A cheat sends the same bills again. **Refused.**
 
 The same page on your computer: `node scripts/serve.mjs`. It needs only Node.js.
 
-**On the ledger.** Contract
+**Recorded on Stellar.** Contract
 [`CD73QSIW…H65DUH`](https://stellar.expert/explorer/testnet/contract/CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH)
 on Testnet:
 
 | What happened | Transaction |
 |---|---|
 | Three firms, $2,950 becomes $40 | [8448a172](https://stellar.expert/explorer/testnet/tx/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
-| Invoice accepted for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://stellar.expert/explorer/testnet/tx/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
-| Money due today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
-| The same loop netted twice: **refused**, error 5 | [12857d66](https://stellar.expert/explorer/testnet/tx/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
-| 30 firms in one loop, one transaction | [1cfeb5f3](https://stellar.expert/explorer/testnet/tx/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
+| 30 firms in one circle, one transaction | [1cfeb5f3](https://stellar.expert/explorer/testnet/tx/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
+| The same bills cleared twice: **refused**, error 5 | [12857d66](https://stellar.expert/explorer/testnet/tx/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
+| Somebody signs for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://stellar.expert/explorer/testnet/tx/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
+| My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
 
-All firms and invoices are invented, the document hashes are random, and the
-dollars are our own Testnet token. The transactions are real.
+A refused transaction says "Failed" in the explorer. That is the contract saying
+no. The error number is in the transaction's details. Amounts there have seven
+extra zeros: 11000000000 is $1,100.
+
+The story and the firms are invented, the document hashes are random, and the
+dollars are our own test token. The transactions are real. Built for Stellar
+Hacks: Full Orbit; all our code was written from 26 December 2026 on, and the
+contract was [created on Stellar](https://stellar.expert/explorer/testnet/tx/edb8a899d32862d55adf48b56eed7840b1384e37e31eadbed90f03a8d6a69242)
+that evening.
 
 ## Who it is for
 
@@ -73,7 +80,7 @@ are in the contract:
 
 | | [Nodus](https://github.com/mansep12/nodus) | [KLIRING](https://github.com/unuserv01-lab/kliring) | IBITI Loop |
 |---|---|---|---|
-| Who agrees | every party signs each settlement | each firm signs a grant for one fixed set of invoices, used up by that round | each firm signs once per asset; it covers later invoices too, until a date or until revoked |
+| Who agrees | every party signs each settlement | each firm signs a grant for one fixed set of invoices, used up by that round | each firm permits netting once per asset, until a date or until it takes that back; later invoices are covered too, once both sides have confirmed them |
 | Due dates | stored, not checked when settling | none | checked for every firm in the loop |
 
 1. **Time is money, and the contract knows it.** If I am owed $10,000 today and
@@ -82,8 +89,9 @@ are in the contract:
    accept: [refused on Testnet](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
    error 14. With an allowed shift of zero, which our runs use, a loop nets once
    all its invoices are due, or if they share one due date.
-2. **Say yes once.** After that a loop needs no signature from any member, so one
-   person on holiday does not stop thirty firms. In the live round the loop is
+2. **Say yes to netting once.** Every new invoice is still confirmed by both sides.
+   But the netting itself needs no signature from any member, so one person on
+   holiday does not stop thirty firms. In the live round the loop is
    closed by an account that is none of the three firms.
    Test: `anyone_can_settle_without_a_single_signature`.
 
@@ -117,7 +125,7 @@ the same token through the same contract.
 3. **Find loops.** Off chain, by anyone. `web/solver.js` computes the
    mathematical maximum and looks for loops that come close to it. In the network
    below it reaches the maximum. On 60 other networks from the same generator it
-   cleared 99.3% of it on average and 95.4% at worst.
+   cleared 99.4% of it on average and 95.7% at worst: `node web/sixty.mjs`.
 4. **Settle.** The contract takes the smallest open amount off every invoice.
 5. **Pay the rest.** In the example, $30 of cash closes the last $40 of debt.
 
@@ -139,8 +147,10 @@ Registering permissions and invoices costs more than netting them, mostly rent
 for half a year of storage: about 0.76 XLM in total for the café, 16.2 XLM for
 the 96 invoices. On top of that the first invoice on a new contract pays the rent
 of the contract itself, 27.8 XLM on Testnet. In our recorded café run three firms
-proposed at the same moment and each was charged this. Whoever proposes about 90
-days later renews it. Links to every run are in `deployments/runs/`.
+proposed at the same moment and each was charged this. Whoever runs a group can
+pay it for everybody instead: `node scripts/testnet.mjs renew`, every two months.
+We did, and both contracts are paid for until about the end of June 2027. Links
+to every run are in `deployments/runs/`.
 
 ## How to run
 
@@ -159,6 +169,12 @@ The live round in a terminal, then the full story with both attacks (one minute)
 npm --prefix scripts install
 node scripts/testnet.mjs live
 node scripts/testnet.mjs cafe
+```
+
+Ask Stellar itself for the amounts of our four recorded runs. This sends nothing:
+
+```sh
+node scripts/testnet.mjs ledger
 ```
 
 Build and deploy your own copy, with
@@ -184,9 +200,12 @@ their results into `deployments/`; `git checkout deployments` brings ours back.
   on the compiled wasm: set `LOOP_WASM` to the full path of `ibiti_loop.wasm`.
 - **28 planted bugs.** `python check/mutants.py` puts them into a copy of the
   contract one by one. The tests catch all of them: `check/mutants.log`.
+- **The contract on Stellar is this code.** On every push GitHub builds both
+  contracts and compares their SHA-256 with the ones on Testnet.
 - **An independent checker** that shares no code with the contract accepts
   the amounts read back from the ledger after all four runs, for example
-  `node check/check.mjs deployments/state/network30.json`.
+  `node check/check.mjs deployments/state/network30.json`. It reads our files; to
+  compare them with Stellar, run the `ledger` command above.
 
 ## What it does not do
 
@@ -194,6 +213,8 @@ their results into `deployments/`; `git checkout deployments` brings ours back.
   that minds has to wait for confidential amounts.
 - The contract knows that both sides confirmed an invoice, not that it is genuine
   or that the goods were delivered.
+- Either side can freeze an invoice by disputing it, and only that side can lift it.
+  The contract has no judge and no time limit: the two firms have to agree.
 - Permission covers every accepted invoice in that asset, also ones not yet due.
   Netting is final: dispute or revoke before it happens.
 - Anyone can settle first. The maximum is reached only if the best plan is.
@@ -208,7 +229,7 @@ their results into `deployments/`; `git checkout deployments` brings ours back.
 | `contracts/loop` | the register and the netting, all the rules |
 | `contracts/round` | optional helper: a group signs up with one signature each |
 | `scripts` | Testnet deployment and runs, the live round used by the page |
-| `web` | the page, the solver, recorded results |
+| `web` | the two pages, the solver, recorded results; `web/live.js` is a generated bundle with the Stellar JavaScript SDK |
 | `check` | the independent checker and the planted bugs |
 | `docs/INTERFACE.md` | functions, errors and data formats |
 

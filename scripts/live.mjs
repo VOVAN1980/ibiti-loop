@@ -3,7 +3,7 @@
 // The visitor needs no wallet. The page creates throwaway keys in memory, the
 // public testnet faucet funds them, and nothing survives a reload.
 import {
-  Account, Address, Contract, Keypair, Operation, TransactionBuilder, authorizeEntry, inspectAuthEntry, nativeToScVal, rpc,
+  Account, Address, Asset, Contract, Keypair, Operation, TransactionBuilder, authorizeEntry, inspectAuthEntry, nativeToScVal, rpc,
   scValToNative, xdr,
 } from '@stellar/stellar-sdk'
 
@@ -68,9 +68,10 @@ export class Testnet {
     }))
   }
 
-  build(account, operation) {
-    return new TransactionBuilder(account, { fee: '10000', networkPassphrase: this.deployment.passphrase })
-      .addOperation(operation).setTimeout(1800).build() // generous, for computers whose clock is slow
+  build(account, ...operations) {
+    const builder = new TransactionBuilder(account, { fee: '10000', networkPassphrase: this.deployment.passphrase })
+    for (const operation of operations) builder.addOperation(operation)
+    return builder.setTimeout(1800).build() // generous, for computers whose clock is slow
   }
 
   async simulate(tx) {
@@ -154,6 +155,29 @@ export class Testnet {
   settle(ids) {
     return this.loop.call('settle', idList(ids))
   }
+
+  /** The demo dollar of one visitor. Its id is known before it exists. */
+  dollar(issuer) {
+    const asset = new Asset('DEMOUSD', issuer.publicKey())
+    return { asset, id: asset.contractId(this.deployment.passphrase) }
+  }
+
+  /** Creates the demo dollar, lets every firm hold it and gives `cash` to the first one. */
+  async issue(issuer, asset, firms, cash) {
+    const account = await patient(() => this.server.getAccount(issuer.publicKey()))
+    await this.must(issuer, await this.prepare(account, Operation.createStellarAssetContract({ asset })))
+    const tx = this.build(account,
+      ...firms.map(f => Operation.changeTrust({ asset, source: f.publicKey() })),
+      Operation.payment({ asset, amount: String(cash), destination: firms[0].publicKey() }))
+    tx.sign(...firms)
+    await this.must(issuer, tx)
+  }
+
+  /** The debtor pays an invoice, or what is left of it, in the demo dollar. */
+  async pay(debtor, id, amount) {
+    const account = await patient(() => this.server.getAccount(debtor.publicKey()))
+    return this.must(debtor, await this.prepare(account, this.loop.call('pay', nativeToScVal(unhex(id)), i128(amount))))
+  }
 }
 
 const copy = account => new Account(account.accountId(), account.sequenceNumber())
@@ -161,31 +185,51 @@ const map = entries => xdr.ScVal.scvMap(entries.map(([key, val]) => new xdr.ScMa
 
 /**
  * The whole story for one visitor. `onStep(name, data)` is called as each step
- * finishes: accounts, opened, netted, refused. Amounts are in whole dollars.
+ * finishes: accounts, opened, netted, paid, even, refused. Whole dollars.
  */
 export async function liveRound(deployment, onStep = () => {}) {
   const started = Date.now()
   const net = new Testnet(deployment)
   const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
+  const whole = amounts => amounts.map(x => Number(x / UNIT))
 
-  const [payer, ...firms] = await net.accounts(4)
+  // The payer sends the shared transactions. It is none of the three firms.
+  const [payer, issuer, ...firms] = await net.accounts(5)
   const account = await patient(() => net.server.getAccount(payer.publicKey()))
   step('accounts', { firms: firms.map(f => f.publicKey()) })
+
+  // Anna's $30 are prepared in the background, they are needed at the end.
+  const dollar = net.dollar(issuer)
+  const cash = net.issue(issuer, dollar.asset, firms, 30).then(() => null, error => error)
 
   const amounts = [1000n, 980n, 970n]
   const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
   const { hash, ids } = await net.open(payer, account, firms,
-    amounts.map((amount, i) => ({ debtor: i, creditor: (i + 1) % 3, amount: amount * UNIT, due })))
+    amounts.map((amount, i) => ({ debtor: i, creditor: (i + 1) % 3, amount: amount * UNIT, due })), dollar.id)
   step('opened', { tx: net.link(hash), ids, open: amounts.map(Number) })
 
   // Both are prepared while the loop is still valid. The second one is what a
   // cheat, or a double click, would send.
   const [first, second] = await Promise.all([1, 2].map(() => net.prepare(account, net.settle(ids))))
   const netted = await net.must(payer, first)
-  const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT))
-  step('netted', { tx: net.link(netted.hash), cut: Number(netted.value / UNIT), open })
+  step('netted', {
+    tx: net.link(netted.hash), cut: Number(netted.value / UNIT), open: whole(await net.openAmounts(account, ids)),
+  })
 
-  const repeat = await net.send(payer, second)
+  // The cheat goes out now, its answer is reported last.
+  const cheat = net.send(payer, second).then(answer => ({ answer }), error => ({ error }))
+
+  // $30 of cash closes the last $40 of debt: it is used twice.
+  const failure = await cash
+  if (failure) throw failure
+  const paid = await net.pay(firms[0], ids[0], 30n * UNIT)
+  step('paid', { tx: net.link(paid.hash) })
+  const even = await net.pay(firms[1], ids[1], 10n * UNIT)
+  const open = whole(await net.openAmounts(account, ids))
+  step('even', { tx: net.link(even.hash), open })
+
+  const { answer: repeat, error } = await cheat
+  if (error) throw error
   if (repeat.ok) throw Error('The contract netted the same loop twice')
   const code = contractError(repeat.done)
   if (code !== 5) throw Error('The second netting failed for another reason: ' + net.link(repeat.hash))

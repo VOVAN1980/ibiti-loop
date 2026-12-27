@@ -6,6 +6,7 @@
 #fullRing .ringTotal{font-size:36px;font-weight:700;fill:var(--blue)}
 #fullRing .ringLabel{font-size:19px}
 @media(max-width:540px){#fullRing text{font-size:19px}#fullRing .ringLabel{font-size:24px}}
+#home{font-size:14px;font-weight:600;white-space:nowrap}
 body{margin:0;color:var(--ink);background:#f5f7fb;font:15px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -178,21 +179,6 @@ dialog strong{color:var(--ink)}
 }
 .ghost{width:100%;border:1px solid #ffffff40;border-radius:11px;padding:11px 12px;margin-top:10px;color:white;font-size:15px}
 .ghost:hover{color:white;background:#ffffff17}
-#live:disabled{opacity:.75;cursor:progress}
-#livePanel{margin-top:20px;padding:20px 25px}
-#liveTime{color:var(--gray);font-size:14px;font-weight:600;white-space:nowrap}
-#liveSteps{list-style:none;margin:14px 0 0;padding:0}
-#liveSteps li{display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #e6eaf1}
-#liveSteps b{width:24px;height:24px;border-radius:50%;border:2px solid #ccd6e8;display:grid;place-items:center;font-size:13px;color:white}
-#liveSteps p{color:var(--gray);font-size:14px}
-#liveSteps a{font-size:14px;font-weight:600;white-space:nowrap}
-#liveSteps .ready b{background:#159574;border-color:#159574}
-#liveSteps .wait{opacity:.55}
-#liveSteps .busy b{border-color:#c9d7fb;border-top-color:var(--blue)}
-@media(prefers-reduced-motion:no-preference){#liveSteps .busy b{animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}}
-#liveError{margin-top:12px;background:#fff4e2;border-radius:10px;padding:12px 14px;font-size:14px;color:#6b4708;overflow-wrap:anywhere}
-@media(max-width:540px){#livePanel{padding:16px 13px;margin-top:15px}#liveSteps li{gap:10px}#livePanel h2{font-size:16px}}
-
 #values text.cutDelta{fill:#08735b;stroke:white;stroke-width:6px;animation:subtract 1.65s both}
 @keyframes subtract{0%{opacity:0;transform:translateY(4px)}20%,70%{opacity:1;transform:translateY(-13px)}100%{opacity:0;transform:translateY(-26px)}}
 @media(prefers-reduced-motion:no-preference){
