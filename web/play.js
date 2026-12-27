@@ -121,7 +121,7 @@ function drawOwnResult(){
   // Said before any other number: who has money at all, and where it comes from.
   $('ownMoney').innerHTML=!plan.loops.length||plan.tooMany?'':!payers.length?tr('Nobody here has any money. And nobody will need it!','Денег нет ни у кого. И они не понадобятся!'):
     own.touched?tr('Money: <b>'+pockets+'</b>, the others have nothing. We give this test money, just as much as is missing.','Деньги: <b>'+pockets+'</b>, у остальных пусто. Эти тестовые деньги даём мы, ровно столько, сколько не хватает.'):
-    tr('Four neighbours owe each other '+usd(plan.total)+'. '+(shown?'At the start only the mechanic had money: <b>$120 in the till.</b>':'<b>Only the mechanic has money: $120 in the till.</b> The others have nothing.'),'Четыре соседа должны друг другу '+usd(plan.total)+'. '+(shown?'В начале деньги были только у механика: <b>$120 в кассе.</b>':'<b>Деньги есть только у механика: $120 в кассе.</b> У остальных пусто.'))
+    tr('Another example: four neighbours owe each other '+usd(plan.total)+'. '+(shown?'At the start only the mechanic had money: <b>$120 in the till.</b>':'<b>Only the mechanic has money: $120 in the till.</b> The others have nothing.'),'Другой пример: четыре соседа должны друг другу '+usd(plan.total)+'. '+(shown?'В начале деньги были только у механика: <b>$120 в кассе.</b>':'<b>Деньги есть только у механика: $120 в кассе.</b> У остальных пусто.'))
   $('ownShort').innerHTML=plan.loops.length&&!plan.tooMany?(shown?'':found)+'<b>'+sums+'</b>':''
   $('ownResult').innerHTML=html
 }

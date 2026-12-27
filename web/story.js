@@ -8,7 +8,7 @@ const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US',{minimumFractionD
 const text={
 code:['Code','Код'],
 title:['Everyone owes someone. Nobody can pay first.','Все друг другу должны. Первым заплатить не может никто.'],
-intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> Everybody waits for everybody. Press the button and watch how <strong>IBITI Loop</strong> gets them out.','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных пусто.</strong> Все ждут друг друга. Нажмите кнопку и смотрите, как <strong>IBITI Loop</strong> их выручает.'],
+intro:['Anna has to give Jessica $1,000 by Friday, or her café will not open on Monday. <strong>All she has is $30.</strong> John owes her $970, but he is waiting for Jessica. And Jessica is waiting for Anna.','До пятницы Анна должна отдать Джессике $1 000, иначе в понедельник кафе не откроется. <strong>А у неё есть только $30.</strong> Джон должен ей $970, но сам ждёт денег от Джессики. А Джессика ждёт их от Анны.'],
 film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
 howTitle:['How can a debt just disappear?','Как долг может просто исчезнуть?'],
 how1:['1. The same $970 is in every bill. Out it goes!','1. В каждом счёте одни и те же $970. Убираем!'],
@@ -25,7 +25,6 @@ ownSum:['How much','Сколько'],
 datesTitle:['John does not want to pay','Джон не хочет платить'],
 datesLead:['Jessica has to pay her rent today. John owes her $500, but he says: “In summer you have to give me $500 too. So let’s say nobody pays anybody!” He would keep his money. And her rent?','Джессике сегодня платить за аренду. Джон должен ей $500, но говорит: «Ты ведь летом тоже обязана отдать мне $500. Давай никто никому не платит!» Деньги останутся у него. А как же аренда?'],
 datesRule:['<strong>IBITI Loop does not cancel a debt against the will of the one who waits for the money.</strong> We looked at five similar projects: none of them watches out for this by itself.','<strong>IBITI Loop не отменит долг, если против тот, кто ждёт денег.</strong> Мы посмотрели пять похожих проектов: ни один сам за этим не следит.'],
-lifeTitle:['How will it work in real life?','Как это будет в жизни?'],
 whoTitle:['Who needs this?','Кому это нужно?'],
 fact:['<strong>It already works in real life.</strong> In Slovenia the state clears such circles every month. In 2025 about €58 million of debt went away like that (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to people who have no such office.<br>And Anna is not alone: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни это уже работает.</strong> В Словении такие круги каждый месяц гасит государство. В 2025 году так исчезло около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это тем, у кого такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -55,30 +54,24 @@ const stepText={
 accounts:[['Anna, Jessica and John join Stellar','Анна, Джессика и Джон входят в сеть Stellar'],['Brand new, only for you. The money is test money.','Совсем новые, только для вас. Деньги тестовые.']],
 opened:[['They write down who owes whom','Они записывают, кто кому должен'],['Anna owes $1,000, Jessica $980, John $970.','Анна должна $1 000, Джессика $980, Джон $970.']],
 netted:[['$970 comes off every bill, all at once','$970 исчезают из всех счетов сразу'],['Nobody had to pay anything for it.','Платить за это никому не пришлось.']],
-paid:[['Anna pays Jessica $30','Анна платит Джессике $30'],['It is all she has, and now it is enough.','Это всё, что у неё есть, и теперь этого хватает.']],
+paid:[['Anna pays Jessica $30','Анна платит Джессике $30'],['It is all she has. And now it is enough!','Это всё, что у неё есть. И теперь этого хватает!']],
 even:[['Jessica pays John $10','Джессика платит Джону $10'],['The $10 come out of Anna’s $30. Everybody is even.','Она берёт их из тех $30, что дала Анна. Все в расчёте.']],
 refused:[['A cheat sends the same bills again','Обманщик приносит те же счета ещё раз'],['Refused! These bills are already closed.','Отказано! Эти счета уже закрыты.'],['Will it work a second time?','Получится ли у него второй раз?']]
 }
 const captions={
-idle:['Anna has only $30. She can’t pay Jessica until John pays her. John waits for Jessica. And Jessica waits for Anna.','У Анны только $30. Она не может заплатить Джессике, пока ей не заплатит Джон. Джон ждёт Джессику. А Джессика ждёт Анну.'],
+idle:['Anna waits for John. John waits for Jessica. And Jessica waits for Anna. So Anna is waiting for herself!','Анна ждёт Джона. Джон ждёт Джессику. А Джессика ждёт Анну. Выходит, Анна ждёт саму себя!'],
 accounts:['All three are here.','Все трое на месте.'],
 opened:['The debts are written down. Now watch the numbers…','Долги записаны. Теперь следите за цифрами…'],
-netted:['Gone! Anna owed $1,000. Now she owes $30, and she has $30.','Исчезло! Анна была должна $1 000. Теперь она должна $30, и $30 у неё есть.'],
+netted:['Gone! Anna owed $1,000. Now she owes only $30, and she has $30!','Исчезло! Анна была должна $1 000. Теперь она должна всего $30, и $30 у неё есть!'],
 paid:['Anna paid. Now Jessica can pay John.','Анна заплатила. Теперь Джессика может заплатить Джону.'],
-even:['Everybody is even. Anna’s $30 were enough to close $2,950 of debt.','Все в расчёте. Чтобы закрыть $2 950 долга, хватило $30 Анны.'],
+even:['Everybody is even. On Monday the café will open!','Все в расчёте. В понедельник кафе откроется!'],
 refused:['A cheat brought the same bills again. No luck: they are already closed.','Обманщик принёс те же счета ещё раз. Не вышло: они уже закрыты.']
 }
 const who=[
 ['anna-happy',['Anna, who owes','Анне, которая должна'],['She owed $1,000, now only $30. Without a loan.','Была должна $1 000, осталось $30. Без кредита.']],
 ['john-happy',['John, who waits','Джону, который ждёт'],['He no longer waits for somebody else to pay first.','Он больше не ждёт, пока кто-то заплатит первым.']],
-['group',['The one who brings them together','Тому, кто собрал всех вместе'],['A market, a cooperative, a network of suppliers. Presses the button, and cannot change the amounts.','Рынок, кооператив, сеть поставщиков. Нажимает кнопку, а подменить суммы не может.']],
+['group',['Small firms that work together','Небольшим фирмам, которые работают вместе'],['Everyone puts in their bills, and the program finds the circle. Nobody has to pay first.','Каждый вносит свои счета, а программа находит круг. Первым платить никому не нужно.']],
 ['stellar',['Stellar','Сети Stellar'],['New people: shops and workshops that settle up there.','Новые люди: магазины и мастерские, которые рассчитываются в ней.']]
-]
-const life=[
-['jessica-happy',['Jessica takes her phone','Джессика берёт телефон'],['She writes: “Anna owes me $1,000.” Anna taps: “Yes, that’s right.”','И пишет: «Анна должна мне $1 000». Анна нажимает: «Да, верно».']],
-['john-happy',['The others do the same','Остальные делают так же'],['Jessica owes John $980. John owes Anna $970.','Джессика должна Джону $980. Джон должен Анне $970.']],
-['group',['In the evening the market owner presses a button','Вечером хозяин рынка нажимает кнопку'],['$970 disappear from every bill. All three allowed it beforehand.','Из каждого счёта исчезает $970. Все трое разрешили это заранее.']],
-['anna-happy',['Anna looks at her phone','Анна смотрит в телефон'],['It was $1,000, now it is $30! She gives Jessica her $30. Jessica gives John $10 of them. Done!','Было $1 000, стало $30! Она отдаёт Джессике свои $30. Джессика отдаёт из них $10 Джону. Всё!']]
 ]
 const why=[
 [['You say yes once','Сказал «да» один раз'],['No collecting signatures every month. One is on holiday, the others do not wait.','Не нужно каждый месяц собирать подписи. Один уехал в отпуск, остальные не ждут.']],
@@ -192,7 +185,6 @@ function render(){
   $('bars').innerHTML=[1000,980,970].map((sum,i)=>'<div class="bar3"><span>'+[tr('Anna owes Jessica','Анна должна Джессике'),tr('Jessica owes John','Джессика должна Джону'),tr('John owes Anna','Джон должен Анне')][i]+' <b>'+money(sum)+'</b></span><div><i><s>$970</s></i><em'+(sum>970?'':' class="zero"')+'>'+(sum>970?money(sum-970):'✓ $0')+'</em></div></div>').join('')
   drawChain()
   $('who').innerHTML=who.map(([pic,head,body])=>card(tr(...head),tr(...body),faces[pic]?'<img src="'+faces[pic]+'" alt="" width="56" height="56">':glyph[pic])).join('')
-  $('life').innerHTML=life.map(([pic,head,body])=>card(tr(...head),tr(...body),faces[pic]?'<img src="'+faces[pic]+'" alt="" width="56" height="56">':glyph[pic])).join('')
   $('why').innerHTML=why.map(([head,body])=>card(tr(...head),tr(...body))).join('')
   $('thirtyLink').textContent=tr('See the 30 companies','Посмотреть 30 компаний')
   $('thirtyLink').href='network.html'+(ru?'#ru':'#en')
