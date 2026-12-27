@@ -1,0 +1,609 @@
+{
+  "before": [
+    {
+      "id": "R0",
+      "debtor": "F0",
+      "creditor": "F1",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1000"
+    },
+    {
+      "id": "R1",
+      "debtor": "F1",
+      "creditor": "F2",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1010"
+    },
+    {
+      "id": "R2",
+      "debtor": "F2",
+      "creditor": "F3",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1020"
+    },
+    {
+      "id": "R3",
+      "debtor": "F3",
+      "creditor": "F4",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1030"
+    },
+    {
+      "id": "R4",
+      "debtor": "F4",
+      "creditor": "F5",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1040"
+    },
+    {
+      "id": "R5",
+      "debtor": "F5",
+      "creditor": "F6",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1050"
+    },
+    {
+      "id": "R6",
+      "debtor": "F6",
+      "creditor": "F7",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1060"
+    },
+    {
+      "id": "R7",
+      "debtor": "F7",
+      "creditor": "F8",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1070"
+    },
+    {
+      "id": "R8",
+      "debtor": "F8",
+      "creditor": "F9",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1080"
+    },
+    {
+      "id": "R9",
+      "debtor": "F9",
+      "creditor": "F10",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1090"
+    },
+    {
+      "id": "R10",
+      "debtor": "F10",
+      "creditor": "F11",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1100"
+    },
+    {
+      "id": "R11",
+      "debtor": "F11",
+      "creditor": "F12",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1110"
+    },
+    {
+      "id": "R12",
+      "debtor": "F12",
+      "creditor": "F13",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1120"
+    },
+    {
+      "id": "R13",
+      "debtor": "F13",
+      "creditor": "F14",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1130"
+    },
+    {
+      "id": "R14",
+      "debtor": "F14",
+      "creditor": "F15",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1140"
+    },
+    {
+      "id": "R15",
+      "debtor": "F15",
+      "creditor": "F16",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1150"
+    },
+    {
+      "id": "R16",
+      "debtor": "F16",
+      "creditor": "F17",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1160"
+    },
+    {
+      "id": "R17",
+      "debtor": "F17",
+      "creditor": "F18",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1170"
+    },
+    {
+      "id": "R18",
+      "debtor": "F18",
+      "creditor": "F19",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1180"
+    },
+    {
+      "id": "R19",
+      "debtor": "F19",
+      "creditor": "F20",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1190"
+    },
+    {
+      "id": "R20",
+      "debtor": "F20",
+      "creditor": "F21",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1200"
+    },
+    {
+      "id": "R21",
+      "debtor": "F21",
+      "creditor": "F22",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1210"
+    },
+    {
+      "id": "R22",
+      "debtor": "F22",
+      "creditor": "F23",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1220"
+    },
+    {
+      "id": "R23",
+      "debtor": "F23",
+      "creditor": "F24",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1230"
+    },
+    {
+      "id": "R24",
+      "debtor": "F24",
+      "creditor": "F25",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1240"
+    },
+    {
+      "id": "R25",
+      "debtor": "F25",
+      "creditor": "F26",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1250"
+    },
+    {
+      "id": "R26",
+      "debtor": "F26",
+      "creditor": "F27",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1260"
+    },
+    {
+      "id": "R27",
+      "debtor": "F27",
+      "creditor": "F28",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1270"
+    },
+    {
+      "id": "R28",
+      "debtor": "F28",
+      "creditor": "F29",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1280"
+    },
+    {
+      "id": "R29",
+      "debtor": "F29",
+      "creditor": "F0",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1290"
+    }
+  ],
+  "plan": [
+    {
+      "id": "R0",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R1",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R2",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R3",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R4",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R5",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R6",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R7",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R8",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R9",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R10",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R11",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R12",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R13",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R14",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R15",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R16",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R17",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R18",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R19",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R20",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R21",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R22",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R23",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R24",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R25",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R26",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R27",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R28",
+      "reduceBy": "1000"
+    },
+    {
+      "id": "R29",
+      "reduceBy": "1000"
+    }
+  ],
+  "after": [
+    {
+      "id": "R0",
+      "debtor": "F0",
+      "creditor": "F1",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "0"
+    },
+    {
+      "id": "R1",
+      "debtor": "F1",
+      "creditor": "F2",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "10"
+    },
+    {
+      "id": "R2",
+      "debtor": "F2",
+      "creditor": "F3",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "20"
+    },
+    {
+      "id": "R3",
+      "debtor": "F3",
+      "creditor": "F4",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "30"
+    },
+    {
+      "id": "R4",
+      "debtor": "F4",
+      "creditor": "F5",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "40"
+    },
+    {
+      "id": "R5",
+      "debtor": "F5",
+      "creditor": "F6",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "50"
+    },
+    {
+      "id": "R6",
+      "debtor": "F6",
+      "creditor": "F7",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "60"
+    },
+    {
+      "id": "R7",
+      "debtor": "F7",
+      "creditor": "F8",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "70"
+    },
+    {
+      "id": "R8",
+      "debtor": "F8",
+      "creditor": "F9",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "80"
+    },
+    {
+      "id": "R9",
+      "debtor": "F9",
+      "creditor": "F10",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "90"
+    },
+    {
+      "id": "R10",
+      "debtor": "F10",
+      "creditor": "F11",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "100"
+    },
+    {
+      "id": "R11",
+      "debtor": "F11",
+      "creditor": "F12",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "110"
+    },
+    {
+      "id": "R12",
+      "debtor": "F12",
+      "creditor": "F13",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "120"
+    },
+    {
+      "id": "R13",
+      "debtor": "F13",
+      "creditor": "F14",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "130"
+    },
+    {
+      "id": "R14",
+      "debtor": "F14",
+      "creditor": "F15",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "140"
+    },
+    {
+      "id": "R15",
+      "debtor": "F15",
+      "creditor": "F16",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "150"
+    },
+    {
+      "id": "R16",
+      "debtor": "F16",
+      "creditor": "F17",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "160"
+    },
+    {
+      "id": "R17",
+      "debtor": "F17",
+      "creditor": "F18",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "170"
+    },
+    {
+      "id": "R18",
+      "debtor": "F18",
+      "creditor": "F19",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "180"
+    },
+    {
+      "id": "R19",
+      "debtor": "F19",
+      "creditor": "F20",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "190"
+    },
+    {
+      "id": "R20",
+      "debtor": "F20",
+      "creditor": "F21",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "200"
+    },
+    {
+      "id": "R21",
+      "debtor": "F21",
+      "creditor": "F22",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "210"
+    },
+    {
+      "id": "R22",
+      "debtor": "F22",
+      "creditor": "F23",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "220"
+    },
+    {
+      "id": "R23",
+      "debtor": "F23",
+      "creditor": "F24",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "230"
+    },
+    {
+      "id": "R24",
+      "debtor": "F24",
+      "creditor": "F25",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "240"
+    },
+    {
+      "id": "R25",
+      "debtor": "F25",
+      "creditor": "F26",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "250"
+    },
+    {
+      "id": "R26",
+      "debtor": "F26",
+      "creditor": "F27",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "260"
+    },
+    {
+      "id": "R27",
+      "debtor": "F27",
+      "creditor": "F28",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "270"
+    },
+    {
+      "id": "R28",
+      "debtor": "F28",
+      "creditor": "F29",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "280"
+    },
+    {
+      "id": "R29",
+      "debtor": "F29",
+      "creditor": "F0",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "290"
+    }
+  ],
+  "principalTransfers": []
+}

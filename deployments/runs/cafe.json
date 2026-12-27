@@ -1,0 +1,44 @@
+{
+  "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
+  "asset": "CAYWPZMEQALIXBWEKLNS4VGZAOTQGVAT6J4SN6EBI3KKBDMMMWULS6SK",
+  "firms": {
+    "Cafe": "GC7C5NXBHYBVW5PTVQMOAA2P4EXURUX324Y2S445KCYZIPMH6FZLWVML",
+    "Print": "GDHBCTM4GLBOPAQJI37PKMGFL357RRYKWTZCL3YY7YTEMKUT6TDKYITC",
+    "Delivery": "GDHGLE3RY4WS5NB77P23EA2E5Q2W6VOL4V6UOLQHAVKKJHMWSICFHCIC"
+  },
+  "proposed": [
+    "https://stellar.expert/explorer/testnet/tx/5f67890433ff38bc923a6cee74fcb948221a553100834b2264c13ecc8afeb831",
+    "https://stellar.expert/explorer/testnet/tx/93d42b0b706505ee2b1d386a1004c4ebb6f61b3a4b2aa09db11b01ec4c04cc1e",
+    "https://stellar.expert/explorer/testnet/tx/779580dc6b4d52cf2cb3e34df7e899354fec985526dc88ae6be0cc1fa52c7071"
+  ],
+  "accepted": [
+    "https://stellar.expert/explorer/testnet/tx/7ee7325eee0867bf247f443f2ef2f7bbeda5906b1e7eb015d03801672f249cf6",
+    "https://stellar.expert/explorer/testnet/tx/73152eb2930bb59eeb2cafe0bdf6ab8777aa5646a80ea2a787b90236ccdd7e65",
+    "https://stellar.expert/explorer/testnet/tx/2ee5bceb80d7f6cdee7d6caa43ffeeb2046411638510d834bb20c01e1df560ab"
+  ],
+  "settled": {
+    "tx": "https://stellar.expert/explorer/testnet/tx/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8",
+    "instructions": 2161440,
+    "readWriteEntries": 6,
+    "readOnlyEntries": 5,
+    "writeBytes": 2292,
+    "feeXlm": 0.0014415
+  },
+  "refusedAlteredAmount": {
+    "tx": "https://stellar.expert/explorer/testnet/tx/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7",
+    "contractError": 4
+  },
+  "refusedSecondNetting": {
+    "tx": "https://stellar.expert/explorer/testnet/tx/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c",
+    "contractError": 5
+  },
+  "remainderPaidInCash": [
+    "https://stellar.expert/explorer/testnet/tx/06e77be811845960343341ea2a32237ef237c16a91ce4b799e78814b98fd9d26",
+    "https://stellar.expert/explorer/testnet/tx/5b4214dbefdf08e6a22c932de8e8846bfe7e3a5cc95351143ff632b151eef464"
+  ],
+  "invoices": {
+    "AB": "764549b4bcf5b79c09f83713e4e494e6e69c030e54563e8887f3510e5c7063a1",
+    "BC": "db71f97ed53ae67477f1700d926fc7b4cbdc455e00c8b5e6343bee5bd496b9c1",
+    "CA": "2428e053ac5f4b2b92d801287fa00d0a6bc2b88b19f691ff795508a244036fc5"
+  }
+}

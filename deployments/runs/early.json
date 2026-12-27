@@ -1,0 +1,10 @@
+{
+  "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
+  "owedToMeToday": 10000,
+  "iOweIn180Days": 10000,
+  "registered": "https://stellar.expert/explorer/testnet/tx/ce75fc4248c0eb245d2ce40b56c5f1c19a46fbafb397e1580d05d01b05e2cb6d",
+  "refusedEarlyNetting": {
+    "tx": "https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b",
+    "contractError": 14
+  }
+}

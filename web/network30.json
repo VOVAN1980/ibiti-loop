@@ -1,0 +1,2582 @@
+{
+  "synthetic": true,
+  "seed": 20261226,
+  "now": "1798272000",
+  "description": "Synthetic 30-firm example, USD units. All invoices due, consent active.",
+  "before": [
+    {
+      "id": "N0",
+      "debtor": "F0",
+      "creditor": "F3",
+      "remaining": "1955",
+      "due": "1794988800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N1",
+      "debtor": "F3",
+      "creditor": "F0",
+      "remaining": "693",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N2",
+      "debtor": "F1",
+      "creditor": "F4",
+      "remaining": "2190",
+      "due": "1796544000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N3",
+      "debtor": "F3",
+      "creditor": "F1",
+      "remaining": "1683",
+      "due": "1796803200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N4",
+      "debtor": "F2",
+      "creditor": "F3",
+      "remaining": "1787",
+      "due": "1795334400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N5",
+      "debtor": "F6",
+      "creditor": "F2",
+      "remaining": "1379",
+      "due": "1797926400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N6",
+      "debtor": "F3",
+      "creditor": "F4",
+      "remaining": "446",
+      "due": "1794470400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N7",
+      "debtor": "F7",
+      "creditor": "F3",
+      "remaining": "1858",
+      "due": "1794470400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N8",
+      "debtor": "F4",
+      "creditor": "F7",
+      "remaining": "4930",
+      "due": "1797580800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N9",
+      "debtor": "F8",
+      "creditor": "F4",
+      "remaining": "1778",
+      "due": "1797753600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N10",
+      "debtor": "F5",
+      "creditor": "F6",
+      "remaining": "1295",
+      "due": "1796284800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N11",
+      "debtor": "F11",
+      "creditor": "F5",
+      "remaining": "493",
+      "due": "1797062400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N12",
+      "debtor": "F6",
+      "creditor": "F9",
+      "remaining": "1205",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N13",
+      "debtor": "F8",
+      "creditor": "F6",
+      "remaining": "2043",
+      "due": "1795161600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N14",
+      "debtor": "F7",
+      "creditor": "F11",
+      "remaining": "1806",
+      "due": "1797753600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N15",
+      "debtor": "F13",
+      "creditor": "F7",
+      "remaining": "1634",
+      "due": "1797321600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N16",
+      "debtor": "F8",
+      "creditor": "F11",
+      "remaining": "1788",
+      "due": "1795248000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N17",
+      "debtor": "F10",
+      "creditor": "F8",
+      "remaining": "1504",
+      "due": "1795420800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N18",
+      "debtor": "F9",
+      "creditor": "F13",
+      "remaining": "1889",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N19",
+      "debtor": "F13",
+      "creditor": "F9",
+      "remaining": "620",
+      "due": "1795593600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N20",
+      "debtor": "F10",
+      "creditor": "F13",
+      "remaining": "1250",
+      "due": "1798012800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N21",
+      "debtor": "F12",
+      "creditor": "F10",
+      "remaining": "1212",
+      "due": "1795248000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N22",
+      "debtor": "F11",
+      "creditor": "F12",
+      "remaining": "1347",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N23",
+      "debtor": "F15",
+      "creditor": "F11",
+      "remaining": "913",
+      "due": "1794816000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N24",
+      "debtor": "F12",
+      "creditor": "F13",
+      "remaining": "730",
+      "due": "1796716800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N25",
+      "debtor": "F13",
+      "creditor": "F12",
+      "remaining": "451",
+      "due": "1794816000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N26",
+      "debtor": "F13",
+      "creditor": "F14",
+      "remaining": "2037",
+      "due": "1794988800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N27",
+      "debtor": "F15",
+      "creditor": "F13",
+      "remaining": "1970",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N28",
+      "debtor": "F14",
+      "creditor": "F16",
+      "remaining": "374",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N29",
+      "debtor": "F19",
+      "creditor": "F14",
+      "remaining": "801",
+      "due": "1795334400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N30",
+      "debtor": "F15",
+      "creditor": "F18",
+      "remaining": "1881",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N31",
+      "debtor": "F16",
+      "creditor": "F15",
+      "remaining": "981",
+      "due": "1795680000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N32",
+      "debtor": "F16",
+      "creditor": "F17",
+      "remaining": "1965",
+      "due": "1796976000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N33",
+      "debtor": "F21",
+      "creditor": "F16",
+      "remaining": "498",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N34",
+      "debtor": "F17",
+      "creditor": "F18",
+      "remaining": "1751",
+      "due": "1797580800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N35",
+      "debtor": "F22",
+      "creditor": "F17",
+      "remaining": "923",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N36",
+      "debtor": "F18",
+      "creditor": "F22",
+      "remaining": "1315",
+      "due": "1796803200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N37",
+      "debtor": "F23",
+      "creditor": "F18",
+      "remaining": "1971",
+      "due": "1795507200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N38",
+      "debtor": "F19",
+      "creditor": "F23",
+      "remaining": "1459",
+      "due": "1794816000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N39",
+      "debtor": "F20",
+      "creditor": "F19",
+      "remaining": "1729",
+      "due": "1797840000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N40",
+      "debtor": "F20",
+      "creditor": "F24",
+      "remaining": "1440",
+      "due": "1796630400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N41",
+      "debtor": "F25",
+      "creditor": "F20",
+      "remaining": "3878",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N42",
+      "debtor": "F21",
+      "creditor": "F25",
+      "remaining": "365",
+      "due": "1795680000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N43",
+      "debtor": "F24",
+      "creditor": "F21",
+      "remaining": "1235",
+      "due": "1797840000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N44",
+      "debtor": "F22",
+      "creditor": "F25",
+      "remaining": "2191",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N45",
+      "debtor": "F2",
+      "creditor": "F22",
+      "remaining": "1334",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N46",
+      "debtor": "F23",
+      "creditor": "F1",
+      "remaining": "1627",
+      "due": "1794729600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N47",
+      "debtor": "F25",
+      "creditor": "F23",
+      "remaining": "1084",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N48",
+      "debtor": "F24",
+      "creditor": "F25",
+      "remaining": "1422",
+      "due": "1796889600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N49",
+      "debtor": "F0",
+      "creditor": "F24",
+      "remaining": "891",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N50",
+      "debtor": "F25",
+      "creditor": "F1",
+      "remaining": "604",
+      "due": "1798272000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N51",
+      "debtor": "F3",
+      "creditor": "F25",
+      "remaining": "665",
+      "due": "1797667200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N52",
+      "debtor": "F26",
+      "creditor": "F0",
+      "remaining": "1378",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N53",
+      "debtor": "F26",
+      "creditor": "F5",
+      "remaining": "4715",
+      "due": "1794988800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N54",
+      "debtor": "F26",
+      "creditor": "F10",
+      "remaining": "914",
+      "due": "1794729600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N55",
+      "debtor": "F27",
+      "creditor": "F3",
+      "remaining": "3902",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N56",
+      "debtor": "F27",
+      "creditor": "F8",
+      "remaining": "2063",
+      "due": "1796803200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N57",
+      "debtor": "F27",
+      "creditor": "F13",
+      "remaining": "911",
+      "due": "1796025600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N58",
+      "debtor": "F6",
+      "creditor": "F28",
+      "remaining": "1311",
+      "due": "1797667200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N59",
+      "debtor": "F11",
+      "creditor": "F28",
+      "remaining": "2616",
+      "due": "1795334400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N60",
+      "debtor": "F16",
+      "creditor": "F28",
+      "remaining": "1228",
+      "due": "1797148800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N61",
+      "debtor": "F9",
+      "creditor": "F29",
+      "remaining": "1829",
+      "due": "1797926400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N62",
+      "debtor": "F14",
+      "creditor": "F29",
+      "remaining": "670",
+      "due": "1794556800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N63",
+      "debtor": "F19",
+      "creditor": "F29",
+      "remaining": "1609",
+      "due": "1795593600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N64",
+      "debtor": "F21",
+      "creditor": "F10",
+      "remaining": "270",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N65",
+      "debtor": "F21",
+      "creditor": "F14",
+      "remaining": "2164",
+      "due": "1798185600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N66",
+      "debtor": "F22",
+      "creditor": "F9",
+      "remaining": "1032",
+      "due": "1795939200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N67",
+      "debtor": "F2",
+      "creditor": "F9",
+      "remaining": "1805",
+      "due": "1798099200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N68",
+      "debtor": "F9",
+      "creditor": "F17",
+      "remaining": "728",
+      "due": "1797148800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N69",
+      "debtor": "F18",
+      "creditor": "F0",
+      "remaining": "2158",
+      "due": "1797235200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N70",
+      "debtor": "F15",
+      "creditor": "F20",
+      "remaining": "1701",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N71",
+      "debtor": "F23",
+      "creditor": "F8",
+      "remaining": "1720",
+      "due": "1798099200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N72",
+      "debtor": "F1",
+      "creditor": "F11",
+      "remaining": "1161",
+      "due": "1797667200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N73",
+      "debtor": "F2",
+      "creditor": "F20",
+      "remaining": "2448",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N74",
+      "debtor": "F6",
+      "creditor": "F12",
+      "remaining": "465",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N75",
+      "debtor": "F13",
+      "creditor": "F5",
+      "remaining": "1176",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N76",
+      "debtor": "F8",
+      "creditor": "F15",
+      "remaining": "1869",
+      "due": "1795075200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N77",
+      "debtor": "F5",
+      "creditor": "F14",
+      "remaining": "1964",
+      "due": "1796025600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N78",
+      "debtor": "F11",
+      "creditor": "F22",
+      "remaining": "900",
+      "due": "1796112000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N79",
+      "debtor": "F13",
+      "creditor": "F25",
+      "remaining": "236",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N80",
+      "debtor": "F19",
+      "creditor": "F10",
+      "remaining": "1900",
+      "due": "1794470400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N81",
+      "debtor": "F14",
+      "creditor": "F5",
+      "remaining": "803",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N82",
+      "debtor": "F20",
+      "creditor": "F0",
+      "remaining": "888",
+      "due": "1796544000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N83",
+      "debtor": "F10",
+      "creditor": "F18",
+      "remaining": "1353",
+      "due": "1797580800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N84",
+      "debtor": "F21",
+      "creditor": "F19",
+      "remaining": "1425",
+      "due": "1798272000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N85",
+      "debtor": "F8",
+      "creditor": "F2",
+      "remaining": "1802",
+      "due": "1795939200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N86",
+      "debtor": "F3",
+      "creditor": "F17",
+      "remaining": "755",
+      "due": "1797753600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N87",
+      "debtor": "F11",
+      "creditor": "F6",
+      "remaining": "1278",
+      "due": "1798012800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N88",
+      "debtor": "F24",
+      "creditor": "F8",
+      "remaining": "596",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N89",
+      "debtor": "F24",
+      "creditor": "F10",
+      "remaining": "1059",
+      "due": "1796716800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N90",
+      "debtor": "F4",
+      "creditor": "F3",
+      "remaining": "1244",
+      "due": "1795420800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N91",
+      "debtor": "F1",
+      "creditor": "F18",
+      "remaining": "931",
+      "due": "1796716800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N92",
+      "debtor": "F14",
+      "creditor": "F10",
+      "remaining": "668",
+      "due": "1795680000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N93",
+      "debtor": "F11",
+      "creditor": "F9",
+      "remaining": "1308",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N94",
+      "debtor": "F21",
+      "creditor": "F8",
+      "remaining": "1261",
+      "due": "1795248000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N95",
+      "debtor": "F3",
+      "creditor": "F6",
+      "remaining": "2044",
+      "due": "1795420800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    }
+  ],
+  "loops": [
+    [
+      "N38",
+      "N71",
+      "N76",
+      "N70",
+      "N39"
+    ],
+    [
+      "N66",
+      "N18",
+      "N15",
+      "N7",
+      "N95",
+      "N5",
+      "N45"
+    ],
+    [
+      "N82",
+      "N0",
+      "N3",
+      "N72",
+      "N78",
+      "N44",
+      "N41"
+    ],
+    [
+      "N92",
+      "N17",
+      "N85",
+      "N4",
+      "N95",
+      "N12",
+      "N18",
+      "N75",
+      "N77"
+    ],
+    [
+      "N75",
+      "N10",
+      "N12",
+      "N68",
+      "N34",
+      "N36",
+      "N44",
+      "N50",
+      "N2",
+      "N8",
+      "N14",
+      "N22",
+      "N24"
+    ],
+    [
+      "N44",
+      "N47",
+      "N46",
+      "N2",
+      "N8",
+      "N14",
+      "N22",
+      "N21",
+      "N83",
+      "N36"
+    ],
+    [
+      "N86",
+      "N34",
+      "N69",
+      "N0"
+    ],
+    [
+      "N5",
+      "N73",
+      "N40",
+      "N88",
+      "N76",
+      "N23",
+      "N87"
+    ],
+    [
+      "N3",
+      "N2",
+      "N90"
+    ],
+    [
+      "N90",
+      "N51",
+      "N41",
+      "N40",
+      "N43",
+      "N94",
+      "N9"
+    ],
+    [
+      "N95",
+      "N74",
+      "N21",
+      "N20",
+      "N15",
+      "N7"
+    ],
+    [
+      "N51",
+      "N47",
+      "N71",
+      "N85",
+      "N45",
+      "N35",
+      "N34",
+      "N69",
+      "N0"
+    ],
+    [
+      "N81",
+      "N77"
+    ],
+    [
+      "N15",
+      "N7",
+      "N1",
+      "N49",
+      "N89",
+      "N20"
+    ],
+    [
+      "N39",
+      "N80",
+      "N17",
+      "N85",
+      "N73"
+    ],
+    [
+      "N88",
+      "N85",
+      "N73",
+      "N40"
+    ],
+    [
+      "N0",
+      "N6",
+      "N8",
+      "N14",
+      "N93",
+      "N68",
+      "N34",
+      "N69"
+    ],
+    [
+      "N7",
+      "N6",
+      "N8"
+    ],
+    [
+      "N6",
+      "N8",
+      "N14",
+      "N11",
+      "N77",
+      "N28",
+      "N31",
+      "N30",
+      "N69",
+      "N49",
+      "N89",
+      "N17",
+      "N85",
+      "N4"
+    ],
+    [
+      "N28",
+      "N31",
+      "N23",
+      "N11",
+      "N77"
+    ],
+    [
+      "N11",
+      "N10",
+      "N74",
+      "N24",
+      "N19",
+      "N68",
+      "N34",
+      "N69",
+      "N49",
+      "N43",
+      "N84",
+      "N80",
+      "N17",
+      "N9",
+      "N8",
+      "N14"
+    ],
+    [
+      "N21",
+      "N83",
+      "N69",
+      "N49",
+      "N43",
+      "N33",
+      "N31",
+      "N27",
+      "N25"
+    ],
+    [
+      "N2",
+      "N8",
+      "N14",
+      "N93",
+      "N18",
+      "N79",
+      "N50"
+    ],
+    [
+      "N22",
+      "N24",
+      "N79",
+      "N47",
+      "N71",
+      "N9",
+      "N8",
+      "N14"
+    ],
+    [
+      "N76",
+      "N70",
+      "N40",
+      "N89",
+      "N17"
+    ],
+    [
+      "N14",
+      "N87",
+      "N12",
+      "N18",
+      "N79",
+      "N41",
+      "N40",
+      "N43",
+      "N94",
+      "N9",
+      "N8"
+    ],
+    [
+      "N78",
+      "N35",
+      "N34",
+      "N69",
+      "N49",
+      "N89",
+      "N20",
+      "N79",
+      "N47",
+      "N46",
+      "N72"
+    ],
+    [
+      "N36",
+      "N35",
+      "N34"
+    ],
+    [
+      "N68",
+      "N34",
+      "N69",
+      "N49",
+      "N89",
+      "N20",
+      "N19"
+    ],
+    [
+      "N34",
+      "N69",
+      "N49",
+      "N89",
+      "N17",
+      "N85",
+      "N45",
+      "N35"
+    ],
+    [
+      "N50",
+      "N72",
+      "N93",
+      "N18",
+      "N79"
+    ],
+    [
+      "N12",
+      "N18",
+      "N79",
+      "N47",
+      "N46",
+      "N72",
+      "N87"
+    ],
+    [
+      "N74",
+      "N24",
+      "N79",
+      "N47",
+      "N46",
+      "N72",
+      "N87"
+    ],
+    [
+      "N24",
+      "N25"
+    ],
+    [
+      "N71",
+      "N85",
+      "N73",
+      "N40",
+      "N89",
+      "N20",
+      "N79",
+      "N47"
+    ],
+    [
+      "N47",
+      "N46",
+      "N72",
+      "N93",
+      "N18",
+      "N79"
+    ],
+    [
+      "N30",
+      "N69",
+      "N49",
+      "N43",
+      "N33",
+      "N31"
+    ],
+    [
+      "N80",
+      "N17",
+      "N85",
+      "N73",
+      "N40",
+      "N43",
+      "N84"
+    ],
+    [
+      "N23",
+      "N93",
+      "N18",
+      "N79",
+      "N41",
+      "N40",
+      "N43",
+      "N33",
+      "N31"
+    ],
+    [
+      "N18",
+      "N19"
+    ],
+    [
+      "N31",
+      "N70",
+      "N40",
+      "N43",
+      "N33"
+    ],
+    [
+      "N40",
+      "N48",
+      "N41"
+    ]
+  ],
+  "cuts": [
+    "1459",
+    "1032",
+    "888",
+    "668",
+    "508",
+    "795",
+    "755",
+    "347",
+    "795",
+    "449",
+    "344",
+    "216",
+    "803",
+    "258",
+    "270",
+    "249",
+    "96",
+    "224",
+    "126",
+    "248",
+    "119",
+    "73",
+    "92",
+    "44",
+    "63",
+    "26",
+    "12",
+    "12",
+    "5",
+    "28",
+    "4",
+    "3",
+    "2",
+    "57",
+    "1",
+    "11",
+    "270",
+    "230",
+    "41",
+    "12",
+    "27",
+    "7"
+  ],
+  "plan": [
+    {
+      "id": "N0",
+      "reduceBy": "1955"
+    },
+    {
+      "id": "N1",
+      "reduceBy": "258"
+    },
+    {
+      "id": "N2",
+      "reduceBy": "2190"
+    },
+    {
+      "id": "N3",
+      "reduceBy": "1683"
+    },
+    {
+      "id": "N4",
+      "reduceBy": "794"
+    },
+    {
+      "id": "N5",
+      "reduceBy": "1379"
+    },
+    {
+      "id": "N6",
+      "reduceBy": "446"
+    },
+    {
+      "id": "N7",
+      "reduceBy": "1858"
+    },
+    {
+      "id": "N8",
+      "reduceBy": "2030"
+    },
+    {
+      "id": "N9",
+      "reduceBy": "638"
+    },
+    {
+      "id": "N10",
+      "reduceBy": "627"
+    },
+    {
+      "id": "N11",
+      "reduceBy": "493"
+    },
+    {
+      "id": "N12",
+      "reduceBy": "1205"
+    },
+    {
+      "id": "N14",
+      "reduceBy": "1806"
+    },
+    {
+      "id": "N15",
+      "reduceBy": "1634"
+    },
+    {
+      "id": "N17",
+      "reduceBy": "1504"
+    },
+    {
+      "id": "N18",
+      "reduceBy": "1889"
+    },
+    {
+      "id": "N19",
+      "reduceBy": "136"
+    },
+    {
+      "id": "N20",
+      "reduceBy": "620"
+    },
+    {
+      "id": "N21",
+      "reduceBy": "1212"
+    },
+    {
+      "id": "N22",
+      "reduceBy": "1347"
+    },
+    {
+      "id": "N23",
+      "reduceBy": "636"
+    },
+    {
+      "id": "N24",
+      "reduceBy": "730"
+    },
+    {
+      "id": "N25",
+      "reduceBy": "130"
+    },
+    {
+      "id": "N27",
+      "reduceBy": "73"
+    },
+    {
+      "id": "N28",
+      "reduceBy": "374"
+    },
+    {
+      "id": "N30",
+      "reduceBy": "396"
+    },
+    {
+      "id": "N31",
+      "reduceBy": "785"
+    },
+    {
+      "id": "N33",
+      "reduceBy": "411"
+    },
+    {
+      "id": "N34",
+      "reduceBy": "1751"
+    },
+    {
+      "id": "N35",
+      "reduceBy": "268"
+    },
+    {
+      "id": "N36",
+      "reduceBy": "1315"
+    },
+    {
+      "id": "N38",
+      "reduceBy": "1459"
+    },
+    {
+      "id": "N39",
+      "reduceBy": "1729"
+    },
+    {
+      "id": "N40",
+      "reduceBy": "1440"
+    },
+    {
+      "id": "N41",
+      "reduceBy": "1411"
+    },
+    {
+      "id": "N43",
+      "reduceBy": "1235"
+    },
+    {
+      "id": "N44",
+      "reduceBy": "2191"
+    },
+    {
+      "id": "N45",
+      "reduceBy": "1276"
+    },
+    {
+      "id": "N46",
+      "reduceBy": "823"
+    },
+    {
+      "id": "N47",
+      "reduceBy": "1084"
+    },
+    {
+      "id": "N48",
+      "reduceBy": "7"
+    },
+    {
+      "id": "N49",
+      "reduceBy": "891"
+    },
+    {
+      "id": "N50",
+      "reduceBy": "604"
+    },
+    {
+      "id": "N51",
+      "reduceBy": "665"
+    },
+    {
+      "id": "N66",
+      "reduceBy": "1032"
+    },
+    {
+      "id": "N68",
+      "reduceBy": "728"
+    },
+    {
+      "id": "N69",
+      "reduceBy": "1700"
+    },
+    {
+      "id": "N70",
+      "reduceBy": "1549"
+    },
+    {
+      "id": "N71",
+      "reduceBy": "1720"
+    },
+    {
+      "id": "N72",
+      "reduceBy": "920"
+    },
+    {
+      "id": "N73",
+      "reduceBy": "1097"
+    },
+    {
+      "id": "N74",
+      "reduceBy": "465"
+    },
+    {
+      "id": "N75",
+      "reduceBy": "1176"
+    },
+    {
+      "id": "N76",
+      "reduceBy": "1869"
+    },
+    {
+      "id": "N77",
+      "reduceBy": "1845"
+    },
+    {
+      "id": "N78",
+      "reduceBy": "900"
+    },
+    {
+      "id": "N79",
+      "reduceBy": "236"
+    },
+    {
+      "id": "N80",
+      "reduceBy": "619"
+    },
+    {
+      "id": "N81",
+      "reduceBy": "803"
+    },
+    {
+      "id": "N82",
+      "reduceBy": "888"
+    },
+    {
+      "id": "N83",
+      "reduceBy": "868"
+    },
+    {
+      "id": "N84",
+      "reduceBy": "349"
+    },
+    {
+      "id": "N85",
+      "reduceBy": "1788"
+    },
+    {
+      "id": "N86",
+      "reduceBy": "755"
+    },
+    {
+      "id": "N87",
+      "reduceBy": "378"
+    },
+    {
+      "id": "N88",
+      "reduceBy": "596"
+    },
+    {
+      "id": "N89",
+      "reduceBy": "493"
+    },
+    {
+      "id": "N90",
+      "reduceBy": "1244"
+    },
+    {
+      "id": "N92",
+      "reduceBy": "668"
+    },
+    {
+      "id": "N93",
+      "reduceBy": "244"
+    },
+    {
+      "id": "N94",
+      "reduceBy": "475"
+    },
+    {
+      "id": "N95",
+      "reduceBy": "2044"
+    }
+  ],
+  "after": [
+    {
+      "id": "N0",
+      "debtor": "F0",
+      "creditor": "F3",
+      "remaining": "0",
+      "due": "1794988800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N1",
+      "debtor": "F3",
+      "creditor": "F0",
+      "remaining": "435",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N2",
+      "debtor": "F1",
+      "creditor": "F4",
+      "remaining": "0",
+      "due": "1796544000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N3",
+      "debtor": "F3",
+      "creditor": "F1",
+      "remaining": "0",
+      "due": "1796803200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N4",
+      "debtor": "F2",
+      "creditor": "F3",
+      "remaining": "993",
+      "due": "1795334400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N5",
+      "debtor": "F6",
+      "creditor": "F2",
+      "remaining": "0",
+      "due": "1797926400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N6",
+      "debtor": "F3",
+      "creditor": "F4",
+      "remaining": "0",
+      "due": "1794470400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N7",
+      "debtor": "F7",
+      "creditor": "F3",
+      "remaining": "0",
+      "due": "1794470400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N8",
+      "debtor": "F4",
+      "creditor": "F7",
+      "remaining": "2900",
+      "due": "1797580800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N9",
+      "debtor": "F8",
+      "creditor": "F4",
+      "remaining": "1140",
+      "due": "1797753600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N10",
+      "debtor": "F5",
+      "creditor": "F6",
+      "remaining": "668",
+      "due": "1796284800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N11",
+      "debtor": "F11",
+      "creditor": "F5",
+      "remaining": "0",
+      "due": "1797062400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N12",
+      "debtor": "F6",
+      "creditor": "F9",
+      "remaining": "0",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N13",
+      "debtor": "F8",
+      "creditor": "F6",
+      "remaining": "2043",
+      "due": "1795161600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N14",
+      "debtor": "F7",
+      "creditor": "F11",
+      "remaining": "0",
+      "due": "1797753600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N15",
+      "debtor": "F13",
+      "creditor": "F7",
+      "remaining": "0",
+      "due": "1797321600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N16",
+      "debtor": "F8",
+      "creditor": "F11",
+      "remaining": "1788",
+      "due": "1795248000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N17",
+      "debtor": "F10",
+      "creditor": "F8",
+      "remaining": "0",
+      "due": "1795420800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N18",
+      "debtor": "F9",
+      "creditor": "F13",
+      "remaining": "0",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N19",
+      "debtor": "F13",
+      "creditor": "F9",
+      "remaining": "484",
+      "due": "1795593600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N20",
+      "debtor": "F10",
+      "creditor": "F13",
+      "remaining": "630",
+      "due": "1798012800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N21",
+      "debtor": "F12",
+      "creditor": "F10",
+      "remaining": "0",
+      "due": "1795248000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N22",
+      "debtor": "F11",
+      "creditor": "F12",
+      "remaining": "0",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N23",
+      "debtor": "F15",
+      "creditor": "F11",
+      "remaining": "277",
+      "due": "1794816000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N24",
+      "debtor": "F12",
+      "creditor": "F13",
+      "remaining": "0",
+      "due": "1796716800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N25",
+      "debtor": "F13",
+      "creditor": "F12",
+      "remaining": "321",
+      "due": "1794816000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N26",
+      "debtor": "F13",
+      "creditor": "F14",
+      "remaining": "2037",
+      "due": "1794988800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N27",
+      "debtor": "F15",
+      "creditor": "F13",
+      "remaining": "1897",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N28",
+      "debtor": "F14",
+      "creditor": "F16",
+      "remaining": "0",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N29",
+      "debtor": "F19",
+      "creditor": "F14",
+      "remaining": "801",
+      "due": "1795334400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N30",
+      "debtor": "F15",
+      "creditor": "F18",
+      "remaining": "1485",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N31",
+      "debtor": "F16",
+      "creditor": "F15",
+      "remaining": "196",
+      "due": "1795680000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N32",
+      "debtor": "F16",
+      "creditor": "F17",
+      "remaining": "1965",
+      "due": "1796976000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N33",
+      "debtor": "F21",
+      "creditor": "F16",
+      "remaining": "87",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N34",
+      "debtor": "F17",
+      "creditor": "F18",
+      "remaining": "0",
+      "due": "1797580800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N35",
+      "debtor": "F22",
+      "creditor": "F17",
+      "remaining": "655",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N36",
+      "debtor": "F18",
+      "creditor": "F22",
+      "remaining": "0",
+      "due": "1796803200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N37",
+      "debtor": "F23",
+      "creditor": "F18",
+      "remaining": "1971",
+      "due": "1795507200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N38",
+      "debtor": "F19",
+      "creditor": "F23",
+      "remaining": "0",
+      "due": "1794816000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N39",
+      "debtor": "F20",
+      "creditor": "F19",
+      "remaining": "0",
+      "due": "1797840000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N40",
+      "debtor": "F20",
+      "creditor": "F24",
+      "remaining": "0",
+      "due": "1796630400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N41",
+      "debtor": "F25",
+      "creditor": "F20",
+      "remaining": "2467",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N42",
+      "debtor": "F21",
+      "creditor": "F25",
+      "remaining": "365",
+      "due": "1795680000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N43",
+      "debtor": "F24",
+      "creditor": "F21",
+      "remaining": "0",
+      "due": "1797840000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N44",
+      "debtor": "F22",
+      "creditor": "F25",
+      "remaining": "0",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N45",
+      "debtor": "F2",
+      "creditor": "F22",
+      "remaining": "58",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N46",
+      "debtor": "F23",
+      "creditor": "F1",
+      "remaining": "804",
+      "due": "1794729600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N47",
+      "debtor": "F25",
+      "creditor": "F23",
+      "remaining": "0",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N48",
+      "debtor": "F24",
+      "creditor": "F25",
+      "remaining": "1415",
+      "due": "1796889600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N49",
+      "debtor": "F0",
+      "creditor": "F24",
+      "remaining": "0",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N50",
+      "debtor": "F25",
+      "creditor": "F1",
+      "remaining": "0",
+      "due": "1798272000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N51",
+      "debtor": "F3",
+      "creditor": "F25",
+      "remaining": "0",
+      "due": "1797667200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N52",
+      "debtor": "F26",
+      "creditor": "F0",
+      "remaining": "1378",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N53",
+      "debtor": "F26",
+      "creditor": "F5",
+      "remaining": "4715",
+      "due": "1794988800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N54",
+      "debtor": "F26",
+      "creditor": "F10",
+      "remaining": "914",
+      "due": "1794729600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N55",
+      "debtor": "F27",
+      "creditor": "F3",
+      "remaining": "3902",
+      "due": "1794643200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N56",
+      "debtor": "F27",
+      "creditor": "F8",
+      "remaining": "2063",
+      "due": "1796803200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N57",
+      "debtor": "F27",
+      "creditor": "F13",
+      "remaining": "911",
+      "due": "1796025600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N58",
+      "debtor": "F6",
+      "creditor": "F28",
+      "remaining": "1311",
+      "due": "1797667200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N59",
+      "debtor": "F11",
+      "creditor": "F28",
+      "remaining": "2616",
+      "due": "1795334400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N60",
+      "debtor": "F16",
+      "creditor": "F28",
+      "remaining": "1228",
+      "due": "1797148800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N61",
+      "debtor": "F9",
+      "creditor": "F29",
+      "remaining": "1829",
+      "due": "1797926400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N62",
+      "debtor": "F14",
+      "creditor": "F29",
+      "remaining": "670",
+      "due": "1794556800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N63",
+      "debtor": "F19",
+      "creditor": "F29",
+      "remaining": "1609",
+      "due": "1795593600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N64",
+      "debtor": "F21",
+      "creditor": "F10",
+      "remaining": "270",
+      "due": "1796198400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N65",
+      "debtor": "F21",
+      "creditor": "F14",
+      "remaining": "2164",
+      "due": "1798185600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N66",
+      "debtor": "F22",
+      "creditor": "F9",
+      "remaining": "0",
+      "due": "1795939200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N67",
+      "debtor": "F2",
+      "creditor": "F9",
+      "remaining": "1805",
+      "due": "1798099200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N68",
+      "debtor": "F9",
+      "creditor": "F17",
+      "remaining": "0",
+      "due": "1797148800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N69",
+      "debtor": "F18",
+      "creditor": "F0",
+      "remaining": "458",
+      "due": "1797235200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N70",
+      "debtor": "F15",
+      "creditor": "F20",
+      "remaining": "152",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N71",
+      "debtor": "F23",
+      "creditor": "F8",
+      "remaining": "0",
+      "due": "1798099200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N72",
+      "debtor": "F1",
+      "creditor": "F11",
+      "remaining": "241",
+      "due": "1797667200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N73",
+      "debtor": "F2",
+      "creditor": "F20",
+      "remaining": "1351",
+      "due": "1794902400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N74",
+      "debtor": "F6",
+      "creditor": "F12",
+      "remaining": "0",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N75",
+      "debtor": "F13",
+      "creditor": "F5",
+      "remaining": "0",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N76",
+      "debtor": "F8",
+      "creditor": "F15",
+      "remaining": "0",
+      "due": "1795075200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N77",
+      "debtor": "F5",
+      "creditor": "F14",
+      "remaining": "119",
+      "due": "1796025600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N78",
+      "debtor": "F11",
+      "creditor": "F22",
+      "remaining": "0",
+      "due": "1796112000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N79",
+      "debtor": "F13",
+      "creditor": "F25",
+      "remaining": "0",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N80",
+      "debtor": "F19",
+      "creditor": "F10",
+      "remaining": "1281",
+      "due": "1794470400",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N81",
+      "debtor": "F14",
+      "creditor": "F5",
+      "remaining": "0",
+      "due": "1797408000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N82",
+      "debtor": "F20",
+      "creditor": "F0",
+      "remaining": "0",
+      "due": "1796544000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N83",
+      "debtor": "F10",
+      "creditor": "F18",
+      "remaining": "485",
+      "due": "1797580800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N84",
+      "debtor": "F21",
+      "creditor": "F19",
+      "remaining": "1076",
+      "due": "1798272000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N85",
+      "debtor": "F8",
+      "creditor": "F2",
+      "remaining": "14",
+      "due": "1795939200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N86",
+      "debtor": "F3",
+      "creditor": "F17",
+      "remaining": "0",
+      "due": "1797753600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N87",
+      "debtor": "F11",
+      "creditor": "F6",
+      "remaining": "900",
+      "due": "1798012800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N88",
+      "debtor": "F24",
+      "creditor": "F8",
+      "remaining": "0",
+      "due": "1796457600",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N89",
+      "debtor": "F24",
+      "creditor": "F10",
+      "remaining": "566",
+      "due": "1796716800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N90",
+      "debtor": "F4",
+      "creditor": "F3",
+      "remaining": "0",
+      "due": "1795420800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N91",
+      "debtor": "F1",
+      "creditor": "F18",
+      "remaining": "931",
+      "due": "1796716800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N92",
+      "debtor": "F14",
+      "creditor": "F10",
+      "remaining": "0",
+      "due": "1795680000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N93",
+      "debtor": "F11",
+      "creditor": "F9",
+      "remaining": "1064",
+      "due": "1796371200",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N94",
+      "debtor": "F21",
+      "creditor": "F8",
+      "remaining": "786",
+      "due": "1795248000",
+      "asset": "DEMO_USD",
+      "eligible": true
+    },
+    {
+      "id": "N95",
+      "debtor": "F3",
+      "creditor": "F6",
+      "remaining": "0",
+      "due": "1795420800",
+      "asset": "DEMO_USD",
+      "eligible": true
+    }
+  ],
+  "principalTransfers": [],
+  "maximumCirculation": "74837",
+  "certificate": {
+    "potentials": {
+      "F0": 4,
+      "F3": 3,
+      "F1": 2,
+      "F4": 2,
+      "F2": 2,
+      "F6": 4,
+      "F7": 3,
+      "F8": 1,
+      "F5": 3,
+      "F11": 3,
+      "F9": 4,
+      "F13": 3,
+      "F10": 2,
+      "F12": 4,
+      "F15": 2,
+      "F14": 4,
+      "F16": 1,
+      "F19": 1,
+      "F18": 3,
+      "F17": 4,
+      "F21": 0,
+      "F22": 3,
+      "F23": 1,
+      "F20": 3,
+      "F24": 1,
+      "F25": 2,
+      "F26": 0,
+      "F27": 0,
+      "F28": 5,
+      "F29": 5
+    },
+    "flow": [
+      "1955",
+      "281",
+      "2190",
+      "1683",
+      "817",
+      "1379",
+      "446",
+      "1858",
+      "2030",
+      "638",
+      "627",
+      "493",
+      "1205",
+      "0",
+      "1806",
+      "1634",
+      "0",
+      "1504",
+      "1889",
+      "172",
+      "623",
+      "1212",
+      "1347",
+      "600",
+      "730",
+      "130",
+      "0",
+      "106",
+      "374",
+      "0",
+      "213",
+      "615",
+      "0",
+      "241",
+      "1751",
+      "268",
+      "1315",
+      "0",
+      "1459",
+      "1729",
+      "1440",
+      "1404",
+      "0",
+      "1235",
+      "2191",
+      "1276",
+      "823",
+      "1084",
+      "0",
+      "891",
+      "604",
+      "665",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1032",
+      "0",
+      "728",
+      "1677",
+      "1565",
+      "1720",
+      "920",
+      "1088",
+      "465",
+      "1176",
+      "1869",
+      "1845",
+      "900",
+      "236",
+      "775",
+      "803",
+      "888",
+      "1028",
+      "505",
+      "1802",
+      "755",
+      "378",
+      "596",
+      "500",
+      "1244",
+      "0",
+      "668",
+      "208",
+      "489",
+      "2044"
+    ]
+  }
+}

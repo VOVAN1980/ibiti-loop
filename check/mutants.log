@@ -1,0 +1,29 @@
+no maturity rule                         caught by everything_already_due_nets_without_any_shift and 5 more
+maturity rule off by one                 caught by anyone_can_settle_without_a_single_signature and 21 more
+unlimited shift overflows                caught by unlimited_shift_does_not_overflow
+unlimited shift wraps around             caught by unlimited_shift_does_not_overflow
+permission lives one second longer       caught by permission_expires_on_the_second
+different assets net                     caught by different_assets_never_net
+loop does not have to close              caught by random_networks_match_the_model_1 and 4 more
+a firm may appear twice                  caught by random_networks_match_the_model_2 and 4 more
+last amount instead of the smallest      caught by any_starting_point_gives_the_same_result and 5 more
+debtor need not sign the debt            caught by each_action_needs_the_right_signature
+signed numbers are not compared          caught by debtor_signature_covers_the_numbers
+anyone can make the debtor pay           caught by events_say_what_happened and 1 more
+withdraw works after acceptance          caught by invoice_life_cycle
+creditor cannot dispute                  caught by either_side_can_dispute_and_lifting_leaves_no_trace and 1 more
+a proposal can be disputed into a debt   caught by only_an_active_invoice_can_be_disputed
+either side lifts the dispute            caught by disputed_invoice_is_frozen_until_the_same_side_lifts_it
+lifted dispute leaves a trace            caught by either_side_can_dispute_and_lifting_leaves_no_trace
+more can be paid than is owed            caught by invoice_life_cycle
+debtor total does not move               caught by cafe_loop_clears_2910_of_2950_without_money and 6 more
+debtor total moves the wrong way         caught by cafe_loop_clears_2910_of_2950_without_money and 6 more
+the same document twice                  caught by one_document_is_registered_once
+id ignores debtor, asset and date        caught by id_covers_all_six_terms
+id ignores the creditor                  caught by id_covers_all_six_terms
+entries expire early                     caught by entries_live_as_long_as_possible
+contract expires early                   caught by entries_live_as_long_as_possible
+netting reports a wrong amount           caught by events_say_what_happened
+proposal is not announced                caught by events_say_what_happened
+payment is not announced                 caught by events_say_what_happened
+28 of 28 caught

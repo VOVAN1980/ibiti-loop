@@ -1,0 +1,210 @@
+# IBITI Loop
+
+**$2,910 of debt gone. $0 moved.**
+
+Anna's café owes the print shop $1,000. She has $30. A courier owes her $970, so
+she calls him. He would pay, but he is waiting for $980 from the print shop. She
+calls the print shop. They would pay him, as soon as one café pays them $1,000.
+Which café? *Yours.*
+
+Everybody was waiting for everybody. IBITI Loop takes $970 off all three bills in
+one Stellar transaction: $2,950 of debt becomes $40, no money moves, nobody's net
+balance changes. Anna now owes $30, and she has $30.
+
+**Who needs this?** Small firms that wait for money from each other.
+
+**What do they get?** The firm that owes: a debt closed without a loan. The firm
+that waits: an end to the waiting. Whoever runs the group: less cash needed for
+the same business. Stellar: everyday firms whose bills, nettings and remaining
+payments are transactions on its network.
+
+Built for Stellar Hacks: Full Orbit. All our code in this repository was written
+during the submission period, from 26 December 2026. `web/live.js` is a generated
+bundle that also contains the Stellar JavaScript SDK. The story is invented, the
+transactions are real.
+
+## Try it
+
+**In the browser: [vovan1980.github.io/ibiti-loop](https://vovan1980.github.io/ibiti-loop/)**
+Press **Run it live on Stellar**. You get your own round on Testnet in about 20
+seconds, with a link to every transaction: no wallet, nothing to install. The last
+step sends the same loop again, and the contract refuses it.
+
+The same page on your computer: `node scripts/serve.mjs`. It needs only Node.js.
+
+**On the ledger.** Contract
+[`CD73QSIW…H65DUH`](https://stellar.expert/explorer/testnet/contract/CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH)
+on Testnet:
+
+| What happened | Transaction |
+|---|---|
+| Three firms, $2,950 becomes $40 | [8448a172](https://stellar.expert/explorer/testnet/tx/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8) |
+| Invoice accepted for $1,100 instead of $1,000: **refused**, error 4 | [df9a9449](https://stellar.expert/explorer/testnet/tx/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7) |
+| Money due today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
+| The same loop netted twice: **refused**, error 5 | [12857d66](https://stellar.expert/explorer/testnet/tx/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c) |
+| 30 firms in one loop, one transaction | [1cfeb5f3](https://stellar.expert/explorer/testnet/tx/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15) |
+
+All firms and invoices are invented, the document hashes are random, and the
+dollars are our own Testnet token. The transactions are real.
+
+## Who it is for
+
+First: whoever runs a supplier network or a cooperative. At the end of the month
+the members' invoices are already there. One round removes the circular part
+before anyone looks for cash.
+
+52% of EU companies reported problems from late payments in 2025
+([EU Payment Observatory](https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf)).
+Part of that debt is circular, and netting it works: Slovenia has run it for its
+companies since the early 1990s, and in a simulation on real invoices of the
+Sardex network it cut net internal debt by about 25%
+([Fleischman, Dini, Littera 2020](https://www.mdpi.com/1911-8074/13/12/295)).
+
+## What is new here
+
+Netting is an old idea, and it exists on Stellar too. Two recent projects clear
+circles of debt, and Cycles Protocol works on it outside Stellar. The differences
+are in the contract:
+
+| | [Nodus](https://github.com/mansep12/nodus) | [KLIRING](https://github.com/unuserv01-lab/kliring) | IBITI Loop |
+|---|---|---|---|
+| Who agrees | every party signs each settlement | each firm signs a grant for one fixed set of invoices, used up by that round | each firm signs once per asset; it covers later invoices too, until a date or until revoked |
+| Due dates | stored, not checked when settling | none | checked for every firm in the loop |
+
+1. **Time is money, and the contract knows it.** If I am owed $10,000 today and
+   owe $10,000 in half a year, netting would take my cash now for a debt I do not
+   have to pay yet. The contract refuses, unless I have set how long a shift I
+   accept: [refused on Testnet](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
+   error 14. With an allowed shift of zero, which our runs use, a loop nets once
+   all its invoices are due, or if they share one due date.
+2. **Say yes once.** After that a loop needs no signature from any member, so one
+   person on holiday does not stop thirty firms. In the live round the loop is
+   closed by an account that is none of the three firms.
+   Test: `anyone_can_settle_without_a_single_signature`.
+
+## Why a ledger, and why Stellar
+
+Netting has traditionally needed an operator: someone all firms trust with their
+books and with the power to change them. Firms in different countries, or without
+a national scheme, usually have none. Here the operator is replaced by rules
+that anyone can check:
+
+- **The caller cannot cheat on the numbers.** Anyone may submit a loop, but only
+  by naming invoices. The contract checks every link and computes the amount. The
+  caller cannot add an invoice, set the amount or change any firm's net balance.
+  A bad caller can still pick a worse loop: one that clears less, or one that uses
+  up the claim on a good payer and leaves the claim on a weak one.
+- **All or nothing.** If one invoice is disputed, unconfirmed or already
+  settled, no invoice changes.
+- **Nobody holds the money or the keys.** The contract has no owner, no upgrade,
+  no fee and never holds tokens.
+
+Stellar fits because one signature can cover a whole tree of contract calls: in
+the live round each firm signs once for allowing, issuing and accepting. The
+netting itself costs 0.0014 XLM for three firms, and what is left can be paid in
+the same token through the same contract.
+
+## How it works
+
+1. **Propose and accept.** The creditor issues an invoice, the debtor confirms
+   the exact amount and date. Of the document itself only a hash is stored.
+2. **Allow.** Each firm permits netting in one asset, with an expiry date.
+3. **Find loops.** Off chain, by anyone. `web/solver.js` computes the
+   mathematical maximum and looks for loops that come close to it. In the network
+   below it reaches the maximum. On 60 other networks from the same generator it
+   cleared 99.3% of it on average and 95.4% at worst.
+4. **Settle.** The contract takes the smallest open amount off every invoice.
+5. **Pay the rest.** In the example, $30 of cash closes the last $40 of debt.
+
+## Measured on Testnet
+
+| | Firms | Invoices | Debt before | After | Netting transactions | Netting fee, XLM |
+|---|---|---|---|---|---|---|
+| Café | 3 | 3 | $2,950 | $40 | 1 | 0.0014 |
+| One long loop | 30 | 30 | $34,350 | $4,350 | 1 | 0.0127 |
+| Ten loops | 30 | 30 | $34,350 | $4,350 | 1 | 0.0132 |
+| Uneven network, 42 overlapping loops | 30 | 96 | $139,528 | $64,691 | 4 | 0.0594 |
+
+Money moved by netting: $0 in every row. In the last row the $74,837 that
+disappeared is the mathematical maximum for reducing existing invoices without
+creating new debts. The networks are synthetic, and all their invoices were
+already due; for the uneven network the due dates were moved back 20 days.
+
+Registering permissions and invoices costs more than netting them, mostly rent
+for half a year of storage: about 0.76 XLM in total for the café, 16.2 XLM for
+the 96 invoices. On top of that the first invoice on a new contract pays the rent
+of the contract itself, 27.8 XLM on Testnet. In our recorded café run three firms
+proposed at the same moment and each was charged this. Whoever proposes about 90
+days later renews it. Links to every run are in `deployments/runs/`.
+
+## How to run
+
+You need [Rust](https://rustup.rs) and Node.js 22.12 or newer. All commands start
+in the root of the repository.
+
+Contract tests, 40 of them:
+
+```sh
+cargo test
+```
+
+The live round in a terminal, then the full story with both attacks (one minute):
+
+```sh
+npm --prefix scripts install
+node scripts/testnet.mjs live
+node scripts/testnet.mjs cafe
+```
+
+Build and deploy your own copy, with
+[Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 or newer. The
+last command points the page's live button at your contract:
+
+```sh
+stellar contract build --optimize --out-dir target/wasm
+node scripts/testnet.mjs deploy
+node scripts/testnet.mjs round
+npm --prefix scripts run bundle
+```
+
+No environment variables and no secrets. Every key is created in memory for one
+run and funded by the public Testnet faucet. The published wasm hashes were built
+with Rust 1.97.1 and Stellar CLI 30.1.0. `deploy`, `round` and the runs write
+their results into `deployments/`; `git checkout deployments` brings ours back.
+
+## What is checked
+
+- **40 tests.** In 3,600 random attempts the contract's answer is compared with a
+  second, separately written model. The 36 tests of the main contract also pass
+  on the compiled wasm: set `LOOP_WASM` to the full path of `ibiti_loop.wasm`.
+- **28 planted bugs.** `python check/mutants.py` puts them into a copy of the
+  contract one by one. The tests catch all of them: `check/mutants.log`.
+- **An independent checker** that shares no code with the contract accepts
+  the amounts read back from the ledger after all four runs, for example
+  `node check/check.mjs deployments/state/network30.json`.
+
+## What it does not do
+
+- Amounts, due dates and firm addresses are **public** on the ledger. A group
+  that minds has to wait for confidential amounts.
+- The contract knows that both sides confirmed an invoice, not that it is genuine
+  or that the goods were delivered.
+- Permission covers every accepted invoice in that asset, also ones not yet due.
+  Netting is final: dispute or revoke before it happens.
+- Anyone can settle first. The maximum is reached only if the best plan is.
+- Whether netting legally discharges a debt depends on the country and on the
+  contract between the firms. Insolvency of a member is not handled.
+- No audit, no mainnet, no real users yet.
+
+## Repository
+
+| | |
+|---|---|
+| `contracts/loop` | the register and the netting, all the rules |
+| `contracts/round` | optional helper: a group signs up with one signature each |
+| `scripts` | Testnet deployment and runs, the live round used by the page |
+| `web` | the page, the solver, recorded results |
+| `check` | the independent checker and the planted bugs |
+| `docs/INTERFACE.md` | functions, errors and data formats |
+
+Apache-2.0. IBITI Labs.

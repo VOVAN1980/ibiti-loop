@@ -1,0 +1,19 @@
+{
+  "network": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "contract": "CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH",
+  "wasmHash": "dc4bf9d78457ef09477e3975cb80cabda2ed9165d16f569588aad7c5e54ed3f1",
+  "deployed": "2026-12-26T20:41:25.203Z",
+  "transactions": {
+    "upload": "802f42c39d3c7388e3e0bc0ce2424fdb7dafcb62fd99f909ead9fcce2c2ea915",
+    "create": "edb8a899d32862d55adf48b56eed7840b1384e37e31eadbed90f03a8d6a69242"
+  },
+  "round": "CDMU3MYWW7WB4PHPTLCLQ6DZCGQOO6QTVQFS3GSWPM6O4KKTHIKFFRVE",
+  "roundWasmHash": "861dedfee4adb74daa45ac5281e5f18f18f752ddff914baa4998cfa0b0891290",
+  "roundTransactions": {
+    "upload": "3c2df78bd10b77d0e5040bbc03fb448a5dc3c765b49faffcc1979c035f1019d4",
+    "create": "c349f861df6d6230f743e88b72798ea1c8c6f114a7785ad2d6e021d7b6bd7cb5"
+  },
+  "demoAsset": "CDC6SGSACFFHCL7E7BTGCYB6GJKCX3FZMTKFSNGZE37EUFGQEUQNWYXK"
+}

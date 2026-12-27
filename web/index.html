@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IBITI Loop · Circular netting</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#131f39;--blue:#2456de;--gray:#56647b;--stroke:#dbe1ed;--mint:#68ebbe}
+#shape{min-width:auto;align-self:center;flex:none;margin:0 0 8px;padding:3px}
+#shape button{flex:none;padding:7px 12px;font-size:13px}
+#fullRing text{stroke:none;font-size:15px}
+#fullRing .ringTotal{font-size:36px;font-weight:700;fill:var(--blue)}
+#fullRing .ringLabel{font-size:19px}
+@media(max-width:540px){#fullRing text{font-size:19px}#fullRing .ringLabel{font-size:24px}}
+body{margin:0;color:var(--ink);background:#f5f7fb;font:15px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap{width:min(1140px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--stroke)}
+h1,h2,p{margin:0}
+.bar,.brand,.tools,.row,.intro,h2,button,.local,.tabs,#stepper,footer{display:flex;align-items:center}
+.bar,.row,.intro,footer{justify-content:space-between}
+.bar{height:72px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-.9px;white-space:nowrap;gap:5px}
+.brand svg{margin-right:5px}
+.brand span{color:var(--blue)}
+.tools{gap:20px}
+button{color:inherit;cursor:pointer;font:inherit;font-weight:600;background:none;border:0;padding:0;gap:8px;justify-content:center;transition:background .16s,color .16s,box-shadow .16s}
+button:hover{color:var(--blue)}
+button:focus-visible{outline:3px solid #e29216;outline-offset:3px}
+button i,h2 i{display:flex}
+.tools button,#export{font-size:14px;min-height:40px}
+.tools button{color:var(--gray)}
+.tools button:hover{color:var(--blue)}
+.local{background:#f2f4fa;color:#4a5771;border-radius:20px;gap:8px;padding:7px 13px;font-size:13px;font-weight:600}
+.local b{width:7px;height:7px;background:#627596;border-radius:50%}
+.intro{margin:35px 0 24px;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(29px,3vw,39px);line-height:1.16;letter-spacing:-1.55px;font-weight:680;text-wrap:balance}
+#subtitle{color:var(--gray);margin-top:8px;font-size:16px}
+.switch{display:flex;background:#e7ebf3;border:1px solid #dfe5ef;border-radius:12px;padding:4px}
+.switch button{border-radius:8px;font-size:14px;padding:9px 16px;color:#516078}
+.switch button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 2px 6px #12204e19}
+.layout{display:grid;grid-template-columns:1.8fr 1fr;gap:20px}
+.card{background:white;border:1px solid var(--stroke);border-radius:21px;box-shadow:0 3px 8px #0f244305;overflow:hidden}
+.chart{display:flex;flex-direction:column;position:relative}
+.heading{padding:21px 26px;gap:9px;flex-wrap:wrap;z-index:1}
+h2{gap:10px;font-size:18px;line-height:1.3;letter-spacing:-.35px;font-weight:650}
+h2 i{color:var(--blue)}
+#stage{color:#3459c3;font-size:12px;font-weight:600;border-radius:7px;background:#eff4ff;padding:5px 10px}
+#stepper{gap:10px;font-size:13px;font-weight:600}
+#stepper button{width:32px;height:32px;border:1px solid var(--stroke);border-radius:9px;font-size:23px;line-height:1;padding-bottom:3px}
+.diagram{display:flex;flex:1;align-items:center;justify-content:center;background-image:radial-gradient(#dce1ed 1px,transparent 1.1px);background-size:18px 18px;position:relative}
+.diagram:before{content:'';position:absolute;inset:0;background:linear-gradient(white,transparent 12%,transparent 86%,white);pointer-events:none}
+.scene{position:relative;width:96%;max-height:368px;display:block;overflow:visible}
+.scene text{font-weight:650;font-family:'Segoe UI',Arial,sans-serif;text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:white;stroke-width:6;stroke-linejoin:round;font-size:18px}
+#arcs path{stroke:#3560e5;stroke-width:3;marker-end:url(#arrow);fill:none}
+#arcs .closed{stroke-dasharray:6 6;stroke:#159574;marker-end:url(#ok)}
+#values text{fill:var(--blue);stroke:none;font-size:18px}
+#values rect{fill:#fff;stroke:#c6d6ff;stroke-width:1.5}
+#values .settled rect{fill:#e2fbf2;stroke:#91dec8}
+#values .settled text{fill:#097559}
+.done #stage{color:#08694e;background:#dffbef}
+.legend{padding:15px 20px 21px;text-align:center;color:#4f607b;font-size:14px}
+.legend strong{color:var(--ink)}
+.summary{position:relative;background:#121f3a;color:white;border:0;display:flex;flex-direction:column;padding:32px;isolation:isolate}
+#halo{width:340px;aspect-ratio:1;position:absolute;top:-166px;right:-175px;border-radius:50%;background:repeating-radial-gradient(circle,#6a92ff33 0 1px,transparent 2px 12px);z-index:-1;pointer-events:none}
+.micro{font-size:15px;color:#d4e0fa;font-weight:500}
+.large{font-size:clamp(48px,4.7vw,65px);font-weight:680;line-height:1.1;letter-spacing:-2.7px;margin:9px 0}
+.ratio{font-size:14px;color:#c4cfe4}
+#ratio{color:var(--mint);font-weight:650}
+#bar{height:7px;border-radius:7px;overflow:hidden;background:#5a6984;margin:16px 0 22px}
+#bar div{height:100%;border-radius:7px;background:var(--mint)}
+.figures{font-size:15px;border-bottom:1px solid #ffffff24;padding-bottom:17px}
+.figures div{display:flex;justify-content:space-between;color:#c7d2ea;gap:12px;margin:0 0 12px}
+.figures div:last-child{margin-bottom:0}
+.figures strong{font-weight:600;font-size:16px;color:white}
+.figures div:last-child strong{color:var(--mint)}
+.actions{margin-top:auto;padding-top:23px}
+.primary{border-radius:11px;width:100%;padding:14px 12px;background:var(--mint);color:#082c28;font-size:16px;font-weight:650}
+.primary:hover{background:#97fbd9;color:#082c28}
+#alter{font-size:14px;color:#d5e0f6;width:100%;padding:14px 0 0}
+#alter:hover{color:white;text-decoration:underline}
+#proof{display:block;color:var(--mint);text-align:center;font-size:14px;font-weight:600;margin-top:12px}
+#proof[hidden]{display:none}
+#dataLabel{background:#f0f5fe;color:#435778;font-size:14px;padding:11px 25px;line-height:1.75}
+.linklike,a{color:#1447cc;text-underline-offset:3px}
+.linklike{font-size:14px;text-decoration:underline}
+#explain{overflow-wrap:anywhere}
+@media(max-width:540px){#shape button{padding:7px 8px}#dataLabel{padding:10px;font-size:12px}#fullRing text{font-size:17px}}
+.review{margin-top:20px}
+.ledger{padding:0 25px;flex-wrap:wrap}
+#export{color:var(--blue)}
+#export:hover{text-decoration:underline}
+.tabs{gap:25px}
+.tabs button{padding:20px 0 17px;border-bottom:3px solid transparent;color:var(--gray)}
+.tabs button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:15px}
+th,td{padding:14px 25px;border-top:1px solid #e6eaf1}
+th{background:#f8faff;color:var(--gray);font-size:13px;font-weight:550}
+th:first-child,td:first-child{text-align:left}
+td{font-weight:550}
+td:first-child span{color:#7688a4;margin:0 10px}
+td.cut{color:#0a775e}
+td:last-child{font-weight:650}
+footer{padding:22px 0 30px;gap:10px;color:var(--gray);font-size:12px;flex-wrap:wrap}
+dialog{border:none;border-radius:19px;color:var(--ink);width:min(480px,94%);padding:26px;box-shadow:0 12px 50px #12244b22}
+dialog::backdrop{background:#0b172a88;backdrop-filter:blur(3px)}
+dialog p{margin:16px 0;color:#465974}
+dialog strong{color:var(--ink)}
+#close{height:34px;width:34px;font-size:24px;color:var(--gray)}
+#copy{margin:13px 0 23px}
+#dismiss{background:var(--blue);color:white}
+@media(prefers-reduced-motion:no-preference){
+ .done #values{animation:appear .5s ease-out}
+ .done #bar div{animation:expand .65s ease}
+ .done .large{animation:appear .4s ease}
+ @keyframes appear{from{opacity:.15;transform:translateY(-5px)}to{opacity:1;transform:none}}
+ @keyframes expand{from{width:0}}
+}
+@media(max-width:980px){
+ .layout{grid-template-columns:1.5fr 1fr;gap:14px}
+ .summary{padding:24px}
+ .heading{padding:18px}
+ .intro{margin:24px 0 18px}
+ #subtitle{font-size:15px}
+ .switch button{padding:9px 12px}
+ .summary .figures{font-size:14px}
+ .tools{gap:13px}
+}
+@media(max-width:790px){
+ .wrap{width:min(94%,660px)}
+ .layout{display:flex;flex-direction:column}
+ .intro{gap:15px}
+ .switch,.switch button{flex:1}
+ .switch{min-width:100%}
+ .bar{height:62px}
+ .tools #how span{display:none}
+ .brand{font-size:19px;gap:3px}
+ .brand svg{width:33px;margin-right:2px}
+ .summary{padding:22px}
+ .large{font-size:46px}
+ #bar{margin:12px 0}
+ .figures div{margin-bottom:6px}
+ .actions{padding-top:15px}
+ .legend{padding:10px 12px 16px}
+ .review{margin-top:15px}
+ .ledger{padding:0 12px}
+ .tabs{gap:12px}
+ .tabs button{padding:15px 0 12px;font-size:14px}
+ th,td{padding:11px 9px;font-size:13px}
+ #export{font-size:13px}
+}
+@media(max-width:540px){
+ .card{border-radius:16px}
+ #locale i{display:none}
+ .local{font-size:11px;padding:6px 8px;gap:5px}
+ .tools{gap:11px}
+ .tools button{min-width:26px}
+ .heading{padding:14px 12px;gap:4px}
+ .heading h2{font-size:16px;gap:6px}
+ #stepper{gap:5px}
+ .heading:has(#stepper:not([hidden])) #stage{display:none}
+ .scene{width:100%}
+ .scene text,#values text{font-size:23px}
+ .legend{font-size:13px}
+ .tabs button{font-size:13px}
+ #export span{display:none}
+ #export{width:34px}
+ table{table-layout:fixed}
+ th,td{padding:11px 4px;font-size:clamp(11px,3vw,13px);overflow-wrap:anywhere}
+ th:first-child,td:first-child{width:34%;padding-left:10px}
+ th:last-child,td:last-child{padding-right:10px;width:22%}
+ td:first-child span{margin:0 2px}
+ .ledger{padding:0 10px}
+}
+@media(max-width:370px){.brand svg{width:27px}.local b{display:none}.brand{font-size:17px}.tools{gap:6px}.wrap{width:96%}.local{padding:6px}.tabs{gap:8px}}
+@media(min-width:1000px) and (max-height:800px){
+ .bar{height:56px}.intro{margin:19px 0}.intro h1{font-size:33px}
+ #subtitle{font-size:15px;margin-top:5px}
+ .heading{padding:15px 23px}.scene{max-height:316px}
+ .legend{padding:11px 15px 15px}.summary{padding:24px 29px}
+ .large{font-size:54px}.actions{padding-top:17px}
+ #bar{margin:13px 0 17px}.figures div{margin-bottom:9px}
+}
+.ghost{width:100%;border:1px solid #ffffff40;border-radius:11px;padding:11px 12px;margin-top:10px;color:white;font-size:15px}
+.ghost:hover{color:white;background:#ffffff17}
+#live:disabled{opacity:.75;cursor:progress}
+#livePanel{margin-top:20px;padding:20px 25px}
+#liveTime{color:var(--gray);font-size:14px;font-weight:600;white-space:nowrap}
+#liveSteps{list-style:none;margin:14px 0 0;padding:0}
+#liveSteps li{display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #e6eaf1}
+#liveSteps b{width:24px;height:24px;border-radius:50%;border:2px solid #ccd6e8;display:grid;place-items:center;font-size:13px;color:white}
+#liveSteps p{color:var(--gray);font-size:14px}
+#liveSteps a{font-size:14px;font-weight:600;white-space:nowrap}
+#liveSteps .ready b{background:#159574;border-color:#159574}
+#liveSteps .wait{opacity:.55}
+#liveSteps .busy b{border-color:#c9d7fb;border-top-color:var(--blue)}
+@media(prefers-reduced-motion:no-preference){#liveSteps .busy b{animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}}
+#liveError{margin-top:12px;background:#fff4e2;border-radius:10px;padding:12px 14px;font-size:14px;color:#6b4708;overflow-wrap:anywhere}
+@media(max-width:540px){#livePanel{padding:16px 13px;margin-top:15px}#liveSteps li{gap:10px}#livePanel h2{font-size:16px}}
+
+#values text.cutDelta{fill:#08735b;stroke:white;stroke-width:6px;animation:subtract 1.65s both}
+@keyframes subtract{0%{opacity:0;transform:translateY(4px)}20%,70%{opacity:1;transform:translateY(-13px)}100%{opacity:0;transform:translateY(-26px)}}
+@media(prefers-reduced-motion:no-preference){
+ .running:not(.done) #arcs path{stroke-dasharray:10 6;animation:flow .75s linear infinite}
+ .running .local b{animation:lit 1s ease-in-out infinite alternate;background:#00795b}
+ .running #live svg{animation:turn 1.75s linear infinite}
+ #fullRing path[stroke-width="3"]{animation:appear .38s ease}
+ @keyframes flow{to{stroke-dashoffset:-32}}
+ @keyframes lit{to{box-shadow:0 0 0 5px #34c19c44}}
+}
+#run:disabled,#size button:disabled{opacity:.6;cursor:progress}
+@media(min-width:1050px){
+ #livePanel{padding:14px 22px}
+ #liveSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:9px 0 0}
+ #liveSteps li{grid-template-columns:24px 1fr;gap:4px 10px;align-items:start;padding:10px 0 0}
+ #liveSteps li a{grid-column:2}
+ #liveSteps li p{line-height:1.35;margin-top:3px}
+ #liveSteps .busy{border-top:2px solid #2659ee}
+ #liveSteps .ready{border-top:2px solid #159574}
+}
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<g id="shade"><ellipse cx="70" cy="86" rx="59" ry="9" fill="#21365e" opacity=".12" stroke="none"/></g>
+<symbol id="cafe" viewBox="0 0 140 100">
+<use href="#shade"/>
+<g stroke="#312c3b" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#d58d68" d="M92 25l19-9 12 9v49l-25 12Z"/>
+<path fill="#fff1d2" d="M24 24h76v62H24z"/>
+<path fill="#fee2b5" d="M20 17h82v11H20z"/>
+<path fill="#fff3db" d="M20 17L45 6h80l-23 11Z"/>
+<path fill="#e59472" d="M102 17l23-11v11l-23 11Z"/>
+<path fill="#34536a" d="M32 46h34v27H32zm42 0h19v40H74z"/>
+<path fill="#a5d6e0" d="M35 49h28v21H35zm42 0h13v23H77z"/>
+<path stroke="#fff" d="M38 61l7-7m-2 10l10-10m27 8l6-6"/>
+<path fill="#fa6650" d="M24 28h76l-7 15H15z"/>
+<path d="M34 28h10l-8 15H25zm19 0h10l-8 15H45zm19 0h10l-8 15H64zm19 0h9l-7 15H83z" stroke="none" fill="#fff4e3"/>
+<path fill="#fa6554" d="M15 43h78v3q-5 9-10 0-5 9-10 0-5 9-10 0-5 9-10 0-5 9-10 0-5 9-10 0-5 9-10 0-4 9-8 0Z"/>
+<path fill="#fff5df" d="M23 43h10v3q-5 9-10 0zm20 0h10v3q-5 9-10 0zm20 0h10v3q-5 9-10 0zm20 0h10v3q-5 9-10 0z"/>
+<path fill="#fcb887" d="M30 73h38v4H30z"/><path d="M78 77v2M49 51v19"/>
+<path fill="#fff6e5" d="M106 36l14-6v15l-14 6z"/><path d="M110 41q4 5 7-3m-4 0v-2"/>
+<path fill="#50b982" d="M107 74q-8-4-3-15 1-8 7-5 6-1 6 10 5 10-10 10Z"/>
+<path fill="#ffb965" d="M101 72h17l-3 13h-11Z"/>
+<path fill="#fbe0bc" d="M18 65h15l6 22H12z"/><path fill="#344660" d="M19 69h12l3 13H16Z"/>
+<path stroke="#fffae7" d="M21 74h8m-8 4h6"/>
+<path d="M49 20h22" stroke-width="3.2"/>
+</g></symbol>
+<symbol id="print" viewBox="0 0 140 100">
+<use href="#shade"/>
+<g stroke="#28294b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#9898db" d="M92 46l26-11v38L92 86Z"/>
+<path fill="#bcc5ff" d="M24 43h69v43H24z"/>
+<path fill="#e1e5ff" d="M24 43l25-11h70L93 43Z"/>
+<path fill="#454b84" d="M29 33l20-10h64l-16 20-40 9Z"/>
+<path fill="#fcf9f2" d="M42 35l-4-25h53l5 25Z"/>
+<path fill="#6554cf" d="M46 15h18l1 13H48z" stroke="none"/>
+<path d="M69 17h15m-14 5h14m-13 5h9" stroke-width="1.4"/>
+<path fill="#8d8ae5" d="M14 41l20-9h68l-13 9Z"/>
+<path fill="#d3d9ff" d="M14 41h77v25H14Z"/>
+<path fill="#8181d0" d="M91 41l28-11v26L91 66Z"/>
+<path fill="#262b56" d="M25 57h56v7H25z"/>
+<path fill="#fbfcff" d="M30 60h46q-1 17-11 20H11q14-5 19-20Z"/>
+<path fill="#8061d5" stroke="none" d="M34 63h35q-2 8-7 12H25q6-5 9-12Z"/>
+<path fill="#f4ce63" stroke="none" d="M40 65h12l-6 7H34z"/>
+<path fill="#38c9a0" d="M22 46h16v6H22z"/>
+<circle cx="74" cy="49" r="2.8" fill="#ff718a"/><circle cx="83" cy="49" r="2.8" fill="#ffcd5b"/>
+<path d="M101 49l10-4m-10 9l10-4M83 70v9" />
+<path fill="#f5f2fb" d="M94 78l16-8h22v12l-14 7H94Z"/>
+<path d="M94 78h24l14-8m-14 8v11m-23-7h23m-23 4h23" stroke-width="1.2"/>
+</g></symbol>
+<symbol id="van" viewBox="0 0 140 100">
+<use href="#shade"/>
+<g stroke="#302e40" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#f5a831" d="M12 64V30q0-7 9-7h62v46H13Z"/>
+<path fill="#ffe59c" d="M13 26l17-9h64l-12 8H18Z"/>
+<path fill="#d68423" d="M82 25l12-8v48l-12 5Z"/>
+<path fill="#ffc549" d="M12 66V29q0-4 5-4h65v46H12Z"/>
+<path fill="#ffde7f" d="M82 34l11-6h16l14 21 9 6v14l-13 9H82Z"/>
+<path fill="#c6edfa" d="M99 35l10-5 13 19-11 5Z"/>
+<path fill="#ffa734" d="M82 34h17l13 20 9 5v20H82z"/>
+<path fill="#a6ddf3" d="M87 39h10l9 15H87Z"/>
+<path fill="#fff" d="M11 68h71v10H11zm105 5h7l9-5v7l-9 6h-7z"/>
+<path fill="#303345" d="M24 79a10 10 0 1 0 20 0 10 10 0 1 0-20 0m64 0a10 10 0 1 0 20 0 10 10 0 1 0-20 0"/>
+<circle fill="#faf6ee" cx="34" cy="79" r="4.3"/><circle fill="#faf6ee" cx="98" cy="79" r="4.3"/>
+<path d="M89 59h5m29 0 7-4m-7 9 7-4M16 57h9m-6-6h8" />
+<path fill="#fff8eb" d="M34 43l14-7 14 7v12l-14 7-14-7z"/>
+<path d="M34 43l14 7 14-7m-14 7v12M41 40l14 7v6"/>
+</g></symbol>
+</defs></svg>
+
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 42 36" width="43" fill="none" stroke-width="5.6" stroke-linecap="round"><path stroke="#2659ee" d="M17 14C3 -4 -3 32 12 27C18 25 24 11 30 9C45 5 39 40 25 22"/><path stroke="#23ab8c" d="M11 27C18 26 24 10 31 9"/></svg>IBITI <span>Loop</span></div>
+<div class="tools">
+<button id="how"><i data-icon="help"></i><span data-t="guide"></span></button>
+<button id="locale"><i data-icon="globe"></i><span id="langname"></span></button>
+<div class="local"><b></b><span id="localLabel"></span></div>
+</div></div></header>
+<main class="wrap">
+<div class="intro">
+<div><h1 data-t="title"></h1><p id="subtitle"></p></div>
+<div class="switch" id="size"><button id="small" data-t="small"></button><button id="big" data-t="big"></button></div>
+</div>
+<section class="layout">
+<article class="card chart">
+<div class="row heading"><h2><i data-icon="nodes"></i><span data-t="map"></span></h2>
+<div id="stepper" hidden><button id="back">‹</button><span id="part"></span><button id="next">›</button></div>
+<span id="stage"></span></div>
+<div class="switch" id="shape" hidden><button id="network" data-t="network"></button><button id="ring" data-t="ring"></button><button id="batch" data-t="batch"></button></div>
+<div class="diagram">
+<svg viewBox="0 0 640 342" class="scene" role="img" aria-labelledby="desc">
+<title id="desc"></title>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path fill="#3560e5" d="M0 0L6 3.5L0 7l1.5-3.5Z"/></marker>
+<marker id="ok" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path fill="#159574" d="M0 0L6 3.5L0 7l1.5-3.5Z"/></marker></defs>
+<g id="fullRing"></g>
+<g id="triangle"><g id="arcs">
+<path id="line0" d="M398 67Q524 78 532 186"/>
+<path id="line1" d="M449 251H191"/>
+<path id="line2" d="M108 186Q115 79 242 67"/>
+</g>
+<g id="illustrations"></g>
+<g id="values"></g></g>
+</svg></div>
+<div class="legend"><span id="explain"></span></div>
+</article>
+<article class="card summary">
+<div id="halo"></div>
+<div class="micro" id="actionTitle"></div>
+<div class="large" id="amount"></div>
+<div class="ratio"><span id="ratio"></span> <span id="qualifier"></span></div>
+<div id="bar"><div></div></div>
+<div class="figures">
+<div id="ceiling" hidden><span data-t="maximum"></span><strong id="upper"></strong></div>
+<div><span data-t="gross"></span><strong id="total"></strong></div>
+<div><span data-t="left"></span><strong id="left"></strong></div>
+<div><span data-t="moved"></span><strong>$0</strong></div>
+</div>
+<div class="actions">
+<button class="primary" id="live"></button>
+<button class="ghost" id="run"></button>
+<button id="alter"><i data-icon="shield"></i><span data-t="alter"></span></button>
+<a id="proof" target="_blank" rel="noopener noreferrer" hidden></a>
+</div>
+</article>
+</section>
+<section class="card" id="livePanel" aria-live="polite" hidden>
+<div class="row"><h2 id="liveTitle"></h2><span id="liveTime"></span></div>
+<ol id="liveSteps"></ol>
+<p id="liveError" hidden></p>
+</section>
+<div id="result" aria-live="polite" class="sr"></div>
+<section class="card review">
+<div class="row ledger"><div class="tabs"><button id="invoices" data-t="invoices"></button><button id="positions" data-t="positions"></button></div>
+<button id="export"><i data-icon="download"></i><span id="exportText"></span></button></div>
+<div id="dataLabel"></div>
+<div class="gridtable"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+</section>
+<footer><span id="footText"></span><span>IBITI Labs &nbsp; / &nbsp; Stellar Hacks · Full Orbit</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+<div class="row"><h2 id="modalTitle"></h2><button id="close" autofocus>×</button></div><div id="copy"></div>
+<button id="dismiss" class="primary" data-t="dismiss"></button>
+</dialog>
+<script>// This demo accepts a single simple directed cycle. All amounts use the same integer unit.
+function calculate(before, plan) {
+  function must(ok,reason) { if (!ok) throw Error(reason) }
+  const parse = n => {
+    must(typeof n==='string' && /^[1-9][0-9]*$/.test(n),'amount')
+    return BigInt(n)
+  }
+  must(before.length>1 && before.length<=32 && plan.length===before.length,'length')
+  const ids=new Map(), outgoing=new Map(), participants=new Set()
+  let least=null, total=0n
+  for (const [i,r] of before.entries()) {
+    must(r.creditor===before[(i+1)%before.length].debtor,'order')
+    must(r.id && !ids.has(r.id) && r.debtor && r.creditor && r.creditor!==r.debtor,'identity')
+    must(r.asset && r.asset===before[0].asset && r.eligible===true,'eligibility')
+    must(!outgoing.has(r.debtor),'branch')
+    const face=parse(r.remaining)
+    total+=face
+    if(least===null || face<least) least=face
+    outgoing.set(r.debtor,r.creditor)
+    ids.set(r.id,r)
+  }
+  let at=before[0].debtor
+  while(outgoing.has(at) && !participants.has(at)) {
+    participants.add(at)
+    at=outgoing.get(at)
+  }
+  must(at===before[0].debtor && participants.size===before.length,'cycle')
+  for (const p of plan) {
+    must(ids.delete(p.id) && parse(p.reduceBy)===least,'plan')
+  }
+  const after=before.map(r=>({...r,remaining:String(BigInt(r.remaining)-least)}))
+  const positions=rows=>{
+    const result=new Map([...participants].map(id=>[id,0n]))
+    for(const r of rows){
+      const amt=BigInt(r.remaining)
+      result.set(r.debtor,result.get(r.debtor)-amt)
+      result.set(r.creditor,result.get(r.creditor)+amt)
+    }
+    return result
+  }
+  const initial=positions(before),final=positions(after)
+  for(const [id,value] of initial) must(value===final.get(id),'position')
+  const netted=least*BigInt(before.length)
+  return {before,after,plan,least,total,netted,left:total-netted,initial,final}
+}
+function verifyInput(expected,candidate) {
+  const index=new Map(expected.map(r=>[r.id,r]))
+  const bad=candidate.filter(row=>{
+    const agreed=index.get(row.id)
+    index.delete(row.id)
+    return !agreed || Object.keys(agreed).length!==Object.keys(row).length ||
+      Object.keys(agreed).some(k=>row[k]!==agreed[k])
+  })
+  return bad.length===0 && index.size===0
+}
+function simulate(source,candidate) {
+  if(!verifyInput(source.before,candidate)) throw Error('mismatch')
+  const rows=new Map(candidate.map(r=>[r.id,r]))
+  const batch=source.loops || [source.before.map(r=>r.id)]
+  const ids=batch.flat()
+  if(new Set(ids).size!==ids.length || ids.length!==rows.size || !ids.every(id=>rows.has(id)) ||
+     source.plan.length!==ids.length || candidate.some(r=>r.asset!==candidate[0].asset)) throw Error('batch')
+  const parts=batch.map(loop=>calculate(loop.map(id=>rows.get(id)),source.plan.filter(p=>loop.includes(p.id))))
+  const joined=key=>parts.flatMap(p=>p[key])
+  const sum=key=>parts.reduce((s,p)=>s+p[key],0n)
+  const merge=key=>{
+    const m=new Map()
+    for(const p of parts) for(const [id,n] of p[key]) m.set(id,(m.get(id)||0n)+n)
+    return m
+  }
+  return {parts,before:joined('before'),after:joined('after'),plan:joined('plan'),
+    total:sum('total'),netted:sum('netted'),left:sum('left'),initial:merge('initial'),final:merge('final')}
+}
+function snapshot(result){
+  return {before:result.before,plan:result.plan,after:result.after,principalTransfers:[]}
+}
+
+// One unit of flow cancels one unit of invoice principal.
+// This model is for a single asset, already due, with eligibility pre-checked.
+function solveNetwork(before){
+  const vertices=[...new Set(before.flatMap(e=>[e.debtor,e.creditor]))]
+  const n=vertices.length
+  if(!n||n>32||new Set(before.map(e=>e.id)).size!==before.length)throw Error('network size or duplicate id')
+  const edges=before.map((e,i)=>{
+    if(!e.id||!e.asset||!e.debtor||!e.creditor||e.debtor===e.creditor||e.asset!==before[0].asset||
+      typeof e.remaining!=='string'||!/^([1-9][0-9]*|0)$/.test(e.remaining)) throw Error('invoice')
+    return {i,u:vertices.indexOf(e.debtor),v:vertices.indexOf(e.creditor),cap:e.eligible===true?BigInt(e.remaining):0n}
+  })
+  const min=values=>values.reduce((a,b)=>a<b?a:b)
+  // Exact maximum circulation. Augment positive-gain residual cycles.
+  // On termination the vertex labels certify the dual upper bound.
+  const flow=edges.map(()=>0n)
+  let price,upper=0n
+  while(true){
+    const arcs=[]
+    for(const {i,u,v,cap} of edges){
+      if(flow[i]<cap)arcs.push({i,u,v,g:1,c:cap-flow[i]})
+      if(flow[i]>0n)arcs.push({i,u:v,v:u,g:-1,c:flow[i]})
+    }
+    const pred=Array(n)
+    price=Array(n).fill(0)
+    let x=-1
+    for(let k=0;k<n;k++){
+      x=-1
+      for(const a of arcs)if(price[a.v]<price[a.u]+a.g){
+        price[a.v]=price[a.u]+a.g;pred[a.v]=a;x=a.v
+      }
+      if(x===-1)break
+    }
+    if(x===-1)break
+    for(let k=0;k<n;k++)x=pred[x].u
+    const cycle=[],start=x
+    do{cycle.push(pred[x]);x=pred[x].u}while(x!==start)
+    const delta=min(cycle.map(a=>a.c))
+    if(cycle.reduce((s,a)=>s+a.g,0)<=0)throw Error('nonpositive gain')
+    for(const a of cycle)flow[a.i]+=BigInt(a.g)*delta
+  }
+  for(const {u,v,cap} of edges)upper+=cap*BigInt(Math.max(0,1+price[u]-price[v]))
+  const net=values=>{
+    const a=Array(n).fill(0n)
+    for(const {i,u,v} of edges){a[u]-=values[i];a[v]+=values[i]}
+    return new Map(vertices.map((name,i)=>[name,a[i]]))
+  }
+  const sum=a=>a.reduce((s,x)=>s+x,0n)
+  if(upper!==sum(flow)||[...net(flow).values()].some(x=>x!==0n))throw Error('certificate failed')
+  // An executable step must take the whole smallest open balance.
+  // Prefer paths that realize the optimum without exceeding its remaining
+  // flow on any edge. If no such step exists, use a greedy path instead.
+  const open=edges.map(e=>e.cap),adj=vertices.map((_,u)=>edges.filter(e=>e.u===u))
+  const loops=[],cuts=[],parts=[]
+  while(true){
+    let best=null,score=0n
+    for(const guided of [true,false]){
+    for(const e of edges){
+      if(!open[e.i])continue
+      const need=open[e.i]
+      const room=a=>flow[a.i]+open[a.i]-a.cap
+      if(guided&&room(e)<need)continue
+      const parent=Array(n),q=[e.v]
+      parent[e.v]=e
+      for(let j=0;j<q.length&&!parent[e.u];j++){
+        for(const a of adj[q[j]])if(open[a.i]&&!parent[a.v]&&(!guided||room(a)>=need)){
+          q.push(a.v);parent[a.v]=a
+        }
+      }
+      if(!parent[e.u])continue
+      let v=e.u
+      const ids=[]
+      do{ids.push(parent[v].i);v=parent[v].u}while(v!==e.u)
+      ids.reverse()
+      const cut=min(ids.map(i=>open[i])),gain=cut*BigInt(ids.length)
+      if(gain>score){best={ids,cut};score=gain}
+    }
+    if(best)break
+    }
+    if(!best)break
+    const {ids,cut}=best
+    const rows=()=>ids.map(i=>({...before[i],remaining:String(open[i])}))
+    const previous=rows()
+    loops.push(ids.map(i=>before[i].id))
+    cuts.push(String(cut))
+    for(const i of ids)open[i]-=cut
+    parts.push({least:cut,before:previous,after:rows()})
+  }
+  const initialAmounts=before.map(e=>BigInt(e.remaining))
+  const reductions=edges.map(e=>e.cap-open[e.i])
+  const plan=before.flatMap((e,i)=>reductions[i]?[{id:e.id,reduceBy:String(reductions[i])}]:[])
+  const balances=initialAmounts.map((x,i)=>x-reductions[i])
+  const after=before.map((e,i)=>({...e,remaining:String(balances[i])}))
+  const initial=net(initialAmounts),final=net(balances)
+  if([...initial].some(([id,x])=>x!==final.get(id))||sum(reductions)>upper)throw Error('position')
+  return {before,after,loops,cuts,parts,plan,initial,final,netted:sum(reductions),total:sum(initialAmounts),left:sum(balances),upper,
+    certificate:{potentials:Object.fromEntries(vertices.map((name,i)=>[name,price[i]])),flow:flow.map(String)}}
+}
+
+const {examples,networkData,native,ledger}={"examples":[{"before":[{"id":"AB","debtor":"Cafe","creditor":"Print","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"BC","debtor":"Print","creditor":"Delivery","asset":"DEMO_USD","eligible":true,"remaining":"980"},{"id":"CA","debtor":"Delivery","creditor":"Cafe","asset":"DEMO_USD","eligible":true,"remaining":"970"}],"plan":[{"id":"AB","reduceBy":"970"},{"id":"BC","reduceBy":"970"},{"id":"CA","reduceBy":"970"}]},{"before":[{"id":"B0","debtor":"F0","creditor":"F1","asset":"DEMO_USD","eligible":true,"remaining":"1200"},{"id":"B1","debtor":"F1","creditor":"F2","asset":"DEMO_USD","eligible":true,"remaining":"1100"},{"id":"B2","debtor":"F2","creditor":"F0","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B3","debtor":"F3","creditor":"F4","asset":"DEMO_USD","eligible":true,"remaining":"1220"},{"id":"B4","debtor":"F4","creditor":"F5","asset":"DEMO_USD","eligible":true,"remaining":"1110"},{"id":"B5","debtor":"F5","creditor":"F3","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B6","debtor":"F6","creditor":"F7","asset":"DEMO_USD","eligible":true,"remaining":"1240"},{"id":"B7","debtor":"F7","creditor":"F8","asset":"DEMO_USD","eligible":true,"remaining":"1120"},{"id":"B8","debtor":"F8","creditor":"F6","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B9","debtor":"F9","creditor":"F10","asset":"DEMO_USD","eligible":true,"remaining":"1260"},{"id":"B10","debtor":"F10","creditor":"F11","asset":"DEMO_USD","eligible":true,"remaining":"1130"},{"id":"B11","debtor":"F11","creditor":"F9","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B12","debtor":"F12","creditor":"F13","asset":"DEMO_USD","eligible":true,"remaining":"1280"},{"id":"B13","debtor":"F13","creditor":"F14","asset":"DEMO_USD","eligible":true,"remaining":"1140"},{"id":"B14","debtor":"F14","creditor":"F12","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B15","debtor":"F15","creditor":"F16","asset":"DEMO_USD","eligible":true,"remaining":"1300"},{"id":"B16","debtor":"F16","creditor":"F17","asset":"DEMO_USD","eligible":true,"remaining":"1150"},{"id":"B17","debtor":"F17","creditor":"F15","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B18","debtor":"F18","creditor":"F19","asset":"DEMO_USD","eligible":true,"remaining":"1320"},{"id":"B19","debtor":"F19","creditor":"F20","asset":"DEMO_USD","eligible":true,"remaining":"1160"},{"id":"B20","debtor":"F20","creditor":"F18","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B21","debtor":"F21","creditor":"F22","asset":"DEMO_USD","eligible":true,"remaining":"1340"},{"id":"B22","debtor":"F22","creditor":"F23","asset":"DEMO_USD","eligible":true,"remaining":"1170"},{"id":"B23","debtor":"F23","creditor":"F21","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B24","debtor":"F24","creditor":"F25","asset":"DEMO_USD","eligible":true,"remaining":"1360"},{"id":"B25","debtor":"F25","creditor":"F26","asset":"DEMO_USD","eligible":true,"remaining":"1180"},{"id":"B26","debtor":"F26","creditor":"F24","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"B27","debtor":"F27","creditor":"F28","asset":"DEMO_USD","eligible":true,"remaining":"1380"},{"id":"B28","debtor":"F28","creditor":"F29","asset":"DEMO_USD","eligible":true,"remaining":"1190"},{"id":"B29","debtor":"F29","creditor":"F27","asset":"DEMO_USD","eligible":true,"remaining":"1000"}],"plan":[{"id":"B0","reduceBy":"1000"},{"id":"B1","reduceBy":"1000"},{"id":"B2","reduceBy":"1000"},{"id":"B3","reduceBy":"1000"},{"id":"B4","reduceBy":"1000"},{"id":"B5","reduceBy":"1000"},{"id":"B6","reduceBy":"1000"},{"id":"B7","reduceBy":"1000"},{"id":"B8","reduceBy":"1000"},{"id":"B9","reduceBy":"1000"},{"id":"B10","reduceBy":"1000"},{"id":"B11","reduceBy":"1000"},{"id":"B12","reduceBy":"1000"},{"id":"B13","reduceBy":"1000"},{"id":"B14","reduceBy":"1000"},{"id":"B15","reduceBy":"1000"},{"id":"B16","reduceBy":"1000"},{"id":"B17","reduceBy":"1000"},{"id":"B18","reduceBy":"1000"},{"id":"B19","reduceBy":"1000"},{"id":"B20","reduceBy":"1000"},{"id":"B21","reduceBy":"1000"},{"id":"B22","reduceBy":"1000"},{"id":"B23","reduceBy":"1000"},{"id":"B24","reduceBy":"1000"},{"id":"B25","reduceBy":"1000"},{"id":"B26","reduceBy":"1000"},{"id":"B27","reduceBy":"1000"},{"id":"B28","reduceBy":"1000"},{"id":"B29","reduceBy":"1000"}],"loops":[["B0","B1","B2"],["B3","B4","B5"],["B6","B7","B8"],["B9","B10","B11"],["B12","B13","B14"],["B15","B16","B17"],["B18","B19","B20"],["B21","B22","B23"],["B24","B25","B26"],["B27","B28","B29"]]},{"before":[{"id":"R0","debtor":"F0","creditor":"F1","asset":"DEMO_USD","eligible":true,"remaining":"1000"},{"id":"R1","debtor":"F1","creditor":"F2","asset":"DEMO_USD","eligible":true,"remaining":"1010"},{"id":"R2","debtor":"F2","creditor":"F3","asset":"DEMO_USD","eligible":true,"remaining":"1020"},{"id":"R3","debtor":"F3","creditor":"F4","asset":"DEMO_USD","eligible":true,"remaining":"1030"},{"id":"R4","debtor":"F4","creditor":"F5","asset":"DEMO_USD","eligible":true,"remaining":"1040"},{"id":"R5","debtor":"F5","creditor":"F6","asset":"DEMO_USD","eligible":true,"remaining":"1050"},{"id":"R6","debtor":"F6","creditor":"F7","asset":"DEMO_USD","eligible":true,"remaining":"1060"},{"id":"R7","debtor":"F7","creditor":"F8","asset":"DEMO_USD","eligible":true,"remaining":"1070"},{"id":"R8","debtor":"F8","creditor":"F9","asset":"DEMO_USD","eligible":true,"remaining":"1080"},{"id":"R9","debtor":"F9","creditor":"F10","asset":"DEMO_USD","eligible":true,"remaining":"1090"},{"id":"R10","debtor":"F10","creditor":"F11","asset":"DEMO_USD","eligible":true,"remaining":"1100"},{"id":"R11","debtor":"F11","creditor":"F12","asset":"DEMO_USD","eligible":true,"remaining":"1110"},{"id":"R12","debtor":"F12","creditor":"F13","asset":"DEMO_USD","eligible":true,"remaining":"1120"},{"id":"R13","debtor":"F13","creditor":"F14","asset":"DEMO_USD","eligible":true,"remaining":"1130"},{"id":"R14","debtor":"F14","creditor":"F15","asset":"DEMO_USD","eligible":true,"remaining":"1140"},{"id":"R15","debtor":"F15","creditor":"F16","asset":"DEMO_USD","eligible":true,"remaining":"1150"},{"id":"R16","debtor":"F16","creditor":"F17","asset":"DEMO_USD","eligible":true,"remaining":"1160"},{"id":"R17","debtor":"F17","creditor":"F18","asset":"DEMO_USD","eligible":true,"remaining":"1170"},{"id":"R18","debtor":"F18","creditor":"F19","asset":"DEMO_USD","eligible":true,"remaining":"1180"},{"id":"R19","debtor":"F19","creditor":"F20","asset":"DEMO_USD","eligible":true,"remaining":"1190"},{"id":"R20","debtor":"F20","creditor":"F21","asset":"DEMO_USD","eligible":true,"remaining":"1200"},{"id":"R21","debtor":"F21","creditor":"F22","asset":"DEMO_USD","eligible":true,"remaining":"1210"},{"id":"R22","debtor":"F22","creditor":"F23","asset":"DEMO_USD","eligible":true,"remaining":"1220"},{"id":"R23","debtor":"F23","creditor":"F24","asset":"DEMO_USD","eligible":true,"remaining":"1230"},{"id":"R24","debtor":"F24","creditor":"F25","asset":"DEMO_USD","eligible":true,"remaining":"1240"},{"id":"R25","debtor":"F25","creditor":"F26","asset":"DEMO_USD","eligible":true,"remaining":"1250"},{"id":"R26","debtor":"F26","creditor":"F27","asset":"DEMO_USD","eligible":true,"remaining":"1260"},{"id":"R27","debtor":"F27","creditor":"F28","asset":"DEMO_USD","eligible":true,"remaining":"1270"},{"id":"R28","debtor":"F28","creditor":"F29","asset":"DEMO_USD","eligible":true,"remaining":"1280"},{"id":"R29","debtor":"F29","creditor":"F0","asset":"DEMO_USD","eligible":true,"remaining":"1290"}],"plan":[{"id":"R0","reduceBy":"1000"},{"id":"R1","reduceBy":"1000"},{"id":"R2","reduceBy":"1000"},{"id":"R3","reduceBy":"1000"},{"id":"R4","reduceBy":"1000"},{"id":"R5","reduceBy":"1000"},{"id":"R6","reduceBy":"1000"},{"id":"R7","reduceBy":"1000"},{"id":"R8","reduceBy":"1000"},{"id":"R9","reduceBy":"1000"},{"id":"R10","reduceBy":"1000"},{"id":"R11","reduceBy":"1000"},{"id":"R12","reduceBy":"1000"},{"id":"R13","reduceBy":"1000"},{"id":"R14","reduceBy":"1000"},{"id":"R15","reduceBy":"1000"},{"id":"R16","reduceBy":"1000"},{"id":"R17","reduceBy":"1000"},{"id":"R18","reduceBy":"1000"},{"id":"R19","reduceBy":"1000"},{"id":"R20","reduceBy":"1000"},{"id":"R21","reduceBy":"1000"},{"id":"R22","reduceBy":"1000"},{"id":"R23","reduceBy":"1000"},{"id":"R24","reduceBy":"1000"},{"id":"R25","reduceBy":"1000"},{"id":"R26","reduceBy":"1000"},{"id":"R27","reduceBy":"1000"},{"id":"R28","reduceBy":"1000"},{"id":"R29","reduceBy":"1000"}]}],"networkData":{"before":[{"id":"N0","debtor":"F0","creditor":"F3","remaining":"1955","due":"1794988800","asset":"DEMO_USD","eligible":true},{"id":"N1","debtor":"F3","creditor":"F0","remaining":"693","due":"1796371200","asset":"DEMO_USD","eligible":true},{"id":"N2","debtor":"F1","creditor":"F4","remaining":"2190","due":"1796544000","asset":"DEMO_USD","eligible":true},{"id":"N3","debtor":"F3","creditor":"F1","remaining":"1683","due":"1796803200","asset":"DEMO_USD","eligible":true},{"id":"N4","debtor":"F2","creditor":"F3","remaining":"1787","due":"1795334400","asset":"DEMO_USD","eligible":true},{"id":"N5","debtor":"F6","creditor":"F2","remaining":"1379","due":"1797926400","asset":"DEMO_USD","eligible":true},{"id":"N6","debtor":"F3","creditor":"F4","remaining":"446","due":"1794470400","asset":"DEMO_USD","eligible":true},{"id":"N7","debtor":"F7","creditor":"F3","remaining":"1858","due":"1794470400","asset":"DEMO_USD","eligible":true},{"id":"N8","debtor":"F4","creditor":"F7","remaining":"4930","due":"1797580800","asset":"DEMO_USD","eligible":true},{"id":"N9","debtor":"F8","creditor":"F4","remaining":"1778","due":"1797753600","asset":"DEMO_USD","eligible":true},{"id":"N10","debtor":"F5","creditor":"F6","remaining":"1295","due":"1796284800","asset":"DEMO_USD","eligible":true},{"id":"N11","debtor":"F11","creditor":"F5","remaining":"493","due":"1797062400","asset":"DEMO_USD","eligible":true},{"id":"N12","debtor":"F6","creditor":"F9","remaining":"1205","due":"1796198400","asset":"DEMO_USD","eligible":true},{"id":"N13","debtor":"F8","creditor":"F6","remaining":"2043","due":"1795161600","asset":"DEMO_USD","eligible":true},{"id":"N14","debtor":"F7","creditor":"F11","remaining":"1806","due":"1797753600","asset":"DEMO_USD","eligible":true},{"id":"N15","debtor":"F13","creditor":"F7","remaining":"1634","due":"1797321600","asset":"DEMO_USD","eligible":true},{"id":"N16","debtor":"F8","creditor":"F11","remaining":"1788","due":"1795248000","asset":"DEMO_USD","eligible":true},{"id":"N17","debtor":"F10","creditor":"F8","remaining":"1504","due":"1795420800","asset":"DEMO_USD","eligible":true},{"id":"N18","debtor":"F9","creditor":"F13","remaining":"1889","due":"1794902400","asset":"DEMO_USD","eligible":true},{"id":"N19","debtor":"F13","creditor":"F9","remaining":"620","due":"1795593600","asset":"DEMO_USD","eligible":true},{"id":"N20","debtor":"F10","creditor":"F13","remaining":"1250","due":"1798012800","asset":"DEMO_USD","eligible":true},{"id":"N21","debtor":"F12","creditor":"F10","remaining":"1212","due":"1795248000","asset":"DEMO_USD","eligible":true},{"id":"N22","debtor":"F11","creditor":"F12","remaining":"1347","due":"1796457600","asset":"DEMO_USD","eligible":true},{"id":"N23","debtor":"F15","creditor":"F11","remaining":"913","due":"1794816000","asset":"DEMO_USD","eligible":true},{"id":"N24","debtor":"F12","creditor":"F13","remaining":"730","due":"1796716800","asset":"DEMO_USD","eligible":true},{"id":"N25","debtor":"F13","creditor":"F12","remaining":"451","due":"1794816000","asset":"DEMO_USD","eligible":true},{"id":"N26","debtor":"F13","creditor":"F14","remaining":"2037","due":"1794988800","asset":"DEMO_USD","eligible":true},{"id":"N27","debtor":"F15","creditor":"F13","remaining":"1970","due":"1796371200","asset":"DEMO_USD","eligible":true},{"id":"N28","debtor":"F14","creditor":"F16","remaining":"374","due":"1794643200","asset":"DEMO_USD","eligible":true},{"id":"N29","debtor":"F19","creditor":"F14","remaining":"801","due":"1795334400","asset":"DEMO_USD","eligible":true},{"id":"N30","debtor":"F15","creditor":"F18","remaining":"1881","due":"1794902400","asset":"DEMO_USD","eligible":true},{"id":"N31","debtor":"F16","creditor":"F15","remaining":"981","due":"1795680000","asset":"DEMO_USD","eligible":true},{"id":"N32","debtor":"F16","creditor":"F17","remaining":"1965","due":"1796976000","asset":"DEMO_USD","eligible":true},{"id":"N33","debtor":"F21","creditor":"F16","remaining":"498","due":"1797408000","asset":"DEMO_USD","eligible":true},{"id":"N34","debtor":"F17","creditor":"F18","remaining":"1751","due":"1797580800","asset":"DEMO_USD","eligible":true},{"id":"N35","debtor":"F22","creditor":"F17","remaining":"923","due":"1796198400","asset":"DEMO_USD","eligible":true},{"id":"N36","debtor":"F18","creditor":"F22","remaining":"1315","due":"1796803200","asset":"DEMO_USD","eligible":true},{"id":"N37","debtor":"F23","creditor":"F18","remaining":"1971","due":"1795507200","asset":"DEMO_USD","eligible":true},{"id":"N38","debtor":"F19","creditor":"F23","remaining":"1459","due":"1794816000","asset":"DEMO_USD","eligible":true},{"id":"N39","debtor":"F20","creditor":"F19","remaining":"1729","due":"1797840000","asset":"DEMO_USD","eligible":true},{"id":"N40","debtor":"F20","creditor":"F24","remaining":"1440","due":"1796630400","asset":"DEMO_USD","eligible":true},{"id":"N41","debtor":"F25","creditor":"F20","remaining":"3878","due":"1794643200","asset":"DEMO_USD","eligible":true},{"id":"N42","debtor":"F21","creditor":"F25","remaining":"365","due":"1795680000","asset":"DEMO_USD","eligible":true},{"id":"N43","debtor":"F24","creditor":"F21","remaining":"1235","due":"1797840000","asset":"DEMO_USD","eligible":true},{"id":"N44","debtor":"F22","creditor":"F25","remaining":"2191","due":"1796198400","asset":"DEMO_USD","eligible":true},{"id":"N45","debtor":"F2","creditor":"F22","remaining":"1334","due":"1797408000","asset":"DEMO_USD","eligible":true},{"id":"N46","debtor":"F23","creditor":"F1","remaining":"1627","due":"1794729600","asset":"DEMO_USD","eligible":true},{"id":"N47","debtor":"F25","creditor":"F23","remaining":"1084","due":"1796457600","asset":"DEMO_USD","eligible":true},{"id":"N48","debtor":"F24","creditor":"F25","remaining":"1422","due":"1796889600","asset":"DEMO_USD","eligible":true},{"id":"N49","debtor":"F0","creditor":"F24","remaining":"891","due":"1794643200","asset":"DEMO_USD","eligible":true},{"id":"N50","debtor":"F25","creditor":"F1","remaining":"604","due":"1798272000","asset":"DEMO_USD","eligible":true},{"id":"N51","debtor":"F3","creditor":"F25","remaining":"665","due":"1797667200","asset":"DEMO_USD","eligible":true},{"id":"N52","debtor":"F26","creditor":"F0","remaining":"1378","due":"1796457600","asset":"DEMO_USD","eligible":true},{"id":"N53","debtor":"F26","creditor":"F5","remaining":"4715","due":"1794988800","asset":"DEMO_USD","eligible":true},{"id":"N54","debtor":"F26","creditor":"F10","remaining":"914","due":"1794729600","asset":"DEMO_USD","eligible":true},{"id":"N55","debtor":"F27","creditor":"F3","remaining":"3902","due":"1794643200","asset":"DEMO_USD","eligible":true},{"id":"N56","debtor":"F27","creditor":"F8","remaining":"2063","due":"1796803200","asset":"DEMO_USD","eligible":true},{"id":"N57","debtor":"F27","creditor":"F13","remaining":"911","due":"1796025600","asset":"DEMO_USD","eligible":true},{"id":"N58","debtor":"F6","creditor":"F28","remaining":"1311","due":"1797667200","asset":"DEMO_USD","eligible":true},{"id":"N59","debtor":"F11","creditor":"F28","remaining":"2616","due":"1795334400","asset":"DEMO_USD","eligible":true},{"id":"N60","debtor":"F16","creditor":"F28","remaining":"1228","due":"1797148800","asset":"DEMO_USD","eligible":true},{"id":"N61","debtor":"F9","creditor":"F29","remaining":"1829","due":"1797926400","asset":"DEMO_USD","eligible":true},{"id":"N62","debtor":"F14","creditor":"F29","remaining":"670","due":"1794556800","asset":"DEMO_USD","eligible":true},{"id":"N63","debtor":"F19","creditor":"F29","remaining":"1609","due":"1795593600","asset":"DEMO_USD","eligible":true},{"id":"N64","debtor":"F21","creditor":"F10","remaining":"270","due":"1796198400","asset":"DEMO_USD","eligible":true},{"id":"N65","debtor":"F21","creditor":"F14","remaining":"2164","due":"1798185600","asset":"DEMO_USD","eligible":true},{"id":"N66","debtor":"F22","creditor":"F9","remaining":"1032","due":"1795939200","asset":"DEMO_USD","eligible":true},{"id":"N67","debtor":"F2","creditor":"F9","remaining":"1805","due":"1798099200","asset":"DEMO_USD","eligible":true},{"id":"N68","debtor":"F9","creditor":"F17","remaining":"728","due":"1797148800","asset":"DEMO_USD","eligible":true},{"id":"N69","debtor":"F18","creditor":"F0","remaining":"2158","due":"1797235200","asset":"DEMO_USD","eligible":true},{"id":"N70","debtor":"F15","creditor":"F20","remaining":"1701","due":"1794902400","asset":"DEMO_USD","eligible":true},{"id":"N71","debtor":"F23","creditor":"F8","remaining":"1720","due":"1798099200","asset":"DEMO_USD","eligible":true},{"id":"N72","debtor":"F1","creditor":"F11","remaining":"1161","due":"1797667200","asset":"DEMO_USD","eligible":true},{"id":"N73","debtor":"F2","creditor":"F20","remaining":"2448","due":"1794902400","asset":"DEMO_USD","eligible":true},{"id":"N74","debtor":"F6","creditor":"F12","remaining":"465","due":"1797408000","asset":"DEMO_USD","eligible":true},{"id":"N75","debtor":"F13","creditor":"F5","remaining":"1176","due":"1796371200","asset":"DEMO_USD","eligible":true},{"id":"N76","debtor":"F8","creditor":"F15","remaining":"1869","due":"1795075200","asset":"DEMO_USD","eligible":true},{"id":"N77","debtor":"F5","creditor":"F14","remaining":"1964","due":"1796025600","asset":"DEMO_USD","eligible":true},{"id":"N78","debtor":"F11","creditor":"F22","remaining":"900","due":"1796112000","asset":"DEMO_USD","eligible":true},{"id":"N79","debtor":"F13","creditor":"F25","remaining":"236","due":"1797408000","asset":"DEMO_USD","eligible":true},{"id":"N80","debtor":"F19","creditor":"F10","remaining":"1900","due":"1794470400","asset":"DEMO_USD","eligible":true},{"id":"N81","debtor":"F14","creditor":"F5","remaining":"803","due":"1797408000","asset":"DEMO_USD","eligible":true},{"id":"N82","debtor":"F20","creditor":"F0","remaining":"888","due":"1796544000","asset":"DEMO_USD","eligible":true},{"id":"N83","debtor":"F10","creditor":"F18","remaining":"1353","due":"1797580800","asset":"DEMO_USD","eligible":true},{"id":"N84","debtor":"F21","creditor":"F19","remaining":"1425","due":"1798272000","asset":"DEMO_USD","eligible":true},{"id":"N85","debtor":"F8","creditor":"F2","remaining":"1802","due":"1795939200","asset":"DEMO_USD","eligible":true},{"id":"N86","debtor":"F3","creditor":"F17","remaining":"755","due":"1797753600","asset":"DEMO_USD","eligible":true},{"id":"N87","debtor":"F11","creditor":"F6","remaining":"1278","due":"1798012800","asset":"DEMO_USD","eligible":true},{"id":"N88","debtor":"F24","creditor":"F8","remaining":"596","due":"1796457600","asset":"DEMO_USD","eligible":true},{"id":"N89","debtor":"F24","creditor":"F10","remaining":"1059","due":"1796716800","asset":"DEMO_USD","eligible":true},{"id":"N90","debtor":"F4","creditor":"F3","remaining":"1244","due":"1795420800","asset":"DEMO_USD","eligible":true},{"id":"N91","debtor":"F1","creditor":"F18","remaining":"931","due":"1796716800","asset":"DEMO_USD","eligible":true},{"id":"N92","debtor":"F14","creditor":"F10","remaining":"668","due":"1795680000","asset":"DEMO_USD","eligible":true},{"id":"N93","debtor":"F11","creditor":"F9","remaining":"1308","due":"1796371200","asset":"DEMO_USD","eligible":true},{"id":"N94","debtor":"F21","creditor":"F8","remaining":"1261","due":"1795248000","asset":"DEMO_USD","eligible":true},{"id":"N95","debtor":"F3","creditor":"F6","remaining":"2044","due":"1795420800","asset":"DEMO_USD","eligible":true}],"seed":20261226,"now":"1798272000"},"native":{"hashes":{"lib.rs":"e24fffc9b994263c73c56b53098074031974cdbcee127350b6b16f31cdedbb1b","types.rs":"0af1aafedb0a82604aebb963cfe7094a822018327cd8072d2d15a1864394fcdf","events.rs":"e500b18286c852aa7a8996c41dd80e4d2a0cd86e9f9885c89a85157b3eaf74d4"},"wasmHash":"dc4bf9d78457ef09477e3975cb80cabda2ed9165d16f569588aad7c5e54ed3f1","refusal":{"mode":"native","call":"settle","ids":["a634120faa469390cffc301c9e8abfc59cdc9223eafd8e6e87c1d2874e1bc950","b9d513f0bfe24ce266f06e99ef2e58ecbe32d997d28b5d34e388e38aecd6c46c","360f78f24ac578ae46406964d7fef76dee9c4cbb324e0e3261b0db2cfdb8fb45"],"thirdStatus":"Proposed","error":"WrongStatus","code":5,"before":[1000,980,970],"after":[1000,980,970]},"synthetic":true,"network30":{"mode":"native","call":"settle","before":[1955,693,2190,1683,1787,1379,446,1858,4930,1778,1295,493,1205,2043,1806,1634,1788,1504,1889,620,1250,1212,1347,913,730,451,2037,1970,374,801,1881,981,1965,498,1751,923,1315,1971,1459,1729,1440,3878,365,1235,2191,1334,1627,1084,1422,891,604,665,1378,4715,914,3902,2063,911,1311,2616,1228,1829,670,1609,270,2164,1032,1805,728,2158,1701,1720,1161,2448,465,1176,1869,1964,900,236,1900,803,888,1353,1425,1802,755,1278,596,1059,1244,931,668,1308,1261,2044],"cuts":[1459,1032,888,668,508,795,755,347,795,449,344,216,803,258,270,249,96,224,126,248,119,73,92,44,63,26,12,12,5,28,4,3,2,57,1,11,270,230,41,12,27,7],"after":[0,435,0,0,993,0,0,0,2900,1140,668,0,0,2043,0,0,1788,0,0,484,630,0,0,277,0,321,2037,1897,0,801,1485,196,1965,87,0,655,0,1971,0,0,0,2467,365,0,0,58,804,0,1415,0,0,0,1378,4715,914,3902,2063,911,1311,2616,1228,1829,670,1609,270,2164,0,1805,0,458,152,0,241,1351,0,0,0,119,0,0,1281,0,0,485,1076,14,0,900,0,566,0,931,0,1064,786,0]}},"ledger":{"network":"testnet","contract":"CD73QSIWSHF4AVTQ3UIJYO5XCYNAAAZFPT3QC4BAQECJVXAWKTH65DUH","wasmHash":"dc4bf9d78457ef09477e3975cb80cabda2ed9165d16f569588aad7c5e54ed3f1","runs":{"cafe":{"tx":"https://stellar.expert/explorer/testnet/tx/8448a172ef246c5b60de06113aea2fc1265a0ccacc6ac32ea6dc554d448947b8","instructions":2161440,"readWriteEntries":6,"readOnlyEntries":5,"writeBytes":2292,"feeXlm":0.0014415,"ledger":6458813,"ids":{"AB":"764549b4bcf5b79c09f83713e4e494e6e69c030e54563e8887f3510e5c7063a1","BC":"db71f97ed53ae67477f1700d926fc7b4cbdc455e00c8b5e6343bee5bd496b9c1","CA":"2428e053ac5f4b2b92d801287fa00d0a6bc2b88b19f691ff795508a244036fc5"},"asset":"CAYWPZMEQALIXBWEKLNS4VGZAOTQGVAT6J4SN6EBI3KKBDMMMWULS6SK","after":["30","10","0"],"altered":"https://stellar.expert/explorer/testnet/tx/df9a94490083cabf557366e986145871728a2517eaefaa6812ea29a486cb2bf7","repeat":"https://stellar.expert/explorer/testnet/tx/12857d666484f8ee0f70a4d48fd8f3fb6abe0c0d8fa79bdecea4de99bdd01e2c","payments":["https://stellar.expert/explorer/testnet/tx/06e77be811845960343341ea2a32237ef237c16a91ce4b799e78814b98fd9d26","https://stellar.expert/explorer/testnet/tx/5b4214dbefdf08e6a22c932de8e8846bfe7e3a5cc95351143ff632b151eef464"]},"ring30":{"tx":"https://stellar.expert/explorer/testnet/tx/1cfeb5f3ea94c6d38f2a52d887dba2caad225161122a4f437aebd08f43e50e15","instructions":24658638,"readWriteEntries":60,"readOnlyEntries":32,"writeBytes":22920,"feeXlm":0.0127411,"ledger":6458812,"ids":{"R0":"2b6ac83c81a1599c97d2fe8e8fe3bda6b81afa518bb090d6b91f7460c912c429","R1":"b53823de62d46f2dc9de2b5e5cb055115d2978f7838fb8446aac2bccf34759cb","R2":"e3e23068373bc0cdfc8ee6834b7e20b081dd45063276629c786d297b75eb54b2","R3":"09ed642d0667f80067ec9dd9fc759d4fdd14f1f9051218369b9c3cb6026a1bd2","R4":"c9dfc5d30fa08f87e9cb9bb9f0762952c95642457cc122c2cf4b331a75bb3b16","R5":"3c2ce8f126ef13ee5bdcfdddc3cf034fa902c704717fa231f972b5193cab5e9a","R6":"b28e2f106f2ef17b96a816099179f6c9ab5f7b81c36e44ad266dd67b11b1a383","R7":"0c1be79f9c0d3798b650a01823dc3ee4b8aaf9d3136c8a1bb8080b3228e88ab9","R8":"a04f77d35c73b2acf79f84eec4d3a0e9486fc54311ddd4666867450f716011b6","R9":"5d56439c0003c47d557d4ddb4dc3428c7dd8cd78ea8a21fb92a932daccf07a3c","R10":"55eb5b8276de044be52177f505caeb8ee15f6761eb7932da45b0b32108ced924","R11":"5819e80d58ef7e72ab4f916f707d83b38a5561adbea2f61f88bd64987ecca1e7","R12":"35c5063f2f8e5f609d25ad939e7a20ab4963aeab5b21cf4ebc5a94c5ef31494d","R13":"2d3371a47e2f37ca9ddddc43a98fd4ef73441318f3cd03463cbc75372a496b00","R14":"ff072934676b28a4d9f3534a84a9a70183e5cf570f889d34cc83049e1bbd197c","R15":"bec7f3a3c071bf345e1d4e67ececb4bce97d78bae7864141d44e083fec78c9da","R16":"0ae4cc42b92e573454b65c519b6e7e2c59c9f4944b86452efa84477f8410d6c9","R17":"092b47ed7e41d40be944cde4afaa0df23b68ff38cc785291f3e338a6d22a4413","R18":"b83a0f128d91c643fa02639d50e077cc2fe2d145472c621dfe5604df1cbcda63","R19":"bae6db5ab4ead191fc96843202052e46a6995c56d35d3b88d3b251023fc1cdf5","R20":"d6d71ad5d97263ec8f319337feb0782ddbc2767a8316241405739cf31b0bfd7c","R21":"5822cc93ce0002e0bd78a70997ee656c342d712e575c5abc00e3a38b71bb3822","R22":"0d41ecd54fa67c36835ac075ef48509fec55b7847be079e724d7f8cc21325c23","R23":"8f8eae887db1c581b0a4b57eedaba9467ef37d1fcfaf974972d408633500755d","R24":"9cf246dc89d458c9ad266f3ab5e628a7668148beb45acb44d02c6f3d2f2703d2","R25":"f91289e4d002e3fe4e0deba90da56d38c1af4c719210018c7a9f94979b15782f","R26":"e4253452b707b197da3533a53a6232f42614161aae5e62b449e452a314524a56","R27":"99c79fbc2d6b2efbae99d21e766bf6622e9d41174c02249f9805a087b48ec26d","R28":"8a13ddd7a8d2bea3ac2b81e84182f4f24c03182fe1dcbb243fdc4bc6ccd7f812","R29":"06f56d756a4e11347fbe59f58e14b9dc1e8bb13e7608b552db8662a6f6325788"},"asset":"CAJEFOZIC5WNJNMBQFGUNAUMVY656URUPLOJ3DVEEURG7KDSKELTLODU","after":["0","10","20","30","40","50","60","70","80","90","100","110","120","130","140","150","160","170","180","190","200","210","220","230","240","250","260","270","280","290"]},"batch30":{"tx":"https://stellar.expert/explorer/testnet/tx/0827ec87faada6ab0e208f24e81be5199a5580784fa7c6671fd99b5763a8b54d","instructions":23742605,"readWriteEntries":60,"readOnlyEntries":32,"writeBytes":22920,"feeXlm":0.013183,"ledger":6458812,"ids":{"B0":"a3c745c5e345c8d286648a95adb35242d3d6d46078b6f9b3574aa9ab6ff6ed3e","B1":"800aa2640e0b1f7e8e33f5237a4509e1f865e233903e41364c45ebbf68eafcd5","B2":"892a4afdb5b40b1718e97c5d882ccd5468f80076e7377df73b9fd3b3706c2992","B3":"a72cf3bdc34a9d585fdbfb5910535fa12fee98d5877326899554b4b606047049","B4":"9a7b41654cf112706799edc568d1c5dd74d05781da082b30c0224d3032c44bea","B5":"1fbdb2d3fecf1de0cbb35d7b32f34a7a0172bd68cfe113c705dd8e0df6d4a0b6","B6":"abf6d56f6d8054098a2f18c084109078be8101cdb2f2a5582d9b35aa6fd7fa40","B7":"c61c331f1891f9e6a6931478f5ed0295bb61aa4aee1acb508ca2249a264f7007","B8":"50b0d65dca28a1c742884f83c5bf0ec60be57a215b3f4835c250e9713cfe5a34","B9":"fc4bc606dcf595a2b6d8a9200b831accf9f0565afa41fe47035274f2838f939d","B10":"c0e0d78bdf75ca5a0f9e41a1730341c71e98234009b894b02ae851ba18bb46a9","B11":"b0df7862f88f6c4e40497bd93d1b43140f12d3a58bbead6f227b8ab9283fc7da","B12":"2f46f7d8b3d033ad8be29618931723ea44a8597eedf5378e594d92293963cc5a","B13":"543c0b7cbadfa72133d6982672ded7a245348c2370024900876605b4e7c1c55e","B14":"18e86f34ad2c96b6f0dfa041adfdaab28193875d53246a4798db85f54214bda7","B15":"324d35ddccdeb573423cdf91fd9ea414bd45ee44cce9f2bdd82159aa2aa74cc2","B16":"027be9d710ac5290b9acf3f2977461d91e88dfbff66b2c170db7a56e7cc67bc5","B17":"4599dbefd639d8845d8013404cc4120d9fd4058a0cd025a9787ef0cae292f80b","B18":"d80863d9d2c4ead57b7159d7311f49eb22f06288c0638362a51f7e930cd09817","B19":"d55ec735f4a62612d76258bda70ccbbfbfcbf63f8d8fa2e3bf176d610858ba6a","B20":"b25448e68be390ae833422552f06cdb30ca606d81898c6f7fe17784682249aba","B21":"5d465b0cbb74ae49ae22613ae5897da41634ecd42fecc559cb769c9f483d4208","B22":"d215f8fe39c77432fb3002b794264a5ed84cfaed1e1dbc9bcdac2299676ddfd2","B23":"e6ce9a372a92dfc49aa787f92c4bea7c775e596aae43550744a455d1c3cc64d0","B24":"69f9d639429b5535173d3e8a6736ca1a61ec918ad5c151bed125217fb85dd511","B25":"c3e5be858d11202bc9fc30568c0c178bc7170569048fbd88db421b6bd08f9778","B26":"00299fe4f9c5e666c66d2fd2a0f7ac256460fd006b50a4ee058f55c366c1353e","B27":"e3c77525ea37aec9c7ffad81638e656cfb64b91e4e9277de2c836ea5d0ad99b8","B28":"bb857a304dc0aaa63cf4183043bb77b20c1924df2676ef0331e294fb1ec591de","B29":"4328e9dc6bfe57b38106fd277c4e9d9f54cdc7d0767496caf4a3d632422ee79e"},"asset":"CBN5GWRW6C2T7YF7JRPVPKOZY3YFRAVIUNR2CCKKCBXRM62OAE65IKR7","after":["200","100","0","220","110","0","240","120","0","260","130","0","280","140","0","300","150","0","320","160","0","340","170","0","360","180","0","380","190","0"]},"network30":{"batches":[{"ledger":6458971,"tx":"https://stellar.expert/explorer/testnet/tx/b47aad521f3da91e3c2fe9db04c5a4375eefbe0f4d63a8a53929fac50f2444b3","loops":11,"feeXlm":0.0179929,"end":11},{"ledger":6458972,"tx":"https://stellar.expert/explorer/testnet/tx/16a4054a27d15fd24d9353983d860a61405151045545ed3aca675354d6648aa2","loops":11,"feeXlm":0.0166599,"end":22},{"ledger":6458973,"tx":"https://stellar.expert/explorer/testnet/tx/e14a3d6963cd2da8af2965497dd5fd8e897a863243ef41c1fb0df875349ac07d","loops":11,"feeXlm":0.0139471,"end":33},{"ledger":6458974,"tx":"https://stellar.expert/explorer/testnet/tx/b46fe767ed3a4020ab28b73d30119e36a403505ed645316cd17e5b7564d060c7","loops":9,"feeXlm":0.010797,"end":42}],"ids":{"N0":"2d18c765488edcd9ae657705ce310ea323cac34d5415c1de47964b793cd31499","N1":"a326deda555b45e5fcbacf1667d22e342b76de96c10aa3946fd3adee3677d83b","N2":"136992e0f6bb1db0252c7bc2fc1c9e27a914a771957cfabb9ae8da0e1c510987","N3":"7a02fbf4704268626122607f9bd82779f72a3c24cba609ed299aff78a94daa9f","N4":"da0274713d357cbf2e6b785fb6f673bfbef1f3138e3e8221f449c53109fa27dd","N5":"d41edc50ee1559c47c4eafcbd6dae719b6e33cc0fda126966b8efb0bbf5bedd0","N6":"5a2fb0d5576c32ffa7000d375fba23b978205d1222d89dd096eb9efc9529696e","N7":"ec380359e96cd5c1ee108f661f24148ee3166f9bdcc6f65bb9df0b123630c3c3","N8":"46155ad0c0239f7fa69a1a22d473f609f3736900e50a1ae0fd04ea5d0f5851a0","N9":"45ec45ac4348a92820f76b1f155b040c3cdbc735b4a4a4b5f47497a1f84fee9d","N10":"e52e6551a036e6157a713a53d4cf618b98ed5cfd0a04c3805bbcc9cff5b42ba4","N11":"c9fd1ecd5c2bde816aa1d4c095b4e675b954196486fce2c03bb6b681e818100f","N12":"99350621180625d60c3c67487f149ac876805f505d1b4a89275e61e0a50ede04","N13":"b8b82a1abf3140c2e0b4878779ef42465e1a7557f17363236ee7b41dd5b69967","N14":"e2563c1c1624c9b144de69cb70d1604127cc47390e48da7e1c028237cb069527","N15":"663dfef0fcf1837930beb7029be5cf5fb673774d4a2e45ab8bf36b4e2f4a1a9b","N16":"f466cefab233fa148bc191a08c988ca3dbd1e24cb54c6a7f883fcdedd5522c65","N17":"10c32a9ca5c82daa86b6c0d263d179f63b623ba40ca8bc88fd7a5b98b22ab75f","N18":"24407f1f0153e4f69fd73c7c5e7752006a51c90d2b74745ec6fc77932ba2d57b","N19":"9441093a1d81bfe39c5b76c5e28960121d1d3975ae98da242c59ef22b4d55cbd","N20":"7d75696f17446a832d965b0986c7da78b400b5aebd75ddfe7de00578cf129d44","N21":"6a54f86ca35e648c850b0b19890b409dd7fd9e04860df1029a1a14dea88117ce","N22":"b1ab063e3e5f54e9e18469c5864d8c847e062dec96ed627cbc376e14783534d1","N23":"d14aed99fe3e8a8a8331ae4378dce1d5b6a442d83492ebe181eeab8cf4829b54","N24":"0b2f8384ca0fe1cd31df6e20f53e83467532d0d2f0c9f51eb2f8842cdee613e4","N25":"735d17a19c5fff5f5eeee8f00b7f257af94ab1c4cd15abb949f4d9b00e4fb25f","N26":"1d0b7d7c67bebf6c1b08a0fa4e53220c67db19cfbbd2afdf2633be4599923975","N27":"7621bc743874d8d313ea6451813f00048eababe8a4b70f44bae432b5ea864700","N28":"738cbbae23b74de972ce3759fd15346e457f3540ca27ae779748bb74b951965b","N29":"0531e5013f340ba10da65af09ba846e01ef520060d6f8b5ece0b22ac0f00da0c","N30":"76bfb15c309d3f683ca923bee63e13324226810b6067ce9db339a7e6e5974b85","N31":"7c3db9abf7e414b90714d874e711c1d60ed723165c8ac84501c6ad3daf3a34c8","N32":"4dd334a9e60170902ca2e0106ac3a4f46455f67ebc35b64bbe4976dd8454dbe8","N33":"64ef31c7b5be9e7f49383bafada1cd581a4c0a36ce8681684d91d567808108ce","N34":"a96f0e850a7fff9de65a2b65bb95c79fbbc92466f6d57acc003c73c59296f426","N35":"f47dc3d829c010e3fd76d6d91e38b66fdc8bc821ff7afe20ff96b7cb38548786","N36":"cabd08d360f42428891fb03aec3f7a5dcd81f5dec0707e8cea497073d7749160","N37":"3f509526a6665b58779ae57d7c69d05a7726fe27a5441e9173c58f7a08be3542","N38":"764a38cacec7747d73acc74d8f3d31476e83f82b1f649d8b8108d9925d23be53","N39":"c0a83c7822a6a2ccf9d2677c57dd5b1420143b1b4c540e74841dad7edd29b0d8","N40":"133aceaead18f54477d839c4458443ea785eeb73859591d4a0c6cee240b90a01","N41":"a41830b4d1e5381067f451e449a95d16709c7f1b9f05c04a7d5269e2d5e1dbf0","N42":"6d48f79016db2c27f0e99f25408672d56b2f2bbb550a6d4b760402fbaac299cf","N43":"337e9e9b095ffc41bbad1939a13b67d497056f41f60d9456af3bce56c6300f21","N44":"decb442dfc97093993718e1d19c533c5f9eeebe253f46d59bc32d29ad9358aae","N45":"471fa6004737beac08ed614f3c1e34b5269047fee7e2ce56fbc3583d28a389dc","N46":"f27d6041fed2115b6ba65c018667eb1fae31f8e3f2b45d29e3722646252ff4b2","N47":"6e23a8c07678a38f6e170341ebb62a139736cb1c6fc8a7d91ad3370687dcc5fc","N48":"b1021bb1828f1c7b9e67d549d2bd1db49b99b76ef57608ca4701237dd2625435","N49":"656c84ef850e94b3dd207e7e40a6b4c7929d2a2fb18f39f9b934d7a8c23e9d99","N50":"a9fcded6bda4b7b733e2a6fa8b66981a69f992b3726a5f73a1a8b4f15c6a0009","N51":"217e931fc721835be9db17c0bd7a5f6289279f4b610358e090cadbf383d7dd8f","N52":"0c5e65afd598587473fd1f0a1a512c891ec30552122a2a578f95291d0aca4940","N53":"b9c28a7c5b071ca73e26023355b367c3eb807d9c9fcdf0dc2791557150197ebc","N54":"d11ec48029713df8cfaf21b599d300348cb58dd9dcd3d638d72aa3f70b6010dd","N55":"055e3933421cb6d2efbf3c996a32ec0a23f55b7eba047bb13c71c47eed80d15d","N56":"b0dbd3da82de43e93bd82f687fd387e08b6882a05db5e68d544a0f6ce7ecdedb","N57":"1c11fee35a888dd026e99dda2b752e6ace083691c402c74f66ca4ddd5b566ec1","N58":"30c0c04293b5f4fa4d3eb73d95771b2670b38f90d6428fff771df14e7c886624","N59":"1c92020bed21d921631394e4722c1b321ba86f791395eab500e4cf5759309cba","N60":"57b7565b9b5ce008e1ead14b4604e903269d976d6b2e527e0f7441c2d191afca","N61":"bff6a66ed12f567798b1c1723280ef23ff85b2897ca82e596e5452235892b0ee","N62":"6fe44a1390835c6a6bbb51638f92086673e66bcbde2a743cf0de965c084c9172","N63":"7ca761a3425ec9335232b5f6d92a257384e924bcafdfa81de7c485d483b8679c","N64":"bd7f4340326d5f20c182afd5ad817c3ac2d21870732e066f35238162cc770cda","N65":"9df0ff7076429e44d4b8289b6c9b82c7fc24b19cfee7e08938ab826b219b2f81","N66":"78e09f617e240e42f8175d303bff3aaa915ad9ce27647d359aff46dbfc5a4779","N67":"2324bfb7dc5b9a46756afc620b55e67183bbe85a5cc936dde5a3f61c43ef9bf3","N68":"fdffda40b3019f386d32f49dd19bbf45cc9b09d62d808f1c5c66a59e3d444b36","N69":"ecf7afb64540387504046515565b5bb2391e4101a1cd7f8bddb14f5aa8c0fa62","N70":"2bbe7f15c92f10c5cce8faf21325e21b76b0a5a16404500e603c7cdc3bf84cac","N71":"78dae5befd0bcdee3432b7378bf2eabb790e64ec99542f8848441084c5a21fc2","N72":"4cb77d569eac2c1c5fd41bc5edbea02d36ae1b4b202da002fb1a58a77215d696","N73":"5ef5a17b458433138f537f49c8a494c2a9ed8dfaeab4ed0bd7f108e63eb5c02a","N74":"ee13f6c13c1a3ba2693ab6d7b068b402ea2ccad2e3da69e049c7b16288fadb29","N75":"c059ac05a5019daa73e0cc1aeb9259826ffbf6c2480451e7cbcaec6d8c425e41","N76":"640046f2aa760cb4840b716498a996e25bdec2b4d6d5761c16cc62183b180343","N77":"af5b0e3f5641306069fe09eb0d256259426815c1c6402f57bdbfe11f3ec423c3","N78":"8e2331818dda3b72239f418ef7d66be1c117937bf067a9c30ce31f73d3f5330a","N79":"d26c1f6763871450ce8fe0245cd2354026c025c2cb732e72f8a5b886ed77d2e5","N80":"63bd400c2ae94ee44573167372e65af77ea294512e0e4479df07c3d767132cf8","N81":"ffaf8ba608f7248a92d048a93fe6ac99ae2952cc4a96c5ae28284014d4184d13","N82":"e99f1c4a2f8943de43d7e45785b2f5ece7fedf23112552636049875905042c12","N83":"d7e201c712d1daadfa9d65c18f4b881401e7ddaafbc55241354c7bceeb12d72f","N84":"421c2de483f09c82515bf7ba385e99fe17fa621859806bb83d79830ac046069e","N85":"f9b90a3045467112e61ebb3dac8f3e66622fbc286cbd365f5801aceedc9b39e4","N86":"89784861ef7e734df5058d9ac0a0e64effbed1b9c84b174a01e6023d3c66b9cf","N87":"8f69169d0ffc68a8852af14f9e79449f3d47478c6833dec1fd78ea195acf78ce","N88":"fcacfc8efbaff3622f5b7e1c794b582a9c951cb1ee3e5b4b8aabfa2ad5b28bd9","N89":"1c2fd3aaa044fe7a38ff954ecc973734c86711987ff07e25d0b62948dd50a9d0","N90":"e39dbe101dc2f4c3601adbcebec42f253f250ec2a47cd218b1b08f51d7d06f49","N91":"691c73ca2934fbac286dfc09daec8d2516baee56add63ac1a2e5815a2ae0379c","N92":"defb0f6f65096a04c2a5f162997a00c0fa81dcd7bd250593e23b46ebc03a59de","N93":"0c9d57def67aa214c904ae0d141fcb26ff0635402c7f04f7204d84a433dd0d9d","N94":"29dcb11b193b3685b7c8a19946ff70b98c864e411279d3a9971330b13afe8248","N95":"732b6a9599584d8a61f60e406ee78728e127b25770a0dba87776093105aeba26"},"asset":"CDC6SGSACFFHCL7E7BTGCYB6GJKCX3FZMTKFSNGZE37EUFGQEUQNWYXK","feeXlm":0.0593969,"after":["0","435","0","0","993","0","0","0","2900","1140","668","0","0","2043","0","0","1788","0","0","484","630","0","0","277","0","321","2037","1897","0","801","1485","196","1965","87","0","655","0","1971","0","0","0","2467","365","0","0","58","804","0","1415","0","0","0","1378","4715","914","3902","2063","911","1311","2616","1228","1829","670","1609","270","2164","0","1805","0","458","152","0","241","1351","0","0","0","119","0","0","1281","0","0","485","1076","14","0","900","0","566","0","931","0","1064","786","0"]}}}};
+function drawNetwork(m,rows){
+ const pts=Array.from({length:30},(_,i)=>[52+(i%6)*104+(Math.floor(i/6)%2?16:0),35+Math.floor(i/6)*68])
+ const marks=new Set(m.before.map(e=>e.id))
+ const nodes=new Set(m.before.map(e=>e.debtor))
+ const num=id=>Number(id.slice(1))
+ const paths=[...model.before].sort((a,b)=>Number(marks.has(a.id))-Number(marks.has(b.id))).map(e=>{
+   const [x,y]=pts[num(e.debtor)],[X,Y]=pts[num(e.creditor)]
+   const len=Math.hypot(X-x,Y-y),dx=(X-x)/len,dy=(Y-y)/len
+   const hot=marks.has(e.id)
+   const start=(x+dx*21)+' '+(y+dy*21),end=(X-dx*25)+' '+(Y-dy*25)
+   const curve=' Q '+((X+x)/2-dy*18)+' '+((Y+y)/2+dx*18)+' '
+   return '<path d="M'+start+curve+end+'" fill="none" '+(hot?'stroke="'+(done?'#159574':'#3560e5')+'" stroke-width="3" marker-end="url(#'+(done?'ok':'arrow')+')"':'stroke="#b5c5df" stroke-width="1.3" opacity=".58"')+'/>'
+ }).join('')
+ $('fullRing').innerHTML=paths+pts.map(([x,y],i)=>{
+    const hot=nodes.has('F'+i)
+    const color=done?'#08785f':'#224dcf'
+    return '<g transform="translate('+x+' '+y+')"><circle r="21" fill="'+(hot?color:'white')+'" stroke="'+(hot?color:'#bbcbe0')+'" stroke-width="1.6"/><text y="6" style="fill:'+(hot?'white':'#455572')+'">F'+i+'</text></g>'
+ }).join('')
+ const route=rows.map(e=>e.debtor).concat(rows[0].debtor).join(' → ')
+ $('desc').textContent=route
+ $('explain').textContent=route+' · '+tr('Cut per invoice ','Зачёт по счёту ')+money(m.least)
+}
+function computeDemo(){
+ if(choice!==3){
+   const r=simulate(examples[choice],examples[choice].before)
+   const receipt=activeProof()
+   if(receipt&&receipt.after.join()!==r.after.map(e=>e.remaining).join())throw Error('Testnet balance mismatch')
+   if(receipt)r.after=r.after.map((e,i)=>({...e,remaining:receipt.after[i]}))
+   return r
+ }
+ const r=solveNetwork(networkData.before)
+ const evidence=native.network30
+ if(activeProof()?.after.join()!==r.after.map(e=>e.remaining).join())throw Error('Network Testnet balance mismatch')
+ if(r.cuts.join()!==evidence.cuts.join()||r.before.map(e=>e.remaining).join()!==evidence.before.join()||
+   r.after.map(e=>e.remaining).join()!==evidence.after.join())throw Error('Network result differs from local Soroban replay')
+ return r
+}
+function activeProof(){
+ return ledger.runs[['cafe','batch30','ring30','network30'][choice]]
+}
+function showSource(){
+ const run=activeProof()
+ const proof=$('proof')
+ proof.hidden=!run
+ if(run){
+   const i=run.batches?.findIndex(b=>part<b.end)
+   proof.href=run.batches?run.batches[i].tx:run.tx
+   proof.textContent=run.batches?tr('Testnet transaction ','Операция Testnet ')+(i+1)+' / '+run.batches.length+' ↗':tr('View Testnet transaction ↗','Транзакция Testnet ↗')
+ }
+ $('dataLabel').textContent=choice===3?
+   tr('Synthetic network · 96 invoices · 42 loops on Stellar Testnet','Синтетическая сеть · 96 счетов · 42 круга в Stellar Testnet'):
+   (choice?tr('Synthetic example · ','Синтетический пример · '):'')+
+   (run?tr('Testnet replay · snapshot immediately after netting','Повтор расчёта Testnet · данные сразу после зачёта'):tr('Local calculation','Локальный расчёт'))
+ $('localLabel').textContent=run?tr('Testnet replay','Повтор Testnet'):tr('Local demo','Локальное демо')
+ if(run)$('dataLabel').textContent+=' · '+tr('Fee ','Комиссия ')+run.feeXlm+' XLM'
+ if(run?.batches){
+   const links=run.batches.map((b,i)=>txAnchor(b.tx,tr('Loops ','Круги ')+(b.end-b.loops+1)+'–'+b.end))
+   $('dataLabel').insertAdjacentHTML('beforeend','<br>'+links.join(' · '))
+ }
+ if(!choice&&run?.payments?.length===2){
+   const links=run.payments.map((url,i)=>txAnchor(url,i?'$10':'$30'))
+   $('dataLabel').insertAdjacentHTML('beforeend','<br>'+tr('Later payments, separate from netting','Отдельные платежи после зачёта')+' · '+links.join(' + '))
+ }
+ $('footText').textContent=run?tr('Recorded Testnet result. Network fees excluded. No new transaction is sent.','Записанный результат Testnet без учёта сетевых комиссий. Новая транзакция не отправляется.'):t('foot')
+}
+function txAnchor(url,caption){
+ if(!/^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/[a-f0-9]{64}$/.test(url))throw Error('Unexpected explorer URL')
+ return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+caption+' ↗</a>'
+}
+function showFailures(){
+ const run=ledger.runs.cafe
+ if(!run?.altered||!run?.repeat)return refusalDemo()
+ dialog(tr('Two failed Testnet transactions','Две отклонённые транзакции Testnet'),[
+   '<strong>'+tr('1. Altered amount','1. Подмена суммы')+'</strong><br>'+tr('The café tried to accept $1,100 for a $1,000 invoice.','Кафе попыталось подтвердить $1 100 вместо $1 000.')+'<br>'+txAnchor(run.altered,'accept · TermsMismatch #4'),
+   '<strong>'+tr('2. Duplicate netting','2. Повторный зачёт')+'</strong><br>'+tr('The courier’s invoice was already closed. The same loop could not be settled twice.','Счёт доставки уже закрыт. Повторный зачёт того же круга отклонён.')+'<br>'+txAnchor(run.repeat,'settle · WrongStatus #5'),
+   tr('These are the café example’s failed transactions. Error codes come from the corresponding simulations.','Ссылки ведут на отклонённые транзакции примера с кафе. Коды ошибок взяты из соответствующих симуляций.'),
+   '<button class="linklike" id="unconfirmed">'+tr('Unconfirmed invoice · local Soroban test →','Неподтверждённый счёт · локальный тест →')+'</button>'
+ ])
+ $('unconfirmed').onclick=()=>{$('modal').close();refusalDemo()}
+}
+async function refusalDemo(){
+ const live=document.body.dataset.native==='live'
+ const button=$('alter')
+ button.disabled=true
+ try{
+  let r=native.refusal
+  if(live){
+    const res=await fetch('/refusal',{cache:'no-store'})
+    if(!res.ok)throw Error('runtime')
+    r=await res.json()
+  }
+  if(r.code!==5||r.error!=='WrongStatus'||r.thirdStatus!=='Proposed'||r.before.join()!=='1000,980,970'||r.before.join()!==r.after.join())throw Error('response')
+  const rows=[
+    tr('The café and print shop confirmed their debts. The courier has not accepted the $970 invoice.','Кафе и типография подтвердили свои долги. Служба доставки не подтвердила счёт на $970.'),
+    '<strong>settle → '+r.error+' #'+r.code+'</strong><br>'+tr('Before and after','До и после')+' · '+r.after.map(money).join(' / '),
+    live?tr('Executed now in a local Soroban host.','Выполнено сейчас в локальной среде Soroban.'):tr('Recorded local Soroban run. The third invoice stayed Proposed.','Запись локального запуска Soroban. У третьего счёта остался статус Proposed.'),
+    '<button id="nativeFile" class="linklike">'+tr('Download execution record','Скачать результат проверки')+'</button>'
+  ]
+  dialog(tr('Unconfirmed invoice rejected','Неподтверждённый счёт отклонён'),rows)
+  $('nativeFile').onclick=()=>saveFile(live?r:{refusal:r,wasmHash:native.wasmHash,hashes:native.hashes},'ibiti-refusal.json')
+ }catch{
+  dialog(tr('Result unavailable','Результат недоступен'),[tr('Could not verify the local contract response.','Не удалось подтвердить ответ локального контракта.')])
+ }finally{button.disabled=false}
+}
+
+const $=id=>document.getElementById(id)
+const labels={
+ring:['One loop','Один круг'],batch:['10 loops','10 кругов'],network:['Network','Сеть'],maximum:['Maximum circulation','Максимум зачёта'],
+guide:['How it works','Как это работает'],local:['Local demo','Локальное демо'],title:['$2,910 of debt gone. $0 moved.','Зачтено $2 910. Переведено $0.'],
+small:['3 businesses','3 компании'],big:['30 businesses','30 компаний'],map:['Invoice loop','Круг счетов'],
+gross:['Invoices before','Сумма счетов до'],left:['Still owed after','Остаток после'],moved:['Cash transferred','Переведено денег'],
+alter:['Inspect rejected invoices','Проверить отказы'],invoices:['Invoices','Счета'],positions:['Net positions','Сальдо компаний'],
+dismiss:['Got it','Понятно'],foot:['Simulated USD invoices. No Stellar transaction sent.','Учебные счета в USD. Транзакций в Stellar нет.'],
+Cafe:['Café','Кафе'],Delivery:['Courier','Доставка'],Print:['Print shop','Типография'],
+run:['Run netting','Провести зачёт'],reset:['Reset demo','Начать заново'],
+before:['Before','До'],after:['After','После'],preview:['Preview','Прогноз'],complete:['Netting complete','Зачёт выполнен'],
+unchanged:['Change','Изменение'],cut:['Netted','Зачтено'],forecast:['To net','К зачёту'],
+download:['Export JSON','Скачать JSON'],start:['Who owes whom','Кто кому должен'],
+firm:['Business','Компания'],prev:['Previous loop','Предыдущий круг'],next:['Next loop','Следующий круг'],
+close:['Close','Закрыть'],loop:['Loop','Круг']
+}
+const icons={
+nodes:'<circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10 7L6 15M14 7l4 8M8 18h8"/>',
+globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 1.7M12 16.8v.1"/>',
+shield:'<path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM9 12l2 2 4-5"/>',
+download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+run:'<path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6m6 5a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/>',
+reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>'
+}
+function icon(name){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}
+document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
+let ru=location.hash==='#ru',choice=0,done=false,tab=0,part=0,model
+const tr=(a,b)=>ru?b:a
+const t=k=>labels[k]?tr(...labels[k]):k
+const money=n=>(BigInt(n)<0n?'−':'')+'$'+(BigInt(n)<0n?-BigInt(n):BigInt(n)).toLocaleString(ru?'ru-RU':'en-US')
+function pressed(id,yes){$(id).setAttribute('aria-pressed',String(yes))}
+function graph(){
+  const m=model.parts[part],rows=done?m.after:m.before
+  $('stage').textContent=t(done?'complete':'before')
+  $('stepper').hidden=choice!==1&&choice!==3
+  $('shape').hidden=!choice
+  pressed('ring',choice===2);pressed('batch',choice===1);pressed('network',choice===3)
+  $('part').textContent=t('loop')+' '+(part+1)+' / '+model.parts.length
+  $('back').setAttribute('aria-label',t('prev'))
+  $('next').setAttribute('aria-label',t('next'))
+  $('desc').textContent=rows.map(r=>t(r.debtor)+' → '+t(r.creditor)+' '+money(r.remaining)).join(', ')
+  $('triangle').style.display=choice>=2?'none':''
+  $('fullRing').innerHTML=''
+  if(choice===3)return drawNetwork(m,rows)
+  if(choice===2){
+    const color=done?'#159574':'#3560e5'
+    $('fullRing').innerHTML='<path id="route" d="M320 30H484A111 111 0 0 1 595 141V201A111 111 0 0 1 484 312H156A111 111 0 0 1 45 201V141A111 111 0 0 1 156 30Z" fill="#f7faff" stroke="'+color+'" stroke-width="2"/>'
+    const route=$('route'), interval=route.getTotalLength()/rows.length
+    const nodes=rows.map((r,i)=>{
+      const {x,y}=route.getPointAtLength(i*interval)
+      const p=route.getPointAtLength((i+.5)*interval)
+      const angle=Math.atan2(p.y-y,p.x-x)*180/Math.PI
+      return '<path transform="translate('+p.x+' '+p.y+') rotate('+angle+')" d="M-3 -5L3 0L-3 5" fill="none" stroke="'+color+'" stroke-width="2.5"/><g transform="translate('+x+' '+y+')"><title>'+t(r.debtor)+' → '+t(r.creditor)+' '+money(r.remaining)+'</title><circle r="20" fill="white" stroke="'+color+'" stroke-width="1.7"/><text y="6">'+r.debtor+'</text></g>'
+    }).join('')
+    $('fullRing').insertAdjacentHTML('beforeend',nodes+'<text class="ringLabel" x="320" y="126">'+t(done?'left':'gross')+'</text><text class="ringTotal" x="320" y="177">'+money(done?model.left:model.total)+'</text><text class="ringLabel" x="320" y="220">F0 → F1 → … → F29 → F0</text>')
+    $('explain').textContent=done?tr('Each invoice fell by $1,000. F0 now owes F1 nothing.','Каждый счёт уменьшился на $1 000. F0 больше не должна F1.'):tr('The smallest invoice is $1,000. It sets the reduction for all 30 invoices.','Самый маленький счёт — $1 000. На эту сумму можно уменьшить все 30 счетов.')
+    return
+  }
+  $('illustrations').innerHTML=rows.map((r,i)=>{
+    const x=[320,530,110][i], y=i===0?0:189
+    const pic=choice?'<circle cx="0" cy="50" r="42" fill="#ecf1ff" stroke="#bcccf1" stroke-width="2"/><text x="0" y="58">'+r.debtor+'</text>':'<use href="#'+['cafe','print','van'][i]+'" width="140" height="100" x="-70"/><text y="120">'+t(r.debtor)+'</text>'
+    return '<g transform="translate('+x+' '+y+')">'+pic+'</g>'
+  }).join('')
+  $('values').innerHTML=rows.map((r,i)=>{
+    const closed=r.remaining==='0'
+    $('line'+i).classList.toggle('closed',closed)
+    return '<g class="'+(closed?'settled':'')+'" transform="translate('+[495,320,145][i]+' '+[111,251,111][i]+')"><rect x="-48" y="-20" width="96" height="40" rx="13"/><text y="7">'+(closed?'✓ ':'')+money(r.remaining)+'</text></g>'
+  }).join('')
+  const cut='<strong>'+money(m.least)+'</strong>'
+  $('explain').innerHTML=done?tr('Each invoice fell by '+cut+'. All three net positions stayed the same.','Каждый счёт уменьшился на '+cut+'. Сальдо компаний сохранилось.'):tr('The smallest invoice is '+cut+'. We can subtract that much from all three.','Меньший из трёх счетов — '+cut+'. На эту сумму можно уменьшить каждый счёт.')
+}
+function table(){
+  pressed('invoices',tab===0);pressed('positions',tab===1)
+  const heads=tab?['firm','before',done?'after':'preview','unchanged']:['start','before',done?'cut':'forecast',done?'after':'preview']
+  $('head').innerHTML='<tr>'+heads.map(h=>'<th scope="col">'+t(h)+'</th>').join('')+'</tr>'
+  const entries=tab?[...model.initial.keys()].map(debtor=>({debtor})):model.before
+  $('body').innerHTML=entries.map((r,i)=>{
+    const a=tab?0n:BigInt(r.remaining),b=tab?0n:BigInt(model.after[i].remaining)
+    const x=model.initial.get(r.debtor),y=model.final.get(r.debtor)
+    const signed=v=>(v>0n?'+':'')+money(v)
+    const cells=tab?[t(r.debtor),signed(x),signed(y),money(y-x)]:[t(r.debtor)+'<span>→</span>'+t(r.creditor),money(a),money(a-b),money(b)]
+    return '<tr>'+cells.map((v,j)=>'<td class="'+(j===(tab?3:2)?'cut':'')+'">'+v+'</td>').join('')+'</tr>'
+  }).join('')
+}
+function render(){
+  document.documentElement.lang=ru?'ru':'en'
+  document.body.classList.toggle('done',done)
+  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
+  $('langname').textContent=tr('RU','EN')
+  $('locale').setAttribute('aria-label',tr('Переключить на русский','Switch to English'))
+  $('how').setAttribute('aria-label',t('guide'))
+  $('close').setAttribute('aria-label',t('close'))
+  $('exportText').textContent=t('download')
+  $('export').setAttribute('aria-label',t('download'))
+  $('export').title=t('download')
+  pressed('small',!choice);pressed('big',!!choice)
+  $('subtitle').textContent=choice?tr('10 independent loops of three firms each. The totals cover all 30 invoices.','10 независимых кругов по три компании. Итоги по всем 30 счетам.'):tr('The café owes the print shop. The print shop owes the courier. The courier owes the café.','Кафе должно типографии, типография — службе доставки, а та — кафе.')
+  if(choice===2)$('subtitle').textContent=tr('30 companies form one loop. Each owes the next, and the last owes the first.','30 компаний в одном круге. Каждая должна следующей, последняя — первой.')
+  if(choice)document.querySelector('h1').textContent=tr('30 businesses · Synthetic data','30 компаний · Синтетические данные')
+  if(choice===3)$('subtitle').textContent=tr('96 invoices. Browse the overlapping loops that the solver found.','96 счетов. Листайте найденные алгоритмом пересекающиеся круги.')
+  $('ceiling').hidden=choice!==3
+  if(choice===3)$('upper').textContent=money(model.upper)
+  graph()
+  showSource()
+  $('actionTitle').textContent=done?tr('Debt cleared','Зачтено обязательств'):tr('Debt you can clear','Можно зачесть')
+  $('amount').textContent=money(model.netted)
+  const ratio=Number((model.netted*10000n+model.total/2n)/model.total)/100
+  $('ratio').textContent=ratio.toLocaleString(ru?'ru-RU':'en-US')+'%'
+  $('qualifier').textContent=tr('of the original balance','исходной суммы счетов')
+  $('bar').firstElementChild.style.width=ratio+'%'
+  $('total').textContent=money(model.total)
+  $('left').textContent=money(model.left)
+  $('run').innerHTML=icon(done?'reset':'run')+(done?t('reset'):activeProof()?tr('Replay netting','Показать зачёт'):t('run'))
+  $('result').textContent=(done?t('complete'):t('preview'))+'. '+$('actionTitle').textContent+' '+money(model.netted)+'. '+t('left')+' '+money(model.left)
+  table()
+  if(window.liveReady)renderLive()
+}
+function choose(index){
+  if(window.liveReady&&live.state!=='running')Object.assign(live,{state:'idle',steps:{},error:''})
+  choice=index;part=0;done=false;tab=0
+  model=computeDemo()
+  render()
+}
+function dialog(title,paragraphs){
+  $('modalTitle').textContent=title
+  $('copy').innerHTML=paragraphs.map(p=>'<p>'+p+'</p>').join('')
+  $('modal').showModal()
+}
+$('how').onclick=()=>dialog(t('guide'),[
+  tr('<strong>1. Follow the arrows.</strong> Each points from the business that owes money to the business waiting to be paid.','<strong>1. Проследите за стрелками.</strong> Каждая ведёт от должника к тому, кто ждёт оплаты.'),
+  tr('<strong>2. Find the smallest invoice.</strong> In each loop every business owes and is owed at least this much. Subtract that amount from every invoice in the loop.','<strong>2. Найдите наименьший счёт.</strong> В каждом круге все компании должны и ожидают получить как минимум эту сумму. Вычтите её из каждого счёта круга.'),
+  tr('<strong>3. Check net positions.</strong> Receivables and payables fall equally. Their difference stays unchanged. Remaining invoices are still due.','<strong>3. Сравните сальдо.</strong> Дебиторская и кредиторская задолженности уменьшатся поровну. Их разность сохранится. Остатки всё ещё нужно оплатить.'),
+  tr('<strong>4. Time counts too.</strong> If a firm is owed $10,000 today and owes $10,000 in half a year, the contract refuses to cancel the two, unless that firm allowed it.','<strong>4. Сроки тоже важны.</strong> Если фирме должны $10 000 сегодня, а она должна $10 000 через полгода, контракт откажется зачесть эти долги, пока фирма сама это не разрешит.'),
+  tr('Replays use recorded Testnet balances. The browser finds 42 loops and checks the result against four recorded Testnet transactions. Each invoice is due, accepted and authorized for netting.','Повтор показывает записанные остатки Testnet. Браузер находит 42 круга и сверяет итог с результатами четырёх операций Testnet. Все счета подтверждены, сроки наступили, разрешения на зачёт действуют.'),
+  tr('The maximum is a mathematical upper bound. Each actual step must reduce every invoice in its loop by the smallest open amount.','Максимум — математическая верхняя граница. В каждом круге контракт вычитает из всех счетов наименьший остаток.')
+])
+$('alter').onclick=showFailures
+$('run').onclick=()=>{
+  if(done)return choose(choice)
+  model=computeDemo()
+  done=true;render();animateCut()
+}
+$('export').onclick=()=>{
+  const run=activeProof()
+  const data={...snapshot(model),synthetic:true,mode:(run?'testnet-replay':'local')+(done?'-result':'-preview'),loops:model.loops||examples[choice]?.loops||[model.before.map(r=>r.id)]}
+  if(!choice&&done&&live.steps.netted){
+    data.mode='testnet-live-result'
+    data.testnet={contract:ledger.contract,tx:live.steps.netted.tx,opened:live.steps.opened.tx,repeat:live.steps.refused?.tx,after:live.steps.netted.open}
+  }else if(run)data.testnet={contract:ledger.contract,...run}
+  if(choice===3)Object.assign(data,{seed:networkData.seed,now:networkData.now,certificate:model.certificate,maximumCirculation:String(model.upper),cuts:model.cuts})
+  saveFile(data,'ibiti-loop-'+['cafe','batch30','ring30','network30'][choice]+'-'+data.mode+'.json')
+}
+function saveFile(data,filename){
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  link.download=filename
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+$('locale').onclick=()=>{ru=!ru;render()}
+$('small').onclick=()=>{if(choice)choose(0)}
+$('big').onclick=()=>{if(!choice)choose(3)}
+$('network').onclick=()=>{if(choice!==3)choose(3)}
+$('ring').onclick=()=>{if(choice!==2)choose(2)}
+$('batch').onclick=()=>{if(choice!==1)choose(1)}
+$('back').onclick=()=>{part=(part+model.parts.length-1)%model.parts.length;graph();showSource()}
+$('next').onclick=()=>{part=(part+1)%model.parts.length;graph();showSource()}
+$('invoices').onclick=()=>{tab=0;table()}
+$('positions').onclick=()=>{tab=1;table()}
+$('close').onclick=$('dismiss').onclick=()=>$('modal').close()
+choose(0)
+
+function animateCut(){
+ if(choice||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ for(const el of document.querySelectorAll('#values g')){
+   const cut=document.createElementNS('http://www.w3.org/2000/svg','text')
+   cut.setAttribute('y','-24')
+   cut.setAttribute('class','cutDelta')
+   cut.textContent='−'+money(model.parts[0].least)
+   el.append(cut)
+   cut.addEventListener('animationend',()=>cut.remove(),{once:true})
+ }
+}
+
+// "Run it live": the visitor's own round on Stellar Testnet. The network code
+// is in live.js and is loaded only when the button is pressed.
+const liveSteps=['accounts','opened','netted','refused']
+const live={state:'idle',steps:{},error:''}
+const liveText={
+ accounts:()=>[tr('Create four throwaway accounts','Создаём 4 одноразовых аккаунта'),tr('Free test coins. No wallet, nothing to install.','Бесплатные тестовые монеты. Без кошелька и установки.')],
+ opened:()=>[tr('Three firms sign once each','Каждая из трёх фирм подписывает один раз'),tr('Invoices of $1,000, $980 and $970 are confirmed by both sides.','Счета на $1 000, $980 и $970 подтверждены обеими сторонами.')],
+ netted:()=>[tr('A stranger closes the loop','Круг закрывает посторонний'),live.steps.netted?tr('The ledger now shows ','В блокчейне теперь ')+live.steps.netted.open.map(money).join(' / ')+tr('. No money moved, and no firm had to sign again.','. Деньги не двигались, и ни одна фирма не подписывала снова.'):tr('The firms gave permission once. Nobody has to sign again.','Фирмы разрешили зачёт один раз. Подписывать снова не нужно.')],
+ refused:()=>[tr('Send the same loop again','Отправляем тот же круг ещё раз'),live.steps.refused?tr('Refused by the contract, error ','Контракт отказал, ошибка ')+live.steps.refused.code+tr('. Nothing can be netted twice.','. Дважды зачесть нельзя.'):tr('The contract has to refuse it.','Контракт обязан отказать.')]
+}
+function renderLive(){
+ const shown=choice===0
+ document.body.classList.toggle('running',shown&&live.state==='running')
+ $('run').disabled=shown&&live.state==='running'
+ for(const k of ['big','small'])$(k).disabled=live.state==='running'
+ if(shown&&live.state==='running'){
+   $('localLabel').textContent=tr('Live on Testnet','Вживую в Testnet')
+   $('proof').hidden=!live.steps.netted
+   $('dataLabel').textContent=tr('Waiting for Stellar Testnet','Ожидаем ответ Stellar Testnet')
+   $('footText').textContent=tr('A new round uses disposable Testnet accounts.','Для этого запуска используются одноразовые аккаунты Testnet.')
+ }
+ $('live').hidden=!shown
+ $('run').className=shown?'ghost':'primary'
+ $('live').disabled=live.state==='running'
+ $('live').innerHTML=icon('run')+(live.state==='running'?tr('Running on Stellar…','Идёт в сети Stellar…'):live.state==='idle'?tr('Run it live on Stellar','Провести вживую в Stellar'):tr('Run a new live round','Провести ещё раз'))
+ $('livePanel').hidden=!shown||live.state==='idle'
+ if($('livePanel').hidden)return
+ const waiting=liveSteps.find(s=>!live.steps[s])
+ $('liveTitle').textContent=tr('Your own round on Stellar Testnet','Ваш собственный зачёт в Stellar Testnet')
+ $('liveTime').textContent=live.state==='done'?live.steps.refused.seconds.toFixed(0)+tr(' seconds',' с'):live.state==='running'?tr('about 20 seconds','около 20 секунд'):''
+ $('liveSteps').innerHTML=liveSteps.map(s=>{
+  const data=live.steps[s],[title,detail]=liveText[s]()
+  const state=data?'ready':s===waiting&&live.state==='running'?'busy':'wait'
+  return '<li class="'+state+'"><b aria-hidden="true">'+(data?'✓':'')+'</b><div><strong>'+title+'</strong><p>'+detail+'</p></div>'+(data?.tx?txAnchor(data.tx,tr('Transaction','Операция')):'<span></span>')+'</li>'
+ }).join('')
+ $('liveError').hidden=live.state!=='failed'
+ $('liveError').textContent=tr('The live round did not finish. Try again, or open the recorded transactions: they are real as well. ','Живой зачёт не завершился. Попробуйте ещё раз или откройте записанные операции: они тоже настоящие. ')+live.error
+ if(done&&live.steps.netted){
+  $('proof').href=live.steps.netted.tx
+  $('proof').textContent=tr('View your transaction ↗','Ваша операция ↗')
+  $('localLabel').textContent=tr('Live on Testnet','Вживую в Testnet')
+  $('dataLabel').textContent=tr('Your live round · balances read from the ledger after netting','Ваш живой зачёт · остатки прочитаны из блокчейна после зачёта')
+  $('footText').textContent=tr('Demo dollars on Stellar Testnet. Network fees were paid by a throwaway account.','Учебные доллары в Stellar Testnet. Комиссии оплатил одноразовый аккаунт.')
+ }
+}
+function loadLive(){
+ if(window.IBITILive)return Promise.resolve()
+ return new Promise((ready,fail)=>{
+  const script=document.createElement('script')
+  script.src='live.js'
+  script.onload=ready
+  script.onerror=()=>{script.remove();fail(Error('live.js'))}
+  document.head.append(script)
+ })
+}
+$('live').onclick=async()=>{
+ if(live.state==='running')return
+ Object.assign(live,{state:'running',steps:{},error:''})
+ choose(0)
+ $('livePanel').scrollIntoView({block:'nearest',behavior:'smooth'})
+ try{
+  await loadLive()
+  await IBITILive.run((name,data)=>{
+   if(name==='refused'&&data.code!==5)throw Error('Unexpected rejection code')
+   live.steps[name]=data
+   if(name==='netted'&&choice===0){
+    if(data.open.join()!==model.after.map(r=>r.remaining).join())throw Error('Unexpected balances '+data.open)
+    done=true
+   }
+   render()
+   if(name==='netted')animateCut()
+  })
+  live.state='done'
+ }catch(e){
+  live.state='failed'
+  live.error=String(e?.message??e).slice(0,160)
+ }
+ render()
+}
+// ui.js has drawn the page once before this file ran.
+window.liveReady=true
+renderLive()
+</script>
+</body></html>

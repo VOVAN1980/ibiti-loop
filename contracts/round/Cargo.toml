@@ -1,0 +1,17 @@
+[package]
+name = "ibiti-round"
+description = "Lets a group of firms register their invoices in IBITI Loop with one signature each"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ibiti-loop = { path = "../loop" }

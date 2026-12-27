@@ -1,0 +1,69 @@
+{
+  "before": [
+    {
+      "id": "AB",
+      "debtor": "Cafe",
+      "creditor": "Print",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "1000"
+    },
+    {
+      "id": "BC",
+      "debtor": "Print",
+      "creditor": "Delivery",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "980"
+    },
+    {
+      "id": "CA",
+      "debtor": "Delivery",
+      "creditor": "Cafe",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "970"
+    }
+  ],
+  "plan": [
+    {
+      "id": "AB",
+      "reduceBy": "970"
+    },
+    {
+      "id": "BC",
+      "reduceBy": "970"
+    },
+    {
+      "id": "CA",
+      "reduceBy": "970"
+    }
+  ],
+  "after": [
+    {
+      "id": "AB",
+      "debtor": "Cafe",
+      "creditor": "Print",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "30"
+    },
+    {
+      "id": "BC",
+      "debtor": "Print",
+      "creditor": "Delivery",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "10"
+    },
+    {
+      "id": "CA",
+      "debtor": "Delivery",
+      "creditor": "Cafe",
+      "asset": "DEMO_USD",
+      "eligible": true,
+      "remaining": "0"
+    }
+  ],
+  "principalTransfers": []
+}
