@@ -280,8 +280,13 @@ const map = entries => xdr.ScVal.scvMap(entries.map(([key, val]) => new xdr.ScMa
  * With a `wallet` the visitor is Anna: { publicKey(), approve(xdr) }. She signs
  * three transactions: to hold the demo dollar, to confirm the bills, to pay.
  * The page plays everybody else.
+ *
+ * With a `phone` Anna's key stays in the page, but it signs only after a tap:
+ * `phone.confirm('bills')`, `phone.confirm('clear')` and `phone.confirm('pay')`.
+ * Anybody may clear a circle, so this time Anna sends that transaction.
+ * `phone.balance(cents)` gets her money as the ledger has it.
  */
-export async function liveRound(deployment, onStep = () => {}, wallet = null) {
+export async function liveRound(deployment, onStep = () => {}, wallet = null, phone = null) {
   const started = Date.now()
   const net = new Testnet(deployment)
   const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
@@ -303,18 +308,28 @@ export async function liveRound(deployment, onStep = () => {}, wallet = null) {
   // owner of a wallet gets them only after confirming the bills.
   const prepare = () => net.issue(issuer, dollar.asset, firms, [30]).then(() => null, error => error)
   let cash = wallet ? null : prepare()
+  const look = async () => {
+    const { balance } = await patient(() => net.server.getTrustline(firms[0].publicKey(), dollar.asset))
+    phone.balance(Number(BigInt(balance) * 100n / UNIT))
+  }
+  // A failure here comes back when the cash is needed.
+  if (phone) cash = cash.then(async failure => failure ?? look().then(() => null, error => error))
 
   const amounts = [1000n, 980n, 970n]
   const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
+  await phone?.confirm('bills')
   const { hash, ids } = await net.open(wallet ?? payer, hers ?? account, firms,
-    amounts.map((amount, i) => ({ debtor: i, creditor: (i + 1) % 3, amount: amount * UNIT, due })), dollar.id, wallet ? 3600 : undefined)
+    amounts.map((amount, i) => ({ debtor: i, creditor: (i + 1) % 3, amount: amount * UNIT, due })), dollar.id, wallet || phone ? 3600 : undefined)
   cash ??= prepare()
   step('opened', { tx: net.link(hash), ids, open: amounts.map(Number) })
 
   // Both are prepared while the loop is still valid. The second one is what a
   // cheat, or a double click, would send.
-  const [first, second] = await Promise.all([1, 2].map(() => net.prepare(account, net.settle(ids))))
-  const netted = await net.must(payer, first)
+  const first = phone ? null : await net.prepare(account, net.settle(ids)), second = await net.prepare(account, net.settle(ids))
+  await phone?.confirm('clear')
+  const netted = phone ?
+    await net.must(firms[0], await net.prepare(await patient(() => net.server.getAccount(firms[0].publicKey())), net.settle(ids))) :
+    await net.must(payer, first)
   step('netted', {
     tx: net.link(netted.hash), cut: Number(netted.value / UNIT), open: whole(await net.openAmounts(account, ids)),
   })
@@ -322,7 +337,9 @@ export async function liveRound(deployment, onStep = () => {}, wallet = null) {
   // $30 of cash closes the last $40 of debt: it is used twice.
   const failure = await cash
   if (failure) throw failure
+  await phone?.confirm('pay')
   const paid = await net.pay(firms[0], ids[0], 30n * UNIT)
+  if (phone) await look()
   step('paid', { tx: net.link(paid.hash) })
   const even = await net.pay(firms[1], ids[1], 10n * UNIT)
   const open = whole(await net.openAmounts(account, ids))

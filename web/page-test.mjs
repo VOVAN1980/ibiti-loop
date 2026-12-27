@@ -16,7 +16,7 @@ function open(language='#en',search=''){
     matchMedia:()=>({matches:true}),IntersectionObserver:class{observe(){}},
     document:{documentElement:{},head:{append(){}},getElementById:$,createElementNS:element,querySelector:element,querySelectorAll:()=>[]}}
   world.window=world
-  vm.runInNewContext(script+';Object.assign(window,{own,run,when})',world)
+  vm.runInNewContext(script+';Object.assign(window,{own,run,when,me})',world)
   const type=(row,key,value)=>$('ownRows').oninput({target:{closest:()=>({dataset:{row}}),dataset:{k:key},value}})
   const paste=(row,text)=>$('ownRows').onpaste({target:{closest:()=>({dataset:{row}})},clipboardData:{getData:()=>text},preventDefault(){}})
   return Object.assign(world,{type,paste})
@@ -47,39 +47,63 @@ test('seven people, a long table, a table that cannot be read',()=>{
   assert.match(p.$('ownNote').innerHTML,/exactly three columns/)
   assert.equal(p.own.rows.length,8)
 })
-test('a wallet: every question is shown, and every reason to stop has its words',async()=>{
-  assert.equal(open().$('wallet').hidden,true)
-  const p=open('#en','?wallet'),tx='https://stellar.expert/explorer/testnet/tx/'+'b'.repeat(64)
-  assert.equal(p.$('wallet').hidden,false)
+test('an own wallet: every question is shown, and every reason to stop has its words',async()=>{
+  const p=open('#en','?wallet'),tx='https://stellar.expert/explorer/testnet/tx/'+'b'.repeat(64),screen=()=>p.$('phone').innerHTML
+  const account='https://stellar.expert/explorer/testnet/account/G'+'A'.repeat(55),settle=()=>new Promise(r=>setTimeout(r,8))
+  assert.match(p.$('wallet').textContent,/Connect your own/)
   p.$('wallet').onclick()
   assert.equal(p.$('walletInfo').hidden,false)
   const seen=[]
   p.IBITILive={anna:async(step,ask)=>{
-    for(const n of [1,2,3,4]){ask(n);seen.push(p.$('ask').innerHTML);ask(0);assert.equal(p.$('ask').hidden,true)}
-    step('accounts',{seconds:1});step('opened',{tx,open:[1000,980,970],seconds:2});step('netted',{tx,open:[30,10,0],seconds:3});step('paid',{tx,seconds:4});step('even',{tx,open:[0,0,0],seconds:5});step('refused',{tx,code:5,seconds:6})
+    for(const n of [1,2,3,4]){ask(n);seen.push(screen());ask(0)}
+    step('accounts',{account,seconds:1});step('opened',{tx,open:[1000,980,970],seconds:2});step('netted',{tx,open:[30,10,0],seconds:3});step('paid',{tx,seconds:4});step('even',{tx,open:[0,0,0],seconds:5});step('refused',{tx,code:5,seconds:6})
   }}
-  await p.$('connect').onclick()
-  assert.equal(p.run.state,'done')
-  assert.match(seen.join(),/your address.*1 of 3.*2 of 3.*3 of 3/)
-  assert.match(p.$('people').innerHTML,/Anna = you/)
+  p.$('connect').onclick();await settle()
+  assert.equal(p.me.state,'done')
+  assert.match(seen.join(),/your address.*1 of 3.*2 of 3.*3 of 3/s)
   for(const [reason,words] of Object.entries({missing:/cannot find/,declined:/You said no/,network:/not on the test network/,account:/Another account/,other:/did not use it/,failed:/did not work as expected/,poor:/too little/,fee:/high fee/,signers:/more than one signature/,busy:/something else/,late:/half an hour/})){
     p.IBITILive.anna=async()=>{throw Object.assign(Error('x'),{wallet:reason})}
-    await p.$('connect').onclick()
-    assert.match(p.$('problem').textContent,words)
+    p.$('connect').onclick();await settle()
+    assert.match(screen(),words)
   }
   // "Stop" while the wallet is silent: the page is free again, and a late answer changes nothing.
   let late
-  p.IBITILive.anna=async(step,ask)=>{ask(2);await new Promise(r=>late=r);ask(0);step('accounts',{seconds:9})}
-  const silent=p.$('connect').onclick()
-  await new Promise(r=>setTimeout(r,5))
-  assert.equal(p.$('stop').hidden,false)
-  p.$('stop').onclick()
-  late();await silent
-  assert.match(p.$('problem').textContent,/Stopped/)
-  assert.deepEqual([p.run.state,p.$('live').disabled,Object.keys(p.run.steps).length],['failed',false,0])
-  p.IBITILive.run=async()=>{throw Error('down')}
-  await p.$('live').onclick()
-  assert.match(p.$('problem').textContent,/did not answer/)
+  p.IBITILive.anna=async(step,ask)=>{ask(2);await new Promise(r=>late=r);ask(0);step('accounts',{account,seconds:9})}
+  p.$('connect').onclick();await settle()
+  p.$('phone').onclick({target:{closest:()=>({dataset:{tap:'stop'}})}})
+  late();await settle()
+  assert.match(screen(),/Stopped/)
+  assert.deepEqual([p.me.state,Object.keys(p.me.steps).length],['failed',0])
+})
+test('Anna’s phone: nothing goes on before a tap, and “No” stops it',async()=>{
+  assert.equal(open().$('try').hidden,true)
+  const p=open('#en','?phone'),tx='https://stellar.expert/explorer/testnet/tx/'+'c'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,8))
+  const press=tap=>p.$('phone').onclick({target:{closest:()=>({dataset:{tap}})}}),screen=()=>p.$('phone').innerHTML
+  const signed=[]
+  p.IBITILive={tap:async(step,phone)=>{
+    step('accounts',{account:'https://stellar.expert/explorer/testnet/account/G'+'A'.repeat(55),seconds:1})
+    phone.balance(3000)
+    await phone.confirm('bills');signed.push('bills');step('opened',{tx,open:[1000,980,970],seconds:2})
+    await phone.confirm('clear');signed.push('clear');step('netted',{tx,open:[30,10,0],seconds:3})
+    await phone.confirm('pay');signed.push('pay');step('paid',{tx,seconds:4});phone.balance(0);step('even',{tx,open:[0,0,0],seconds:5});step('refused',{tx,code:5,seconds:6})
+  }}
+  assert.match(screen(),/You are Anna.*Start/s)
+  press('start');await wait()
+  assert.match(screen(),/1 \/ 3.*Confirm your bills/s)
+  assert.deepEqual(signed,[])
+  press('yes');await wait()
+  assert.deepEqual(signed,['bills'])
+  assert.match(screen(),/2 \/ 3.*Clear the circle/s)
+  press('yes');await wait()
+  assert.deepEqual(signed,['bills','clear'])
+  assert.match(p.$('t_people').innerHTML,/Anna = you/)
+  press('yes');await wait()
+  assert.match(screen(),/Everybody is even/)
+  assert.match(p.$('t_big').textContent,/\$0/)
+  assert.equal(p.run.state,'idle') // the story above is another round
+  press('start');await wait();press('no');await wait()
+  assert.match(screen(),/You tapped/)
+  assert.equal(signed.length,3)
 })
 test('a name is only text',()=>{
   const p=open()
