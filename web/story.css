@@ -120,7 +120,7 @@ fieldset:disabled{opacity:.75}
 #chain .does text{font-size:21px;font-weight:750;fill:var(--green)}
 #chain .noteSum,#flying .noteSum{font-size:22px;font-weight:800;fill:#fff}
 .go20{opacity:0}
-#flying .minus{font-size:30px;font-weight:850;fill:#d13b2d;stroke:#fff;stroke-width:7px;paint-order:stroke}
+.scene .minus{font-family:'Segoe UI',system-ui,Arial,sans-serif;text-anchor:middle;font-size:30px;font-weight:850;fill:#d13b2d;stroke:#fff;stroke-width:7px;paint-order:stroke}
 .even{margin-top:20px;text-align:center;font-size:21px;font-weight:750;color:var(--green)}
 .cards{display:grid;gap:16px;margin-top:18px}
 .cards.four{grid-template-columns:repeat(4,1fr)}.cards.three{grid-template-columns:repeat(3,1fr)}
