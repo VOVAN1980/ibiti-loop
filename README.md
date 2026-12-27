@@ -44,11 +44,11 @@ Two more things to try on the same page:
   the example $1,260 of debt becomes $0, in about 20 seconds. The mechanic owes $500
   and is owed $380, so he adds the missing $120 from his own pocket. Nobody else pays.
   This runs with test money: no real money moves and no real debt is paid.
-- **Sly John: “Let's cross both out!”** Today John has to give Jessica $500, and she
-  needs them today for her rent. In summer she has to give him $500. If both bills
-  are crossed out now, John keeps his money and she cannot pay the rent. The contract
+- **Sly John: “I don't pay you, you don't pay me!”** Today John has to give Jessica $500, and she
+  needs them today for her rent. In summer she has to give him $500. If both debts
+  are cancelled now, John keeps his money and she cannot pay the rent. The contract
   **refuses**. Later another customer pays Jessica, she signs that she agrees, John
-  tries again: now it works.
+  asks again: now it works.
 
 The same page on your computer: `node scripts/serve.mjs`. It needs only Node.js.
 
