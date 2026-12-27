@@ -69,7 +69,11 @@ export function check({before, after, plan, principalTransfers}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const path = process.argv[2] ?? new URL('cafe.json', import.meta.url);
-    console.log(JSON.stringify(check(JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''))),null,2));
+    const snapshot = JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''));
+    const r = check(snapshot), firms = new Set(snapshot.before.flatMap(row => [row.debtor, row.creditor]));
+    console.log(JSON.stringify(r,null,2));
+    console.log(`OK. ${r.invoicesReduced} of ${snapshot.before.length} bills got smaller, ${r.participants} of ${firms.size} firms took part. ` +
+      `$${r.before} became $${r.after}. The balance of every firm is the same as before.`);
   } catch (e) {
     console.error('REJECT:',e.message);
     process.exitCode = 1;

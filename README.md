@@ -26,7 +26,7 @@ transactions on its network.
 
 **Open [vovan1980.github.io/ibiti-loop](https://vovan1980.github.io/ibiti-loop/)
 and press "Run it live on Stellar".** No wallet, nothing to install. In about 30
-seconds you see the story happen on Stellar Testnet, with a receipt for every step:
+seconds you see the story happen on Stellar Testnet, with a receipt for every payment and every refusal:
 
 1. Anna, Jessica and John get new test accounts.
 2. They put in their three bills. Each signs once.
@@ -50,8 +50,8 @@ on Testnet:
 | My money today against a debt due in half a year: **refused**, error 14 | [6b6debca](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b) |
 
 A refused transaction says "Failed" in the explorer. That is the contract saying
-no. The error number is in the transaction's details. Amounts there have seven
-extra zeros: 11000000000 is $1,100.
+no. Click the small double arrow on the right to see the error number. Amounts
+there have seven extra zeros: 11000000000 is $1,100.
 
 The story and the firms are invented, the document hashes are random, and the
 dollars are our own test token. The transactions are real. Built for Stellar
@@ -166,27 +166,31 @@ to every run are in `deployments/runs/`.
 
 ## How to run
 
-You need [Rust](https://rustup.rs) and Node.js 22.12 or newer. All commands start
-in the root of the repository.
+You need Node.js 22.12 or newer. The contract tests also need
+[Rust](https://rustup.rs); on Windows, Rust needs the Visual Studio Build Tools,
+which its installer offers. All commands start in the root of the repository.
 
-Contract tests, 40 of them:
+**The page:**
 
 ```sh
-cargo test
+node scripts/serve.mjs
 ```
 
-The live round in a terminal, then the full story with both attacks (one minute):
+**The same on the command line,** with a link for every step:
 
 ```sh
 npm --prefix scripts install
-node scripts/testnet.mjs live
-node scripts/testnet.mjs cafe
+node scripts/testnet.mjs live      # Anna's story, 30 seconds
+node scripts/testnet.mjs early     # our own rule: money due today against a debt due in half a year. Refused
+node scripts/testnet.mjs cafe      # Anna's story with two cheats, about a minute
+node scripts/testnet.mjs ledger    # reads our four recorded runs back from Stellar, sends nothing
 ```
 
-Ask Stellar itself for the amounts of our four recorded runs. This sends nothing:
+**The 40 contract tests.** The first time they build for 2 to 3 minutes and take
+about 1 GB of disk. At the end you see "36 passed" and "4 passed":
 
 ```sh
-node scripts/testnet.mjs ledger
+cargo test
 ```
 
 Build and deploy your own copy, with
@@ -201,23 +205,28 @@ npm --prefix scripts run bundle
 ```
 
 No environment variables and no secrets. Every key is created in memory for one
-run and funded by the public Testnet faucet. The published wasm hashes were built
-with Rust 1.97.1 and Stellar CLI 30.1.0. `deploy`, `round` and the runs write
-their results into `deployments/`; `git checkout deployments` brings ours back.
+run and funded by the public Testnet faucet. Your runs are saved in
+`target/runs/`. The published wasm hashes were built with Rust 1.97.1 and Stellar
+CLI 30.1.0. `deploy` and `round` write into `deployments/`; `git checkout
+deployments` brings ours back.
 
 ## What is checked
 
 - **40 tests.** In 3,600 random attempts the contract's answer is compared with a
   second, separately written model. The 36 tests of the main contract also pass
-  on the compiled wasm: set `LOOP_WASM` to the full path of `ibiti_loop.wasm`.
+  on the contract downloaded from Stellar. `node scripts/testnet.mjs download`
+  saves it; then set `LOOP_WASM` to the full path of `target/onchain/ibiti_loop.wasm`
+  and run `cargo test -p ibiti-loop`.
 - **28 planted bugs.** `python check/mutants.py` puts them into a copy of the
-  contract one by one. The tests catch all of them: `check/mutants.log`.
+  contract one by one. The tests catch all of them: `check/mutants.log`. It
+  needs Python 3 and about 10 minutes.
 - **The contract on Stellar is this code.** On every push GitHub builds both
   contracts and compares their SHA-256 with the ones on Testnet.
 - **An independent checker** that shares no code with the contract accepts
   the amounts read back from the ledger after all four runs, for example
   `node check/check.mjs deployments/state/network30.json`. It reads our files; to
-  compare them with Stellar, run the `ledger` command above.
+  compare them with Stellar, run the `ledger` command above. It shows $0 for the
+  café, because the last $40 was paid afterwards.
 
 ## What it does not do
 

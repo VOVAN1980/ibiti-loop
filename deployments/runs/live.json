@@ -3,53 +3,54 @@
   "steps": {
     "accounts": {
       "firms": [
-        "GAXC3JLHN4UQ62RQBJB3V3X4TM2CSWLGE3ZF2BZ4IHKRMWWTQ5QMJH6L",
-        "GA4QJZA5SUWUEHFFEIJTNN3SJ6JO72TRTFXMA3QE4DRYJ5ZJEOXSNUDO",
-        "GCAGJJ2ECCS7ZXBPA44A2XCFFK7ITUOGLZK7E66ANPNE5C5XJJC725ME"
+        "GA7B2ZYGY5F3MUI66ASC67MTYQVZE6P65CT3A7OV4XMOCKR6J5DJC3FW",
+        "GAGJ4KJHY2OCBXXYBWOOYAZQN4TMC2DLSJGFOTFR5MTDIKD5BHKVNHCR",
+        "GCM42TPYZIEWSEOR2QMCCJSUWTIXC6NW32EXETBXFQHKOPX444YNMPHN"
       ],
-      "seconds": 8.302
+      "account": "https://stellar.expert/explorer/testnet/account/GA7B2ZYGY5F3MUI66ASC67MTYQVZE6P65CT3A7OV4XMOCKR6J5DJC3FW",
+      "seconds": 7.615
     },
     "opened": {
-      "tx": "https://stellar.expert/explorer/testnet/tx/afa75ec456588a81edcd3963c7284b761612ca8fc1c4a08ac4c469781df25090",
+      "tx": "https://stellar.expert/explorer/testnet/tx/36ed9649503a1864461b7a01805ebd353a9bcec059478dee6a2bcfc4907f1fe8",
       "ids": [
-        "54246980a32409d0fa1bc871a303d975211004bd12d70f2a01cfa3f7438cdc50",
-        "d089a6e971fb339cafc5d339cce881cdeac478748e197a44958b42709c1b3b5b",
-        "2aeab64eff94b9cef5eb31a6e957a6e59667494f31677a40f2844db89f9952b3"
+        "29b27db48c0efc4b40b8b82839002ebd293c75457784119e0736b05f594dd154",
+        "51155c79e81c3bdce6bedb92f409a37fbd25a2a595dc4114f47d6d29772c5788",
+        "63607eb9f016c533b27e78b96d02965bd07a880e5cf383e8b62d308ae927846d"
       ],
       "open": [
         1000,
         980,
         970
       ],
-      "seconds": 11.459
+      "seconds": 9.734
     },
     "netted": {
-      "tx": "https://stellar.expert/explorer/testnet/tx/f056b9df56d71d6e2c3e78fad8a270985ecf9cbbcb83f8c597c2d39042ca0cfd",
+      "tx": "https://stellar.expert/explorer/testnet/tx/0cf78292d250e526647f240d4529a4de7dd4bcaf43399e1d33513d77b3298743",
       "cut": 970,
       "open": [
         30,
         10,
         0
       ],
-      "seconds": 16.413
+      "seconds": 14.71
     },
     "paid": {
-      "tx": "https://stellar.expert/explorer/testnet/tx/0b5ce19f60cfe32c745b90ec5a0faf7357a11e48d3c2c5790ec6820a0c4d8155",
-      "seconds": 21.578
+      "tx": "https://stellar.expert/explorer/testnet/tx/fda47bdcb89615582df3e4d0de0533ae90a51f5eff77ae42f2edbf2186b0f664",
+      "seconds": 19.552
     },
     "even": {
-      "tx": "https://stellar.expert/explorer/testnet/tx/63008c9274c49d6e24d49fa57091c4598f8f2c7734b3f67562c85976714219b5",
+      "tx": "https://stellar.expert/explorer/testnet/tx/d7b86a0bf1812e262b1d2d08b829b8f60476a0e5c09e11da072bdac9db6dc956",
       "open": [
         0,
         0,
         0
       ],
-      "seconds": 26.677
+      "seconds": 24.568
     },
     "refused": {
-      "tx": "https://stellar.expert/explorer/testnet/tx/d2b371b1a2d26d019d5c10a58b147e61fbfd1085d6f0507f3b837c874267311a",
+      "tx": "https://stellar.expert/explorer/testnet/tx/7ca3d9809dd0166730f5438ff8ee37506ea953a50766ecd32d85b550e45ed7db",
       "code": 5,
-      "seconds": 26.68
+      "seconds": 29.207
     }
   }
 }

@@ -79,7 +79,7 @@ const run={state:'idle',mode:'live',steps:{},seconds:0}
 let timer=0
 const last=()=>names.filter(n=>run.steps[n]).at(-1)
 function receipt(url,label){
-  if(!/^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/[a-f0-9]{64}$/.test(url))throw Error('Unexpected explorer URL')
+  if(!/^https:\/\/stellar\.expert\/explorer\/testnet\/(tx\/[a-f0-9]{64}|account\/G[A-Z2-7]{55})$/.test(url))throw Error('Unexpected explorer URL')
   return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
 }
 function drawScene(){
@@ -101,10 +101,10 @@ function drawSteps(){
   $('playTitle').textContent=ended?tr('Everybody is even!','Все в расчёте!'):busy?(run.mode==='live'?tr('Happening right now','Происходит прямо сейчас'):tr('Our recorded run','Наш записанный запуск')):tr('Help Anna. Press the button.','Помогите Анне. Нажмите кнопку.')
   $('live').disabled=busy
   $('live').textContent=busy?(run.mode==='live'?tr('Running on Stellar…','Идёт в сети Stellar…'):tr('Playing…','Показываем…')):run.steps.netted&&run.mode==='live'?tr('Run it again','Запустить ещё раз'):tr('Run it live on Stellar','Запустить вживую в Stellar')
-  $('note').innerHTML=ended?(run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: Stellar shows <b>Successful</b>. The last one says <b>Failed</b>, because the cheat was refused.','Откройте любой чек: Stellar пишет <b>Successful</b> (успешно). На последнем <b>Failed</b> (отклонено), потому что обман не прошёл.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
+  $('note').innerHTML=ended?(run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: Stellar shows <b>Successful</b>. The last one says <b>Failed</b>, because the cheat was refused. Stellar writes money with seven extra zeros: 9700000000 is $970.','Откройте любой чек: Stellar пишет <b>Successful</b> (успешно). На последнем <b>Failed</b> (отклонено), потому что обман не прошёл. Суммы там с семью лишними нулями: 9700000000 это $970.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
   $('steps').innerHTML=names.map((name,i)=>{
     const data=run.steps[name],[title,detail]=stepText[name]
-    return '<li class="'+(data?'ready':busy&&name===next?'busy':'')+(name==='refused'?' cheat':'')+'"><b aria-hidden="true">'+(data?(name==='refused'?'✕':'✓'):i+1)+'</b><div><strong>'+tr(...title)+'</strong><p>'+tr(...detail)+(data?.tx?' '+receipt(data.tx,tr('Receipt','Чек')):'')+'</p></div></li>'
+    return '<li class="'+(data?'ready':busy&&name===next?'busy':'')+(name==='refused'?' cheat':'')+'"><b aria-hidden="true">'+(data?(name==='refused'?'✕':'✓'):i+1)+'</b><div><strong>'+tr(...title)+'</strong><p>'+tr(...detail)+(data?.tx?' '+receipt(data.tx,tr('Receipt','Чек')):data?.account?' '+receipt(data.account,tr('Anna’s account','Счёт Анны')):'')+'</p></div></li>'
   }).join('')
   $('problem').hidden=run.state!=='failed'
   $('problem').textContent=tr('The test network did not answer. Please press again, or watch our recorded run below: its receipts are real too. ','Тестовая сеть не ответила. Нажмите ещё раз или посмотрите нашу запись ниже: её чеки тоже настоящие. ')+(run.error??'')

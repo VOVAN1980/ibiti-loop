@@ -9,12 +9,16 @@
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
 //   node testnet.mjs ledger    reads the four runs back from Stellar, sends nothing
+//   node testnet.mjs download  saves the contract from Stellar to target/onchain/
 //   node testnet.mjs renew     pays both contracts' storage for the longest time allowed
+//
+// Runs are saved in target/runs/. Add --record to replace our evidence in
+// deployments/runs/, which the page shows.
 //
 // Every key is random, lives only in memory and is dropped at the end. The
 // contract has no owner, so nothing is lost with the deployer key.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import {
   Account, Address, Asset, BASE_FEE, Contract, Keypair, Networks, Operation, SorobanDataBuilder,
   TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
@@ -26,6 +30,13 @@ const network = Networks.TESTNET
 const root = new URL('../', import.meta.url)
 const file = name => new URL(name, root)
 const load = name => JSON.parse(readFileSync(file(name), 'utf8'))
+const runs = process.argv.includes('--record') ? 'deployments/runs/' : 'target/runs/'
+const say = text => console.log(text)
+function record(name, data) {
+  mkdirSync(file(runs), { recursive: true })
+  save(`${runs}${name}.json`, data)
+  say(`Saved in ${runs}${name}.json`)
+}
 const save = (name, data) => writeFileSync(file(name), JSON.stringify(data, null, 2) + '\n')
 const explorer = hash => `https://stellar.expert/explorer/testnet/tx/${hash}`
 
@@ -175,14 +186,11 @@ async function snapshot(name, source, rows, payer) {
 }
 
 function finish(name, rows, report) {
-  mkdirSync(file('deployments/runs/'), { recursive: true })
-  const data = {
+  record(name, {
     contract: loop.contractId(),
     ...report,
     invoices: Object.fromEntries(rows.map(r => [r.id, r.invoice])),
-  }
-  save(`deployments/runs/${name}.json`, data)
-  console.log(name, JSON.stringify({ ...data, invoices: undefined }, null, 2))
+  })
 }
 
 function cost(tx, done) {
@@ -216,6 +224,7 @@ async function reference(name) {
     ? await settle(payer, 'settle_batch', nativeToScVal(loops.map(list)))
     : await settle(payer, 'settle', list(loops[0]))
   await snapshot(name, source, rows, payer)
+  say(`${names.length} firms, ${rows.length} invoices, netted in one transaction: ${settled.tx}`)
   finish(name, rows, { asset: dollar.id, firms: names.length, settled })
 }
 
@@ -247,11 +256,14 @@ async function attack(key, name, args, like) {
 
 async function cafe() {
   const source = load('check/cafe.json')
+  say('Making test accounts and a demo dollar. The whole run takes about a minute.')
   const [payer, second, dollar] = await Promise.all([funded(), funded(), demoDollar()])
   const names = source.before.map(r => r.debtor)
   const keys = await firms(payer, 3)
   const keyOf = Object.fromEntries(names.map((n, i) => [n, keys[i]]))
   const rows = await register(source, keyOf, dollar.id)
+
+  say('Three bills are in: Anna owes $1,000, Jessica owes $980, John owes $970.')
 
   // Attack 1: the debtor is asked to sign $100 more than the invoice says.
   const [first] = rows
@@ -261,6 +273,8 @@ async function cafe() {
     r.accepted = (await invoke(keyOf[r.debtor], 'accept', ...accept(r))).hash
   }))
 
+  say(`Cheat 1: Anna signs for $1,100 instead of $1,000. REFUSED, error ${altered.contractError}: ${altered.tx}`)
+
   // Attack 2: the same loop is prepared twice while it is still valid.
   const ids = list(rows.map(r => r.invoice))
   const repeat = await server.prepareTransaction(await build(second, call('settle', ids)))
@@ -269,6 +283,8 @@ async function cafe() {
   if (again.status !== 'FAILED') throw Error('netted twice: ' + explorer(again.hash))
   const repeated = { tx: explorer(again.hash), contractError: await refusal(second, 'settle', ids) }
   await snapshot('cafe', source, rows, payer)
+  say(`$970 came off every bill. $2,950 of debt became $40: ${settled.tx}`)
+  say(`Cheat 2: the same bills again. REFUSED, error ${repeated.contractError}: ${repeated.tx}`)
 
   // The remaining $40 of debt needs $30 of cash.
   await Promise.all(keys.map(k => classic(k, Operation.changeTrust({ asset: dollar.asset }))))
@@ -279,6 +295,9 @@ async function cafe() {
   const cash = [await pay(rows[0], 30n), await pay(rows[1], 10n)].map(x => explorer(x.hash))
   const open = await Promise.all(rows.map(async r => String((await view(payer, 'invoice', id32(r.invoice))).open)))
   if (open.some(x => x !== '0')) throw Error('debt left: ' + open)
+  say(`Anna paid Jessica $30: ${cash[0]}`)
+  say(`Jessica paid John $10: ${cash[1]}`)
+  say('Everybody is even.')
 
   finish('cafe', rows, {
     asset: dollar.id,
@@ -305,15 +324,23 @@ async function round() {
   console.log(readFileSync(file('deployments/testnet.json'), 'utf8'))
 }
 
-/** The round of the page's button. The page also plays this recording. */
+/** The round of the page's button. With --record the page plays it as its recording. */
 async function live() {
   const deployment = load('deployments/testnet.json'), steps = {}
+  const lines = {
+    accounts: d => `1. Anna, Jessica and John have new test accounts. Anna: ${d.account}`,
+    opened: d => `2. Three bills are in: $1,000, $980 and $970. Each firm signed once: ${d.tx}`,
+    netted: d => `3. $970 came off every bill. Left: ${d.open.map(x => '$' + x).join(', ')}: ${d.tx}`,
+    paid: d => `4. Anna paid Jessica $30: ${d.tx}`,
+    even: d => `5. Jessica paid John $10. Everybody is even: ${d.tx}`,
+    refused: d => `6. A cheat sent the same bills again. REFUSED, error ${d.code}: ${d.tx}`,
+  }
   await liveRound(deployment, (name, data) => {
     steps[name] = data
-    console.log(name, JSON.stringify(data))
+    say(lines[name](data))
   })
-  mkdirSync(file('deployments/runs/'), { recursive: true })
-  save('deployments/runs/live.json', { contract: deployment.contract, steps })
+  say(`All good. Finished in ${Math.round(steps.refused.seconds)} seconds.`)
+  record('live', { contract: deployment.contract, steps })
 }
 
 /** The uneven synthetic network: overlapping loops, netted in the solver's order. */
@@ -387,6 +414,7 @@ async function early() {
     { debtor: 1, creditor: 0, amount, due: now - day },
     { debtor: 0, creditor: 1, amount, due: now + 180n * day },
   ])
+  say(`I am owed $10,000 today, and I owe $10,000 in half a year: ${explorer(hash)}`)
   const permit = shift => invoke(me, 'allow', addr(me.publicKey()), addr(net.deployment.demoAsset), u64(shift), u64(now + 30n * day))
   await permit(200n * day)
   const prepared = await net.prepare(account, net.settle(ids))
@@ -394,22 +422,23 @@ async function early() {
   const refused = await net.send(payer, prepared)
   const error = await refusal(payer, 'settle', idList(ids))
   if (refused.ok || error !== 14) throw Error('expected a refusal for the dates: ' + error)
-  mkdirSync(file('deployments/runs/'), { recursive: true })
-  save('deployments/runs/early.json', {
+  say(`The netting of the two is REFUSED, error ${error}: ${explorer(refused.hash)}`)
+  say('My money for today is safe. It would have needed my own permission.')
+  record('early', {
     contract: loop.contractId(), owedToMeToday: 10_000, iOweIn180Days: 10_000,
     registered: explorer(hash), refusedEarlyNetting: { tx: explorer(refused.hash), contractError: error },
   })
-  console.log(readFileSync(file('deployments/runs/early.json'), 'utf8'))
 }
 
 /**
  * Asks the contract itself for every invoice of the four recorded runs. Nothing
- * is signed or sent. The café shows 0, because its last $40 was paid afterwards.
+ * is signed or sent.
  */
 async function ledger() {
   const net = new Testnet(load('deployments/testnet.json'))
   const nobody = new Account(Keypair.random().publicKey(), '0')
-  for (const name of ['cafe', 'ring30', 'batch30', 'network30']) {
+  const table = { cafe: [2950n, 0n], ring30: [34350n, 4350n], batch30: [34350n, 4350n], network30: [139528n, 64691n] }
+  for (const [name, expected] of Object.entries(table)) {
     const ids = Object.values(load(`deployments/runs/${name}.json`).invoices)
     let before = 0n, now = 0n
     for (let i = 0; i < ids.length; i += 48) {
@@ -420,8 +449,22 @@ async function ledger() {
       }
     }
     const dollars = x => '$' + (x / UNIT).toLocaleString('en-US')
-    console.log(`${name.padEnd(10)} ${String(ids.length).padStart(3)} invoices   before ${dollars(before).padStart(9)}   open now ${dollars(now).padStart(8)}`)
+    if (before !== expected[0] * UNIT || now !== expected[1] * UNIT) throw Error(`${name} differs: ${dollars(before)} -> ${dollars(now)}`)
+    const note = name === 'cafe' ? ' ($40 after the netting, then paid with $30 of cash)' : ''
+    say(`${name.padEnd(10)} ${String(ids.length).padStart(3)} invoices  ${dollars(before)} -> ${dollars(now)}  OK${note}`)
   }
+  say('All four runs on Stellar match the README.')
+}
+
+/** The compiled contract as it is on Stellar, for `LOOP_WASM=... cargo test`. */
+async function download() {
+  const { contract, wasmHash } = load('deployments/testnet.json')
+  const wasm = await server.getContractWasmByContractId(contract)
+  const hash = createHash('sha256').update(wasm).digest('hex')
+  if (hash !== wasmHash) throw Error('another contract: ' + hash)
+  mkdirSync(file('target/onchain/'), { recursive: true })
+  writeFileSync(file('target/onchain/ibiti_loop.wasm'), wasm)
+  say(`target/onchain/ibiti_loop.wasm, SHA-256 ${hash}`)
 }
 
 /** Anyone may pay the storage rent of a contract. Without it the network archives the contract. */
@@ -444,7 +487,7 @@ async function renew() {
   console.log(explorer(done.hash))
 }
 
-const commands = { ledger, renew, deploy, round, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
+const commands = { ledger, download, renew, deploy, round, early, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)

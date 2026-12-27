@@ -51,6 +51,10 @@ export class Testnet {
     return `https://stellar.expert/explorer/testnet/tx/${hash}`
   }
 
+  accountLink(id) {
+    return `https://stellar.expert/explorer/testnet/account/${id}`
+  }
+
   /** New accounts from the faucet, in parallel. */
   async accounts(n) {
     return Promise.all(Array.from({ length: n }, async () => {
@@ -196,7 +200,7 @@ export async function liveRound(deployment, onStep = () => {}) {
   // The payer sends the shared transactions. It is none of the three firms.
   const [payer, issuer, ...firms] = await net.accounts(5)
   const account = await patient(() => net.server.getAccount(payer.publicKey()))
-  step('accounts', { firms: firms.map(f => f.publicKey()) })
+  step('accounts', { firms: firms.map(f => f.publicKey()), account: net.accountLink(firms[0].publicKey()) })
 
   // Anna's $30 are prepared in the background, they are needed at the end.
   const dollar = net.dollar(issuer)
@@ -216,9 +220,6 @@ export async function liveRound(deployment, onStep = () => {}) {
     tx: net.link(netted.hash), cut: Number(netted.value / UNIT), open: whole(await net.openAmounts(account, ids)),
   })
 
-  // The cheat goes out now, its answer is reported last.
-  const cheat = net.send(payer, second).then(answer => ({ answer }), error => ({ error }))
-
   // $30 of cash closes the last $40 of debt: it is used twice.
   const failure = await cash
   if (failure) throw failure
@@ -228,8 +229,7 @@ export async function liveRound(deployment, onStep = () => {}) {
   const open = whole(await net.openAmounts(account, ids))
   step('even', { tx: net.link(even.hash), open })
 
-  const { answer: repeat, error } = await cheat
-  if (error) throw error
+  const repeat = await net.send(payer, second)
   if (repeat.ok) throw Error('The contract netted the same loop twice')
   const code = contractError(repeat.done)
   if (code !== 5) throw Error('The second netting failed for another reason: ' + net.link(repeat.hash))
