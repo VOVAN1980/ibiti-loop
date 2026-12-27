@@ -36,6 +36,15 @@ seconds you see the story happen on Stellar Testnet, with a receipt for every pa
 5. Jessica pays John $10. Everybody is even.
 6. A cheat sends the same bills again. **Refused.**
 
+Two more things to try on the same page:
+
+- **Your own bills.** Type in who owes whom and how much. The program finds the
+  circles, shows them in the picture and clears all of them in one real
+  transaction, in about 15 seconds. No circle? It tells you which bill is missing.
+- **“We are even!” Not so fast.** John owes Jessica $500 today, she owes him $500
+  in half a year. John tries to cancel the two: **refused**. Jessica signs that she
+  agrees, John tries again: now it works.
+
 The same page on your computer: `node scripts/serve.mjs`. It needs only Node.js.
 
 **Recorded on Stellar.** Contract
@@ -100,7 +109,7 @@ outside Stellar.
    others. If I am owed $10,000 today and owe $10,000 in half a year, netting
    would take my cash now for a debt I do not have to pay yet. The contract refuses, unless I have set how long a shift I
    accept: [refused on Testnet](https://stellar.expert/explorer/testnet/tx/6b6debca316217696cedaf232eacceca9bb15985c6d8dfbfc6f4bfbdd0c86c9b),
-   error 14. With an allowed shift of zero, which our runs use, a loop nets once
+   error 14. The page has a button that shows both answers live. With an allowed shift of zero, which our runs use, a loop nets once
    all its invoices are due, or if they share one due date.
 2. **Say yes to netting once,** as in OneStroke, but with your own end date and
    the right to take it back. Every new invoice is still confirmed by both sides.
@@ -182,7 +191,7 @@ node scripts/serve.mjs
 ```sh
 npm --prefix scripts install
 node scripts/testnet.mjs live      # Anna's story, 30 seconds
-node scripts/testnet.mjs early     # our own rule: money due today against a debt due in half a year. Refused
+node scripts/testnet.mjs early     # our own rule about due dates: refused, then allowed by the one who waits
 node scripts/testnet.mjs cafe      # Anna's story with two cheats, about a minute
 node scripts/testnet.mjs ledger    # reads our four recorded runs back from Stellar, sends nothing
 ```

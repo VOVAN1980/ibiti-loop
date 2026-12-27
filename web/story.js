@@ -14,6 +14,13 @@ howTitle:['How can a debt just disappear?','Как долг может прос�
 how1:['1. The same $970 is in every bill. Out it goes!','1. В каждом счёте одни и те же $970. Убираем!'],
 how2:['2. Anna’s $30 pay for all that is left','2. Весь остаток закрывают $30 Анны'],
 how3:['Everybody is even. Nobody wins, nobody loses.','Все в расчёте. Никто не выиграл и не потерял.'],
+ownTitle:['Now you: type in your own bills','Теперь вы: впишите свои счета'],
+ownLead:['Change any name or amount, or start again from zero. Invented names are fine. The program finds the circles by itself.','Меняйте любые имена и суммы или начните с нуля. Имена можно выдумать. Круги программа найдёт сама.'],
+ownFrom:['Who owes','Кто должен'],
+ownTo:['To whom','Кому'],
+ownSum:['How much','Сколько'],
+datesTitle:['“We are even!” Not so fast.','«Мы в расчёте!» Не так быстро.'],
+datesLead:['John owes Jessica $500 <strong>today</strong>. She owes him $500 too, but only <strong>in half a year</strong>. Cancel both, and Jessica is left without the money she needs today. <strong>Our contract says no, unless she agrees herself.</strong> We found this rule in none of the five similar projects we read.','Джон должен Джессике $500 <strong>сегодня</strong>. Она тоже должна ему $500, но только <strong>через полгода</strong>. Если всё зачеркнуть, Джессика останется без денег, которые нужны ей сегодня. <strong>Наш контракт говорит «нет», пока она сама не согласится.</strong> Ни в одном из пяти похожих проектов, которые мы прочитали, такого правила мы не нашли.'],
 whoTitle:['Who needs this, and what do they get?','Кому это нужно и что они получат?'],
 fact:['<strong>The idea works in real life.</strong> In Slovenia a state office clears such circles every month. In 2025 about 1,000 firms a month sent in their bills, and about €58 million of debt was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to groups that have no such office.<br>And it is not only Anna: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея уже работает.</strong> В Словении такие круги каждый месяц гасит государственная служба. В 2025 году около 1 000 фирм в месяц подавали свои счета, и погашено около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это группам, у которых такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['Why Stellar?','Зачем здесь Stellar?'],
@@ -97,19 +104,27 @@ function drawScene(){
   $('caption').textContent=tr(...captions[step??'idle'])
   $('picture').textContent=people.map((p,i)=>tr(...p.name)+' → '+tr(...people[(i+1)%3].name)+' '+money(open[i])).join(', ')
 }
+/** The list of steps, each with its receipt once Stellar has confirmed it. */
+function stepList(names,texts,run){
+  const next=names.find(n=>!run.steps[n])
+  return names.map((name,i)=>{
+    const data=run.steps[name],[title,detail]=texts[name],no=name==='refused'
+    return '<li class="'+(data?'ready':run.state==='running'&&name===next?'busy':'')+(no?' cheat':'')+'"><b aria-hidden="true">'+(data?(no?'✕':'✓'):i+1)+'</b><div><strong>'+tr(...title)+'</strong><p>'+tr(...detail)+(data?.tx?' '+receipt(data.tx,tr('Receipt','Чек')):data?.account?' '+receipt(data.account,tr('The account','Счёт в сети')):'')+'</p></div></li>'
+  }).join('')
+}
+const silent=['The test network did not answer. Please press again. ','Тестовая сеть не ответила. Нажмите ещё раз. ']
 function drawSteps(){
-  const busy=run.state==='running',ended=run.state==='done',next=names.find(n=>!run.steps[n])
+  const busy=run.state==='running',ended=run.state==='done'
   $('playTitle').textContent=ended?tr('Everybody is even!','Все в расчёте!'):busy?(run.mode==='live'?tr('Happening right now','Происходит прямо сейчас'):tr('Our recorded run','Наш записанный запуск')):tr('Help Anna. Press the button.','Помогите Анне. Нажмите кнопку.')
   $('live').disabled=busy
   $('live').textContent=busy?(run.mode==='live'?tr('Running on Stellar…','Идёт в сети Stellar…'):tr('Playing…','Показываем…')):run.steps.netted&&run.mode==='live'?tr('Run it again','Запустить ещё раз'):tr('Run it live on Stellar','Запустить вживую в Stellar')
   $('note').innerHTML=ended?(run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: Stellar shows <b>Successful</b>. The last one says <b>Failed</b>, because the cheat was refused. Stellar writes money with seven extra zeros: 9700000000 is $970.','Откройте любой чек: Stellar пишет <b>Successful</b> (успешно). На последнем <b>Failed</b> (отклонено), потому что обман не прошёл. Суммы там с семью лишними нулями: 9700000000 это $970.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
-  $('steps').innerHTML=names.map((name,i)=>{
-    const data=run.steps[name],[title,detail]=stepText[name]
-    return '<li class="'+(data?'ready':busy&&name===next?'busy':'')+(name==='refused'?' cheat':'')+'"><b aria-hidden="true">'+(data?(name==='refused'?'✕':'✓'):i+1)+'</b><div><strong>'+tr(...title)+'</strong><p>'+tr(...detail)+(data?.tx?' '+receipt(data.tx,tr('Receipt','Чек')):data?.account?' '+receipt(data.account,tr('Anna’s account','Счёт Анны')):'')+'</p></div></li>'
-  }).join('')
+  $('steps').innerHTML=stepList(names,stepText,run)
   $('problem').hidden=run.state!=='failed'
   $('problem').textContent=tr('The test network did not answer. Please press again, or watch our recorded run below: its receipts are real too. ','Тестовая сеть не ответила. Нажмите ещё раз или посмотрите нашу запись ниже: её чеки тоже настоящие. ')+(run.error??'')
   $('recorded').hidden=busy
+  $('toOwn').hidden=!ended
+  $('toOwn').textContent=tr('Now try your own bills ↓','Теперь попробуйте свои счета ↓')
   $('recorded').textContent=tr('No time? Watch our recorded run','Нет времени? Посмотрите нашу запись')
 }
 const note=(sum,attributes='')=>'<g '+attributes+'><rect x="-41" y="-23" width="82" height="46" rx="8" fill="#2fae74" stroke="#fff" stroke-width="3"/><rect x="-34" y="-16" width="68" height="32" rx="5" fill="none" stroke="#ffffff99" stroke-width="1.500"/><text y="8" class="noteSum">'+money(sum)+'</text></g>'
@@ -157,7 +172,7 @@ function render(){
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://stellar.expert/explorer/testnet/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
-  drawScene();drawSteps()
+  drawScene();drawSteps();drawOwn(true);drawDates()
 }
 function loadLive(){
   if(window.IBITILive)return Promise.resolve()
@@ -207,7 +222,7 @@ $('recorded').onclick=()=>{
   }
   timer=setTimeout(()=>show(0),900)
 }
+$('toOwn').onclick=()=>$('own').scrollIntoView({behavior:'smooth'})
 $('locale').onclick=()=>{ru=!ru;history.replaceState(null,'',ru?'#ru':'#en');render()}
-render()
 // The small picture plays when it comes into view, a few times, and then stands still.
 new IntersectionObserver(([entry])=>$('how').classList.toggle('playing',entry.isIntersecting),{threshold:.35}).observe($('how'))

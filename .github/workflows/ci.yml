@@ -34,5 +34,6 @@ jobs:
       - run: for run in cafe ring30 batch30 network30; do node check/check.mjs deployments/state/$run.json; done
       - run: node web/test.mjs
       - run: node web/solver-test.mjs
+      - run: node web/own-test.mjs
       - run: node web/sixty.mjs
       - run: node web/build.mjs && git diff --exit-code web

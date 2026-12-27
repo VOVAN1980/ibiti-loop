@@ -30,15 +30,16 @@
 <g id="people"></g><g id="bills"></g><g id="flying"></g>
 <text id="big" x="320" y="243"></text><text id="small" x="320" y="271"></text>
 </svg>
-<p id="caption" aria-live="polite"></p>
+<p id="caption" class="caption" aria-live="polite"></p>
 </article>
 <article class="card play">
 <h2 id="playTitle"></h2>
 <button id="live" class="primary"></button>
-<p id="problem" hidden></p>
-<p id="note"></p>
-<ol id="steps"></ol>
+<p id="problem" class="problem" hidden></p>
+<p id="note" class="note"></p>
+<ol id="steps" class="steps"></ol>
 <button id="recorded"></button>
+<button id="toOwn" class="next" hidden></button>
 </article>
 </section>
 
@@ -49,6 +50,47 @@
 <div><h3 data-t="how2"></h3><svg id="chain" viewBox="0 0 640 270" role="img" aria-labelledby="chainText"></svg></div>
 </div>
 <p class="even" data-t="how3"></p>
+</section>
+
+<section class="block" id="own">
+<h2 data-t="ownTitle"></h2>
+<p class="under" data-t="ownLead"></p>
+<div class="stage">
+<article class="card scene">
+<svg id="ownPicture" viewBox="0 -18 640 468" role="img" aria-labelledby="ownAlt"></svg>
+<div id="ownResult" aria-live="polite"></div>
+</article>
+<article class="card play form">
+<fieldset id="ownForm">
+<div class="bill head" aria-hidden="true"><span data-t="ownFrom"></span><span data-t="ownTo"></span><span data-t="ownSum"></span></div>
+<div id="ownRows"></div>
+<datalist id="ownNames"></datalist>
+<p class="formLinks"><button type="button" id="ownAdd"></button><button type="button" id="ownReset"></button></p>
+</fieldset>
+<button id="ownRun" class="primary"></button>
+<p id="ownProblem" class="problem" hidden></p>
+<div id="ownNote" class="note"></div>
+<ol id="ownSteps" class="steps"></ol>
+</article>
+</div>
+</section>
+
+<section class="block" id="dates">
+<h2 data-t="datesTitle"></h2>
+<p class="under" data-t="datesLead"></p>
+<div class="stage">
+<article class="card scene">
+<svg id="datesPicture" viewBox="0 48 640 300" role="img" aria-labelledby="datesAlt"></svg>
+<p id="datesCaption" class="caption" aria-live="polite"></p>
+</article>
+<article class="card play">
+<h2 id="datesHead"></h2>
+<button id="datesRun" class="primary"></button>
+<p id="datesProblem" class="problem" hidden></p>
+<p id="datesNote" class="note"></p>
+<ol id="datesSteps" class="steps"></ol>
+</article>
+</div>
 </section>
 
 <section class="block">

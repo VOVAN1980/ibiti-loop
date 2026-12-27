@@ -4,6 +4,9 @@
   throwaway accounts, three bills, the netting, the last two payments and a cheat
   that is refused. The link below the button plays our recorded run without
   sending anything; its receipts are real too.
+  Below it the visitor types in their own bills, up to eight between six people
+  (`own.js` finds the circles, `play.js` draws them), and tries the rule about due
+  dates. Names are never sent: Stellar gets the amounts and new test accounts.
 - **`network.html`**, thirty companies. It shows recorded Testnet runs and sends
   nothing. The page finds the circles again in the browser and stops with an error
   if its amounts differ from the recorded ones.
@@ -11,7 +14,7 @@
 Both work in English and Russian and need no server: open them directly, with
 `live.js` beside them. They are generated, so edit the parts and build again:
 
-    node web/build.mjs                  story.* -> index.html, template.html and ui.js -> network.html
+    node web/build.mjs                  story.*, own.js, play.js -> index.html, template.html and ui.js -> network.html
     npm --prefix scripts run bundle     scripts/live.mjs -> live.js
 
 A number appears in the story only after it was read back from the ledger. If a
@@ -21,6 +24,7 @@ balance is not the expected one, the page stops and says so.
 
     node web/test.mjs            amounts and refusals of the page's own calculation
     node web/solver-test.mjs     the solver never exceeds the maximum and never breaks a rule
+    node web/own-test.mjs        the visitor's own bills: circles, mistakes, 500 random groups
     node web/sixty.mjs           how close it comes to the maximum on 60 other networks
     node web/generate.mjs        writes network30.json again, always the same
 

@@ -3,8 +3,8 @@
 // The visitor needs no wallet. The page creates throwaway keys in memory, the
 // public testnet faucet funds them, and nothing survives a reload.
 import {
-  Account, Address, Asset, Contract, Keypair, Operation, TransactionBuilder, authorizeEntry, inspectAuthEntry, nativeToScVal, rpc,
-  scValToNative, xdr,
+  Account, Address, Asset, Contract, Keypair, Operation, SorobanDataBuilder, TransactionBuilder, authorizeEntry, inspectAuthEntry,
+  nativeToScVal, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk'
 
 export const UNIT = 10_000_000n // seven decimals
@@ -160,6 +160,37 @@ export class Testnet {
     return this.loop.call('settle', idList(ids))
   }
 
+  /** Several loops in one transaction: all of them, or none. */
+  settleBatch(loops) {
+    return this.loop.call('settle_batch', nativeToScVal(loops.map(idList)))
+  }
+
+  /** `firm` lets its money be used up to `days` earlier than it is freed from its own debt. */
+  allow(firm, asset, days) {
+    const seconds = BigInt(days) * 86_400n, expires = BigInt(Math.floor(Date.now() / 1000)) + 30n * 86_400n
+    return this.loop.call('allow', addr(firm.publicKey()), addr(asset), u64(seconds), u64(expires))
+  }
+
+  /**
+   * A netting that the contract will refuse. Simulation answers with the error
+   * only, so the entries it reads are listed here by hand. That way the refusal
+   * itself is written on the ledger and has a receipt.
+   */
+  doomed(account, ids, firms, asset = this.deployment.demoAsset) {
+    const entry = (...key) => xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
+      contract: this.loop.address().toScAddress(), key: nativeToScVal(key), durability: xdr.ContractDataDurability.persistent,
+    }))
+    const name = text => nativeToScVal(text, { type: 'symbol' })
+    const each = kind => firms.map(f => entry(name(kind), addr(f.publicKey()), addr(asset)))
+    const code = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: unhex(this.deployment.wasmHash) }))
+    const data = new SorobanDataBuilder()
+      .setReadOnly([this.loop.getFootprint(), code, ...each('Consent')])
+      .setReadWrite([...ids.map(id => entry(name('Invoice'), nativeToScVal(unhex(id)))), ...each('Position')])
+      .setResources(10_000_000, 60_000, 10_000).setResourceFee(5_000_000).build()
+    return new TransactionBuilder(account, { fee: '10000', networkPassphrase: this.deployment.passphrase })
+      .addOperation(this.settle(ids)).setSorobanData(data).setTimeout(1800).build()
+  }
+
   /** The demo dollar of one visitor. Its id is known before it exists. */
   dollar(issuer) {
     const asset = new Asset('DEMOUSD', issuer.publicKey())
@@ -234,6 +265,63 @@ export async function liveRound(deployment, onStep = () => {}) {
   const code = contractError(repeat.done)
   if (code !== 5) throw Error('The second netting failed for another reason: ' + net.link(repeat.hash))
   step('refused', { tx: net.link(repeat.hash), code })
+  return { ids, open, code }
+}
+
+/**
+ * A visitor's own bills. `bills`: [{ debtor, creditor, amount }] with positions
+ * among `n` firms and whole dollars, `loops`: positions in `bills`, in order.
+ * Only the amounts and the new accounts reach the network, never a name.
+ */
+export async function ownBills(deployment, { n, bills, loops }, onStep = () => {}) {
+  const started = Date.now()
+  const net = new Testnet(deployment)
+  const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
+
+  const [payer, ...firms] = await net.accounts(n + 1)
+  const account = await patient(() => net.server.getAccount(payer.publicKey()))
+  step('accounts', { account: net.accountLink(firms[0].publicKey()) })
+
+  const due = BigInt(Math.floor(Date.now() / 1000) - 86_400)
+  const { hash, ids } = await net.open(payer, account, firms, bills.map(b => ({ ...b, amount: BigInt(b.amount) * UNIT, due })))
+  step('opened', { tx: net.link(hash) })
+
+  const done = await net.must(payer, await net.prepare(account, net.settleBatch(loops.map(loop => loop.map(i => ids[i])))))
+  const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT))
+  step('netted', { tx: net.link(done.hash), open })
+  return { ids, open }
+}
+
+/**
+ * Time is money. John owes Jessica today, Jessica owes John in half a year.
+ * John wants to call it even. The contract refuses, until Jessica agrees.
+ */
+export async function dates(deployment, onStep = () => {}) {
+  const started = Date.now()
+  const net = new Testnet(deployment)
+  const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
+  const day = 86_400, now = Math.floor(Date.now() / 1000), amount = 500n * UNIT
+
+  const [john, jessica] = await net.accounts(2)
+  const account = await patient(() => net.server.getAccount(john.publicKey()))
+  const { hash, ids } = await net.open(john, account, [john, jessica], [
+    { debtor: 0, creditor: 1, amount, due: BigInt(now - day) },
+    { debtor: 1, creditor: 0, amount, due: BigInt(now + 180 * day) },
+  ])
+  step('opened', { tx: net.link(hash) })
+
+  const refused = await net.send(john, net.doomed(account, ids, [john, jessica]))
+  const code = refused.ok ? 0 : contractError(refused.done)
+  if (code !== 14) throw Error('Expected a refusal for the dates: ' + net.link(refused.hash))
+  step('refused', { tx: net.link(refused.hash), code })
+
+  const hers = await patient(() => net.server.getAccount(jessica.publicKey()))
+  const agreed = await net.must(jessica, await net.prepare(hers, net.allow(jessica, deployment.demoAsset, 200)))
+  step('agreed', { tx: net.link(agreed.hash) })
+
+  const done = await net.must(john, await net.prepare(account, net.settle(ids)))
+  const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT))
+  step('netted', { tx: net.link(done.hash), open })
   return { ids, open, code }
 }
 

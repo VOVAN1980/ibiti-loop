@@ -2,7 +2,7 @@
 //
 //   node testnet.mjs deploy    uploads the contract, writes deployments/testnet.json
 //   node testnet.mjs cafe      three firms, two attacks, then the rest paid in cash
-//   node testnet.mjs early     money due today against a debt due in half a year
+//   node testnet.mjs early     money due today against a debt due in half a year: refused, then allowed
 //   node testnet.mjs ring30    30 firms in one loop
 //   node testnet.mjs batch30   10 loops of 3 firms in one transaction
 //   node testnet.mjs round     uploads the helper that signs a group up in one go
@@ -23,7 +23,7 @@ import {
   Account, Address, Asset, BASE_FEE, Contract, Keypair, Networks, Operation, SorobanDataBuilder,
   TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk'
-import { Refused, Testnet, idList, liveRound } from './live.mjs'
+import { Refused, Testnet, dates, idList, liveRound } from './live.mjs'
 
 const server = new rpc.Server('https://soroban-testnet.stellar.org')
 const network = Networks.TESTNET
@@ -400,33 +400,22 @@ async function overlapping() {
   finish('network30', rows, { asset: net.deployment.demoAsset, firms: names.length, dueDatesMovedBackDays: days, opened, settled })
 }
 
-/**
- * The rule about time. The partner owes me 10,000 today, I owe the partner
- * 10,000 in half a year. The netting is prepared while I allow a shift of 180
- * days and sent after I took that back, so the refusal is on the ledger.
- */
+/** The rule about time, the same round as on the page. */
 async function early() {
-  const net = new Testnet(load('deployments/testnet.json'))
-  const [payer, me, partner] = await Promise.all([funded(), funded(), funded()])
-  const account = await server.getAccount(payer.publicKey())
-  const day = 86_400n, now = BigInt(Math.floor(Date.now() / 1000)), amount = 10_000n * UNIT
-  const { hash, ids } = await net.open(payer, account, [me, partner], [
-    { debtor: 1, creditor: 0, amount, due: now - day },
-    { debtor: 0, creditor: 1, amount, due: now + 180n * day },
-  ])
-  say(`I am owed $10,000 today, and I owe $10,000 in half a year: ${explorer(hash)}`)
-  const permit = shift => invoke(me, 'allow', addr(me.publicKey()), addr(net.deployment.demoAsset), u64(shift), u64(now + 30n * day))
-  await permit(200n * day)
-  const prepared = await net.prepare(account, net.settle(ids))
-  await permit(0n)
-  const refused = await net.send(payer, prepared)
-  const error = await refusal(payer, 'settle', idList(ids))
-  if (refused.ok || error !== 14) throw Error('expected a refusal for the dates: ' + error)
-  say(`The netting of the two is REFUSED, error ${error}: ${explorer(refused.hash)}`)
-  say('My money for today is safe. It would have needed my own permission.')
+  const deployment = load('deployments/testnet.json'), steps = {}
+  const lines = {
+    opened: d => `1. John owes Jessica $500 today. She owes him $500 in half a year: ${d.tx}`,
+    refused: d => `2. John tries to cancel the two. REFUSED, error ${d.code}: ${d.tx}`,
+    agreed: d => `3. Jessica signs: up to 200 days are fine with me: ${d.tx}`,
+    netted: d => `4. John tries again. Left: ${d.open.map(x => '$' + x).join(', ')}: ${d.tx}`,
+  }
+  await dates(deployment, (name, data) => {
+    steps[name] = data
+    say(lines[name](data))
+  })
   record('early', {
-    contract: loop.contractId(), owedToMeToday: 10_000, iOweIn180Days: 10_000,
-    registered: explorer(hash), refusedEarlyNetting: { tx: explorer(refused.hash), contractError: error },
+    contract: deployment.contract, owedToJessicaToday: 500, sheOwesIn180Days: 500, registered: steps.opened.tx,
+    refusedEarlyNetting: { tx: steps.refused.tx, contractError: steps.refused.code }, sheAgreed: steps.agreed.tx, netted: steps.netted.tx,
   })
 }
 
