@@ -189,6 +189,10 @@ h3{font-size:18px;line-height:1.3;font-weight:700}
 #calendar .title{text-anchor:start;font-size:17px;letter-spacing:1px}#calendar .mark{font-size:16px;fill:var(--green)}#calendar .due{font-size:16px;fill:#8a4a04}
 #monthPicture .bills text{font-size:21px}#monthPicture .summer rect{fill:#f2f4f8;stroke:#9aa7bf;stroke-width:2.500;stroke-dasharray:6 5}#monthPicture .summer text{font-size:18px;font-weight:700;fill:#5d6a80}#monthPicture .summer .small2{font-size:14.500px}
 #monthPicture .no rect{fill:#fff;stroke:#c22f22;stroke-width:5}#monthPicture .no text{font-size:25px;font-weight:850;fill:#c22f22}
+.paths{margin-top:22px;text-align:center}.paths p{font-size:18px;color:var(--gray)}.paths strong{color:var(--ink)}
+.paths div{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+.paths button{border:2px solid var(--blue);color:var(--blue);background:white;border-radius:12px;font-weight:700;font-size:16.5px;padding:11px 18px;min-height:48px}.paths button:hover{background:#edf2ff}
+.paths button:after{content:'\00a0↓'}
 .answers .bar{font-size:23px;font-weight:800;fill:#6f4300}.answers .white{fill:#fff}
 .today{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
 .today article{background:white;border:2px dashed #b9c3d4;border-radius:22px;padding:20px 24px}.today .works{border:2px solid #159574;background:#f0fdf8}

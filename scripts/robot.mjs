@@ -4,6 +4,8 @@
 //   node robot.mjs                    works until you stop it
 //   node robot.mjs --seconds 120      works for two minutes
 //   node robot.mjs --only C...,C...   only the groups with these tokens
+//                                     (without it also the groups of all earlier test runs; many of
+//                                     their wallets are empty, so "cannot pay" is the right answer)
 //   node robot.mjs --log file.json    where to write what it did, target/robot/log.json by default
 //   node robot.mjs --memory f.json    what it knows about the groups, target/robot/memory.json by default
 //

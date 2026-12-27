@@ -33,13 +33,15 @@ const portrait=name=>'data:image/webp;base64,'+fs.readFileSync('art/'+name+'.web
 const faces=Object.fromEntries(['anna','jessica','john'].flatMap(who=>['worry','happy'].map(mood=>[who+'-'+mood,portrait(who+'-'+mood)])))
 const {altered,repeat}=ledger.runs.cafe
 page('index.html','story.html','story.css',
-  data({liveVersion:createHash('sha256').update(read('live.js')).digest('hex').slice(0,8),faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx,forgive:forgive.refusedForgiving.tx,auto:auto.dayCame.cleared.tx}}),read('solver.js'),read('own.js'),read('story.js'),read('phone.js'),read('what.js'),read('group.js'),read('month.js'),read('play.js'))
+  data({liveVersion:createHash('sha256').update(read('live.js')).digest('hex').slice(0,8),faces,recorded:live.steps,proof:{contract:ledger.contract,altered,repeat,early:early.refusedEarlyNetting.tx,forgive:forgive.refusedForgiving.tx,auto:auto.dayCame.cleared.tx,autoPaid:auto.dayCame.paid[0].tx,autoEarly:auto.beforeTheDay.tx}}),read('solver.js'),read('own.js'),read('story.js'),read('phone.js'),read('what.js'),read('group.js'),read('month.js'),read('play.js'))
 fs.writeFileSync('index.html',read('index.html').replace('art:film',()=>portrait('film')))
 
 // receipt.html: one transaction in plain words, read from Stellar by the visitor's browser.
 const deployment=JSON.parse(read('../deployments/testnet.json'))
 page('receipt.html','receipt.template.html','story.css',
-  data({contracts:{'IBITI Loop':deployment.contract,'IBITI Round':deployment.round,'IBITI Finish':deployment.finish}}),read('receipt.js'))
+  data({contracts:{'IBITI Loop':deployment.contract,'IBITI Round':deployment.round,'IBITI Finish':deployment.finish},rpc:deployment.rpc,
+    saved:Object.fromEntries(Object.entries(JSON.parse(read('../deployments/runs/answers.json')).answers).map(([tx,{refused,off}])=>[tx,{refused,off}]))}),
+  read('answer.mjs').replace('export function','function'),read('receipt.js'))
 
 // network.html: thirty companies, for those who want the numbers.
 page('network.html','template.html','style.css',read('engine.js'),read('solver.js'),

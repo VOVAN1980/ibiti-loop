@@ -2,7 +2,7 @@
 
 `check.mjs` compares two snapshots of a set of invoices, before and after, with
 the reductions planned beforehand. It shares no code with the contract or the
-page. Node.js 20 or newer, no packages.
+page. Node.js 22.12 or newer, no packages.
 
     node check/test.mjs
     node check/check.mjs deployments/state/cafe.json
@@ -34,5 +34,5 @@ are read from the contract by `scripts/testnet.mjs`; everything else, including
 that no money moved is the transaction itself: its only events are `netted`.
 `web/link-runs.mjs` compares recorded transactions with the snapshots.
 
-`mutants.py` is a different check, of the tests themselves: it plants 28 bugs in
+`mutants.py` is a different check, of the tests themselves: it plants 47 bugs in
 a copy of the contract, one at a time, and shows which test catches each.

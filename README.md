@@ -16,12 +16,28 @@ Now Anna owes $30, and she has $30. She pays Jessica, Jessica takes $10 out of i
 for John, and everybody is even: $2,950 of debt closed with Anna's $30 and no
 loan.
 
+**What is new:** one permission is enough, because the contract itself says no. It refuses
+[any day but the agreed one](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a), and it refuses to swap
+[money you should get today for a debt due later](https://vovan1980.github.io/ibiti-loop/receipt.html#en/4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d).
+
 **Who needs this?** Small firms that wait for money from each other.
 
 **What do they get?** The firm that owes: a much smaller debt, without a loan. The
 firm that waits: an end to the waiting. Whoever runs the group: less cash needed
 for the same business. Stellar: everyday firms whose bills and payments are
 transactions on its network.
+
+## Check it in five minutes
+
+| | What you do | What you see |
+|---|---|---|
+| 30 s | Open the [live page](https://vovan1980.github.io/ibiti-loop/), press "Run it live on Stellar" | every step with a receipt, the last one "Refused" with the reason |
+| 1 min | On the same page: "See it run by itself" | a calendar; nobody presses anything after the start |
+| 10 s | `npm --prefix scripts install` | needed once for the commands below, Node.js 22.12 or newer |
+| 10 s | `node scripts/testnet.mjs ledger` | reads five recorded runs back from Stellar: "All five runs on Stellar match the README." |
+| 3 min | `node scripts/testnet.mjs auto` | new test firms; the program clears and pays without a browser: "All eight cases ended as they should." |
+
+With Rust there is also `cargo test`: 2 to 3 minutes for the first build, then 8, 50 and 5 passed.
 
 ## Try it
 
@@ -96,7 +112,9 @@ the program clears the circles, before anyone looks for cash.
 since the early 1990s. In 2025 about 1,000 firms a month sent in their bills, and
 about 58 million euros of debt was cleared: the sum of the
 [12 monthly reports of AJPES](https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf),
-2 to 3% of all the debt reported. In a simulation on real invoices of the Sardex
+2 to 3% of all the debt reported. The law makes some firms take part. But in every month of
+2025 between 30% and 38% of the reported debt came in voluntarily, and more than half of the
+firms (55 to 61%) got at least part of their debts cleared. In a simulation on real invoices of the Sardex
 network in Sardinia, netting cut net internal debt by about 25%
 ([Fleischman, Dini, Littera 2020](https://www.mdpi.com/1911-8074/13/12/295)).
 IBITI Loop is for groups that have no such office.
@@ -104,8 +122,14 @@ IBITI Loop is for groups that have no such office.
 **The need is common.** 52% of EU companies reported problems from late payments
 in 2025 ([EU Payment Observatory](https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf)).
 
-**Who pays for it?** The contract takes no fee. We expect the organiser to pay the
-network costs measured below. No real group has tested this yet.
+**What it costs.** By the prices measured below, a group of 30 firms with 96 bills a month
+pays about $3 a month: $2.06 to write the bills down, less than a cent to clear them, about
+$0.80 for the rent of the contracts. Payments of what is left and a computer for the program
+come on top. The contract takes no fee.
+
+**Who pays for it?** Our assumption, not tested yet: the organiser, because the members need
+less cash and have a reason to stay. No real group has tried this so far, and we have not
+interviewed any.
 
 ## The clearing day, without a button
 
@@ -125,10 +149,16 @@ creditor both sides confirmed, and only within the limit. Too little money? Then
 debt stays. One `revoke` stops everything.
 
 ```sh
-node scripts/robot.mjs --seconds 120    # works for two minutes; without the option, until you stop it
+npm --prefix scripts install            # once
 node scripts/testnet.mjs auto           # eight cases in three minutes, the program as a second process
 node scripts/testnet.mjs many           # 104 firms with one currency; the program is stopped and started again
+node scripts/robot.mjs --only C...      # serves one group, named by its token, until you stop it
 ```
+
+Without `--only` the program serves every group on the contract. There it meets the test groups
+of all earlier runs. Many of their wallets are empty on purpose, so it prints "cannot pay, the
+debt stays" for them. That is the right answer, not a fault. `--seconds 120` stops it after two
+minutes, once the round it is in has ended.
 
 | Case | What happened | Receipt |
 |---|---|---|
@@ -162,8 +192,8 @@ join a group, real money, accounting software. It is a tested, automated prototy
 ## What is new here
 
 Netting is an old idea, and other teams build it on Stellar too. We read the
-public code of five of them on 27 December 2026. Cycles Protocol works on it
-outside Stellar.
+public code of six of them on 27 December 2026. Tobin, SettleZK and NetSettle also work on
+netting on Stellar; we have not compared them. Cycles Protocol works on it outside Stellar.
 
 | | Who agrees to a settlement | Due dates | What it does that we do not |
 |---|---|---|---|
@@ -172,6 +202,7 @@ outside Stellar.
 | [NetCircle](https://github.com/Fatihmaull/bridgehack) | every participant consents to each cycle | only bills with the same period label are netted together | an admin decides disputes; deposits go back if one firm does not pay |
 | [Nodus](https://github.com/mansep12/nodus) | every party signs each settlement | stored, not checked when settling | an app where firms sign with a passkey; a separate key for the accountant |
 | [KLIRING](https://github.com/unuserv01-lab/kliring) | each firm signs a grant for one fixed set of invoices | none | programs compete and the contract keeps the best plan; each firm caps its amount |
+| [SetOff](https://github.com/SetOff-Org/setoff-contracts) | the operator admits the members, who then record what they owe | none; one time window for the whole group, and anyone may settle it once it is overdue | every net debt is covered by a deposit, so a settlement cannot fail |
 | **IBITI Loop** | each firm permits netting once per asset, on agreed days, until a date or until it takes that back; every new invoice is still confirmed by both sides | **each firm sets how much time it may lose, and the contract enforces it** | |
 
 1. **Time is money, and the contract knows it.** We found this rule in none of the
@@ -187,6 +218,11 @@ outside Stellar.
    holiday does not stop thirty firms. In the live round the loop is
    closed by an account that is none of the three firms.
    Test: `anyone_can_settle_without_a_single_signature`.
+3. **Netting first, money second.** Each firm sets its own clearing days, an end date and a
+   limit. The contract takes a payment only when a whole clearing day has passed with the bill
+   and the permission in place, so every debt first has its chance to go away without money.
+   We found this in none of the six. The payment itself uses the ordinary allowance of a
+   Stellar token.
 
 ## Why a ledger, and why Stellar
 
@@ -311,7 +347,8 @@ deployments` brings ours back.
 - **47 planted bugs.** `python check/mutants.py` puts them into a copy of the
   contract one by one. The tests catch all of them: `check/mutants.log`. It
   needs Python 3 and about 10 minutes.
-- **The program.** `node scripts/day-test.mjs`, 27 tests without a network: the same edges as
+- **The program.** `node scripts/day-test.mjs`, 27 tests that need the install above but no
+  network: the same edges as
   in the contract's tests, a restart after nine days, a server that lags behind, a file that
   cannot be saved, two copies at once, circles too big for one transaction.
 - **The contract on Stellar is this code.** On every push GitHub builds all three
@@ -345,6 +382,8 @@ deployments` brings ours back.
 - Permission covers every accepted invoice in that asset, also ones not yet due.
   Netting is final: dispute or revoke before it happens.
 - On the agreed day anyone can settle first. The maximum is reached only if the best plan is.
+- The program is written for Testnet: it gets the money for its fees from the test faucet.
+  Without `--only` it serves every group on the contract, so strangers could keep it busy.
 - Whether netting legally discharges a debt depends on the country and on the
   contract between the firms. Insolvency of a member is not handled.
 - No audit, no mainnet, no real users yet.

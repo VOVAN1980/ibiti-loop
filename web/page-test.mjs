@@ -170,6 +170,27 @@ test('the month: the calendar follows the ledger, and only a finished month is a
   assert.match(p.$('monthProblem').innerHTML,/Our recorded clearing/)
   assert.doesNotMatch(p.$('monthCaption').textContent,/even/)
 })
+test('the short way: three buttons under the first story lead to blocks that exist',()=>{
+  for(const language of ['#en','#ru']){
+    const p=open(language)
+    for(const [button,block] of [['toMonth','month'],['toDates','dates'],['toGroup','group']]){
+      let seen=false
+      p.$(block).scrollIntoView=()=>{seen=true}
+      assert(p.$(button).textContent.length>12)
+      p.$(button).onclick()
+      assert(seen,block)
+    }
+    assert.equal([...p.$('proofs').innerHTML.matchAll(/receipt\.html#(en|ru)\/[a-f0-9]{64}/g)].length,3)
+  }
+})
+test('a receipt says why, in both languages, for every number the contract can give there',()=>{
+  const page=readFileSync(new URL('receipt.html',import.meta.url),'utf8'),saved=JSON.parse(readFileSync(new URL('../deployments/runs/answers.json',import.meta.url),'utf8')).answers
+  const why=/const why=\{([\s\S]*?)\n\}/.exec(page)[1],known=new Set([...why.matchAll(/^(\w+):\['[^']{15,}','[^']{15,}'\]/gm)].map(m=>m[1]))
+  for(const [tx,{refused}] of Object.entries(saved)){
+    assert(page.includes(tx))
+    if(refused)assert(known.has(String(refused)),tx+' '+refused)
+  }
+})
 test('a name is only text',()=>{
   const p=open()
   p.type(0,'from','<img src=x>')

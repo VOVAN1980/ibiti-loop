@@ -46,6 +46,7 @@ function drawMonth(){
     '<g class="summer" transform="translate(435 268)"><rect x="-58" y="-24" width="116" height="48" rx="12"/><text y="-3">$500</text><text y="15" class="small2">'+tr('in summer','летом')+'</text></g>'+
     (step==='refused'&&month.day<9?'<g class="no" transform="translate(320 150) rotate(-4)"><rect x="-108" y="-26" width="216" height="52" rx="12"/><text y="10">'+tr('TOO EARLY','ЕЩЁ РАНО')+'</text></g>':'')
   drawCalendar()
+  $('proofs').innerHTML=receipt(proof.autoEarly,tr('too early, refused','раньше дня, отказано'))+', '+receipt(proof.auto,tr('circle cleared','круг убран'))+', '+receipt(proof.autoPaid,tr('rest paid','остаток заплачен'))
   $('monthCaption').textContent=tr(...monthCaptions[step])
   const left=12-month.day
   $('monthHead').textContent=done?tr('It did everything by itself','Всё сделала сама'):busy?!month.steps.opened?tr('They are signing…','Подписывают…'):cleared?tr('Now the rest…','Теперь остаток…'):left>0?tr('Days until the clearing: ','До зачёта дней: ')+left:tr('12 January. The program is at work…','12 января. Программа работает…'):tr('Let the calendar run','Запустите календарь')

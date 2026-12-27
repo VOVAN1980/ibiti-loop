@@ -41,6 +41,11 @@ balance is not the expected one, the page stops and says so.
 names and success or failure against recorded RPC answers in `tx-proof.json`.
 `verify-rpc.mjs` downloads those answers while the network still has them.
 
+A receipt reads the transaction from Horizon and the reason of a refusal, or the amount that
+came off the bills, from Stellar's RPC server. That server forgets after seven days. For the
+transactions linked in the main README `save-answers.mjs` has saved its answers in
+`deployments/runs/answers.json`; the receipt then says that it shows our copy.
+
 ## The network of thirty
 
 96 uneven invoices, seed 20261226. F26 and F27 only pay, F28 and F29 only

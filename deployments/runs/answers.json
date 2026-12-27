@@ -1,0 +1,389 @@
+{
+ "note": "Answers of https://soroban-testnet.stellar.org (getTransaction, xdrFormat json), saved 2026-12-27",
+ "answers": {
+  "7a282305a87a9d40a9e9c935495277e2e94dae8153b753d1d68c7e792640c9d6": {
+   "ledger": 6476226,
+   "at": "2026-12-27T20:53:10.000Z",
+   "off": [
+    {
+     "amount": 970,
+     "bills": 3
+    }
+   ]
+  },
+  "de4cdd45f1c9998b52e97f606a03e61187ad3ecf46a04338caf3f90047106e8c": {
+   "ledger": 6476225,
+   "at": "2026-12-27T20:53:05.000Z",
+   "off": [
+    {
+     "amount": 1000,
+     "bills": 30
+    }
+   ]
+  },
+  "71cb2c7e886ef83ba11b3a8ae41ce09a62b63bbf19dd7c9a95edf8c9d7ced8f7": {
+   "ledger": 6476179,
+   "at": "2026-12-27T20:49:15.000Z",
+   "off": [
+    {
+     "amount": 300,
+     "bills": 3
+    },
+    {
+     "amount": 80,
+     "bills": 3
+    }
+   ]
+  },
+  "40ed5a691504d03a8b9de2de9489b1fd9e942799930425aad99c43718bb1435a": {
+   "ledger": 6476227,
+   "at": "2026-12-27T20:53:15.000Z",
+   "refused": 5,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 5
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "bc84bc2ec5a6cc7f07682e6e9036e275262f72fce414d6419e3c143ab5c31440": {
+   "ledger": 6476224,
+   "at": "2026-12-27T20:53:00.000Z",
+   "refused": 4,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 4
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a": {
+   "ledger": 6477204,
+   "at": "2026-12-27T22:14:40.000Z",
+   "refused": 18,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 18
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "5807c62639142f9e528ea82e33d36bd321a67aff12f2a3c508d584e533f3bc78": {
+   "ledger": 6477215,
+   "at": "2026-12-27T22:15:35.000Z",
+   "off": [
+    {
+     "amount": 39,
+     "bills": 3
+    }
+   ]
+  },
+  "cf34970c904acb42198a5d9ca7497b9f3a2c8b1e7ac47a026875f73a421247a7": {
+   "ledger": 6477223,
+   "at": "2026-12-27T22:16:15.000Z",
+   "off": []
+  },
+  "4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d": {
+   "ledger": 6476178,
+   "at": "2026-12-27T20:49:10.000Z",
+   "refused": 14,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 14
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "c062233aa2c3b048bda6bfa895632735a4ba295489536417f8e45dd5550226a3": {
+   "ledger": 6476178,
+   "at": "2026-12-27T20:49:10.000Z",
+   "refused": "signature",
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "auth": "invalid_action"
+         }
+        }
+       ],
+       "data": {
+        "vec": [
+         {
+          "string": "Unauthorized function call for address"
+         },
+         {
+          "address": "GBYAYC65DYHXD4YXXKC3QRETATI2VUIBOCOYAUPJW7FYM2DIVT5BVQXJ"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "auth": "invalid_action"
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating error to VM trap from failed host function call: require_auth"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "edb8a899d32862d55adf48b56eed7840b1384e37e31eadbed90f03a8d6a69242": {
+   "ledger": 6458805,
+   "at": "2026-12-26T20:41:25.000Z",
+   "off": []
+  },
+  "470a2b146377f40458a4b3eef3f1d6051331b4de278e1049e51bbb6d6468ca43": {
+   "ledger": 6477225,
+   "at": "2026-12-27T22:16:25.000Z",
+   "off": []
+  },
+  "65a24a968afe3b1c420af44cc754e9935d58e6486d130962af208983b40a2018": {
+   "ledger": 6477215,
+   "at": "2026-12-27T22:15:35.000Z",
+   "refused": 13,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 13
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "63e00141f923609512beaaacfa0f6a9d58059333dbd907743cf4b0a652d1e00f": {
+   "ledger": 6477216,
+   "at": "2026-12-27T22:15:40.000Z",
+   "refused": "plan",
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CAOQZOQDNNCS2LO6IMHNUGSM7PLMYYHX3AWMMR3Z5FOIROUTJBLLZ7EJ",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 1
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "0b406433d9efcab2b180aec2ec7278d9c7b66d9d5ec049579af06f4a4613c5f4": {
+   "ledger": 6477217,
+   "at": "2026-12-27T22:15:45.000Z",
+   "off": [
+    {
+     "amount": 30,
+     "bills": 3
+    }
+   ]
+  },
+  "78f17338dae38ef65086aafc6723b4b4d07f1ad2ee66bcfbd145c6830a74ce24": {
+   "ledger": 6477217,
+   "at": "2026-12-27T22:15:45.000Z",
+   "off": [
+    {
+     "amount": 39,
+     "bills": 3
+    }
+   ]
+  },
+  "7fba52fad706e56e1f9b753235dc6696b4142144b45e66553b8538a82014ab31": {
+   "ledger": 6477232,
+   "at": "2026-12-27T22:17:00.000Z",
+   "refused": 5,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 5
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "dd43eded17260496d00596075c4cb9d959766698543a331148ee73d8c7b2d3fb": {
+   "ledger": 6477218,
+   "at": "2026-12-27T22:15:50.000Z",
+   "off": [
+    {
+     "amount": 67,
+     "bills": 13
+    },
+    {
+     "amount": 60,
+     "bills": 13
+    },
+    {
+     "amount": 63,
+     "bills": 13
+    },
+    {
+     "amount": 62,
+     "bills": 13
+    },
+    {
+     "amount": 65,
+     "bills": 13
+    }
+   ]
+  },
+  "f985726ab88ab05cfd4b0b4940e61e28f669035311892af5155f8b2a58213eb2": {
+   "ledger": 6477219,
+   "at": "2026-12-27T22:15:55.000Z",
+   "off": [
+    {
+     "amount": 61,
+     "bills": 13
+    },
+    {
+     "amount": 64,
+     "bills": 13
+    },
+    {
+     "amount": 66,
+     "bills": 13
+    }
+   ]
+  }
+ }
+}
