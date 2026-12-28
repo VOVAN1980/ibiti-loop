@@ -25,9 +25,10 @@ const frames=[
   const spots=[[52,48],[180,24],[308,48],[52,162],[180,184],[308,162]]
   return spots.map(([x,y])=>'<path d="M180 108L'+x+' '+y+'" stroke="#b9c8ee" stroke-width="3"/>').join('')+
     spots.map(([x,y])=>at(x,y,1,'<rect x="-25" y="-18" width="50" height="33" rx="5" fill="#2456de"/><rect x="-20" y="-13" width="40" height="23" rx="2" fill="#e2e9ff"/><path d="M-13 21h26" stroke="#2456de" stroke-width="5" stroke-linecap="round"/>')).join('')+
-    '<rect x="136" y="66" width="88" height="84" rx="9" fill="#fff" stroke="#2456de" stroke-width="4"/><path d="M152 66v84" stroke="#2456de" stroke-width="3"/><path d="M164 88h46M164 106h46M164 124h30" stroke="#9fb4e8" stroke-width="5" stroke-linecap="round"/>'},
- line:['And why Stellar?','А зачем Stellar?'],
- more:['The notebook with the debts is kept there, on many computers at once. Nobody can change it in secret: not John, and not we.','Там лежит тетрадь с долгами, сразу на многих компьютерах. Тайком её не подправит никто: ни Джон, ни мы.']},
+    // Blocks that hang together, each with a confirmed record.
+    '<path d="M124 105H236" stroke="#2456de" stroke-width="7"/>'+[124,180,236].map(x=>'<rect x="'+(x-21)+'" y="84" width="42" height="42" rx="9" fill="#121f3a" stroke="#fff" stroke-width="3"/><path d="M'+(x-9)+' 105l6 7 12-14" fill="none" stroke="#68ebbe" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>').join('')},
+ line:['Why Stellar?','Почему Stellar?'],
+ more:['Stellar maintains a shared, verifiable record of confirmed invoices. Soroban smart contracts enforce signatures, amounts, due dates and permissions, execute netting, and make every settlement independently verifiable.','Stellar хранит подтверждённые предприятиями обязательства. Смарт-контракты Soroban проверяют подписи, суммы, сроки и разрешения, выполняют взаимозачёт и фиксируют результат в блокчейне. Каждую операцию можно независимо проверить.']},
 {dark:true,picture:()=>'<text x="180" y="92" class="owed">'+money(2950)+'</text><path d="M74 78L286 62" stroke="#ff8f82" stroke-width="7" stroke-linecap="round"/>'+at(180,152,1.25,note(30)),
  line:['$2,950 of debt closed, with only $30','Закрыть $2\u00a0950 долгов, имея всего $30'],
  more:['Without a bank and without a loan.','Без банка и без кредита.']}
