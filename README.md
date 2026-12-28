@@ -1,5 +1,8 @@
 # IBITI Loop
 
+An automated system in which companies settle what they owe each other, on the Stellar
+blockchain.
+
 **$2,910 of debt gone. $0 moved.**
 
 **[Try it live](https://vovan1980.github.io/ibiti-loop/)**, no wallet needed ·
