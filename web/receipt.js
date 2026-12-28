@@ -45,6 +45,8 @@ const why={
 14:['Netting violates the agreed restrictions on payment dates.','Взаимозачёт нарушает согласованные ограничения на сроки оплаты.'],
 18:['It was not the agreed clearing day. Payment with funds is possible on any day.','На этот день взаимозачёт не был согласован. Оплата средствами доступна в любой день.'],
 20:['The payment day for remaining balances has not come yet.','День оплаты остатка ещё не наступил.'],
+funds:['The debtor’s wallet does not have enough funds.','В кошельке должника недостаточно средств.'],
+limit:['The payment is above the limit the debtor authorised, or there is no such authorisation.','Платёж больше разрешённого должником лимита, или разрешения нет.'],
 plan:['An invoice changed after the settlement was calculated.','Счёт изменился после выполнения расчёта.'],
 signature:['Required participant authorisation is missing.','Отсутствует необходимая авторизация участника.']
 }

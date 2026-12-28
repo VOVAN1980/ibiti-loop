@@ -249,11 +249,14 @@ $('ownRun').onclick=async()=>{
 }
 
 // ---- Due dates -------------------------------------------------------------
-const when={state:'idle',steps:{}}
-const dateSteps=['opened','refused','paid','rent']
+// `shift`: how many days later a debt may be due that Jessica lets her money be netted with. Zero in the story.
+const when={state:'idle',steps:{},shift:0}
+const dateSteps=()=>when.shift?['opened','agreed','netted']:['opened','refused','paid','rent']
 const dateText={
 opened:[['John owes Jessica $500 today','Джон должен Джессике $500 сегодня'],['And in summer she has to give him $500.','А летом она обязана отдать ему $500.']],
 refused:[['John: “Nobody pays anybody!”','Джон: «Никто никому не платит!»'],['Refused! He has to pay today.','Отказано! Платить надо сегодня.'],['Will it work?','Получится?']],
+agreed:[['Jessica allows netting with a debt due up to 200 days later','Джессика разрешает зачёт с долгом, срок которого до 200 дней позже'],['She signs it herself, and it is recorded on Stellar.','Она подписывает это сама, и согласие записано в Stellar.']],
+netted:[['John asks for the same netting again','Джон просит о том же взаимозачёте'],['The contract accepts it: both $500 are cleared, no transfer. In summer Jessica owes nothing, but she got no money for the rent today.','Контракт принял запрос: оба долга по $500 погашены, перевода нет. Летом Джессика ничего не должна, но и денег на аренду сегодня не получила.'],['Will the contract let it through now?','Пропустит ли его контракт теперь?']],
 paid:[['John gives Jessica the $500','Джон отдаёт Джессике $500'],['Now she has money for the rent.','Теперь ей есть чем платить за аренду.'],['His trick did not work: he still owes it today.','Хитрость не прошла, он всё ещё должен сегодня.']],
 rent:[['Jessica pays her rent, $500','Джессика платит за аренду $500'],['In time! And in summer she has to give John his $500.','Успела! А летом она обязана отдать Джону его $500.'],['Will she make it today?','Успеет ли она сегодня?']]
 }
@@ -262,14 +265,16 @@ idle:['Jessica has to pay her rent today. And John does not want to give her the
 opened:['Now John tries to get out of it…','Сейчас Джон попробует отвертеться…'],
 refused:['No luck! He still owes her $500 today.','Не вышло! Он по-прежнему должен ей $500 сегодня.'],
 paid:['John gave Jessica the $500. Now she can pay her rent.','Джон отдал Джессике $500. Теперь она может заплатить за аренду.'],
+agreed:['It is her decision. Now the contract may net today’s debt with the one of summer.','Это её решение. Теперь контракт может зачесть сегодняшний долг с летним.'],
+netted:['Both debts are cleared. John keeps his $500, and Jessica has to find the rent elsewhere. That is why the rule asks her first.','Оба долга погашены. $500 остались у Джона, а деньги на аренду Джессике придётся искать. Поэтому правило сначала спрашивает её.'],
 rent:['The rent is paid. And in summer Jessica has to give John his $500.','Аренда оплачена. А летом Джессика обязана отдать Джону его $500.']
 }
 // Money in the pockets of John and Jessica.
 const datePurses={paid:[0,500],rent:[0,0]}
 function drawDates(){
-  const real=dateSteps.filter(n=>when.steps[n]).at(-1)??'idle',step=when.shown??real,busy=when.state==='running',done=when.state==='done'
-  const paid=step==='paid'||step==='rent',rent=step==='rent',[his,hers]=datePurses[step]??[500,0]
-  const says={idle:[['Nobody pays anybody!','Никто никому не платит!'],['And my rent today?','А чем платить аренду?']],refused:[['Oh…','Эх…'],['Pay me today!','Плати сегодня!']],paid:[['Here you are','Вот, держи'],['Thank you!','Спасибо!']],rent:[['See you in summer!','До лета!'],['I made it!','Я успела!']]}
+  const real=dateSteps().filter(n=>when.steps[n]).at(-1)??'idle',step=when.shown??real,busy=when.state==='running',done=when.state==='done'
+  const netted=step==='netted',paid=step==='paid'||step==='rent'||netted,rent=step==='rent',[his,hers]=datePurses[step]??[500,0]
+  const says={idle:[['Nobody pays anybody!','Никто никому не платит!'],['And my rent today?','А чем платить аренду?']],refused:[['Oh…','Эх…'],['Pay me today!','Плати сегодня!']],agreed:[['Then we net it!','Тогда зачёт!'],['I allow it','Я разрешаю']],netted:[['We are even','Мы в расчёте'],['And the rent?','А аренда?']],paid:[['Here you are','Вот, держи'],['Thank you!','Спасибо!']],rent:[['See you in summer!','До лета!'],['I made it!','Я успела!']]}
   const [john,jessica]=says[step]??says.idle
   const face=(x,key,name,mood,has)=>
     '<g transform="translate('+x+' 238)"><circle r="62" fill="'+(mood==='happy'?'#159574':'#f0a020')+'"/><image href="'+faces[key+'-'+mood]+'" x="-58" y="-58" width="116" height="116" clip-path="url(#round)"/><text y="90" class="name">'+tr(...name)+'</text>'+pocket(money(has),has,115)+'</g>'
@@ -277,18 +282,19 @@ function drawDates(){
   // The bill of today is big and red, the one of summer is pale: it is far away.
   const bill=(y,cls,label,closed)=>'<g transform="translate(320 '+y+')" class="'+cls+'"><g class="bills"><g class="'+(closed?'done':'')+'"><rect x="-58" y="-23" width="116" height="46" rx="14"/><text y="9">'+(closed?'✓ $0':'$500')+'</text></g></g><g class="when" transform="translate(0 '+(cls==='today'?-40:40)+')"><rect x="-76" y="-15" width="152" height="30" rx="8"/><text y="6">'+label+'</text></g></g>'
   $('datesPicture').innerHTML='<title id="datesAlt">'+tr('Today John has to give Jessica $500, she needs them for the rent. In summer she has to give him $500.','Сегодня Джон должен отдать Джессике $500, они нужны ей на аренду. Летом она должна отдать ему $500.')+'</title>'+
-    '<path class="way'+(paid?' done':'')+'" d="M176 208Q320 176 460 206"/><path class="way idle" d="M464 276Q320 312 180 278"/>'+
-    face(110,'john',['John','Джон'],step==='refused'?'worry':'happy',his)+face(530,'jessica',['Jessica','Джессика'],step==='idle'||step==='opened'?'worry':'happy',hers)+
+    '<path class="way'+(paid?' done':'')+'" d="M176 208Q320 176 460 206"/><path class="way'+(netted?' done':' idle')+'" d="M464 276Q320 312 180 278"/>'+
+    face(110,'john',['John','Джон'],step==='refused'?'worry':'happy',his)+face(530,'jessica',['Jessica','Джессика'],step==='idle'||step==='opened'||step==='agreed'||netted?'worry':'happy',hers)+
     say(146,john,-34)+say(494,jessica,34)+
-    bill(192,'today',tr('TODAY','СЕГОДНЯ'),paid)+bill(296,'later',tr('IN SUMMER','ЛЕТОМ'))+
+    bill(192,'today',tr('TODAY','СЕГОДНЯ'),paid)+bill(296,'later',tr('IN SUMMER','ЛЕТОМ'),netted)+
     '<g class="rent'+(rent?' paid':'')+'" transform="translate(530 398)"><rect x="-100" y="-29" width="200" height="58" rx="8"/><text y="-5">'+tr('RENT $500','АРЕНДА $500')+'</text><text y="19">'+(rent?tr('✓ paid','✓ оплачена'):tr('pay today!','платить сегодня!'))+'</text></g>'+
     (step==='refused'?'<g class="no" transform="translate(320 244) rotate(-7)"><rect x="-124" y="-33" width="248" height="66" rx="12"/><text y="12">'+tr('REFUSED','ОТКАЗАНО')+'</text></g>':'')+'<g id="datesFlying"></g>'
   $('datesCaption').textContent=tr(...dateCaptions[step])
-  $('datesHead').textContent=done?tr('Jessica made it in time','Джессика успела'):busy?tr('Happening right now','Происходит прямо сейчас'):tr('Will John get his way?','Получится ли у Джона?')
+  $('datesHead').textContent=done&&when.shift?tr('Netted, because Jessica allowed it','Зачтено, потому что Джессика разрешила'):done?tr('Jessica made it in time','Джессика успела'):busy?tr('Happening right now','Происходит прямо сейчас'):tr('Will John get his way?','Получится ли у Джона?')
   $('datesRun').disabled=busy
   $('datesRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Try it live on Stellar','Проверить вживую в Stellar')
-  $('datesNote').innerHTML=done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>.'):tr('Free. No wallet. About 25 seconds. Test money.','Бесплатно. Без кошелька. Около 25 секунд. Деньги тестовые.')
-  $('datesSteps').innerHTML=stepList(dateSteps,dateText,when)
+  $('datesNote').innerHTML=done&&when.shift?tr('Done in '+when.seconds+' seconds. The same request was refused without her permission: choose “No” and compare.','Готово за '+when.seconds+' с. Без её разрешения такой же запрос отклонён: выберите «Нет» и сравните.'):done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>.'):tr('Free. No wallet. About 25 seconds. Test money.','Бесплатно. Без кошелька. Около 25 секунд. Деньги тестовые.')
+  $('datesChoose').innerHTML=choice(tr('Jessica allows netting with a later debt','Джессика разрешает зачёт с более поздним долгом'),'shift',[[0,tr('No','Нет')],[200,tr('Yes, up to 200 days','Да, до 200 дней')]],when.shift,busy)
+  $('datesSteps').innerHTML=stepList(dateSteps(),dateText,when)
   $('datesProblem').hidden=when.state!=='failed'
   $('datesProblem').innerHTML=when.state==='failed'?tr(...silent)+receipt(proof.early,tr('Our recorded refusal','Наш записанный отказ')):''
 }
@@ -302,6 +308,13 @@ function dateFlight(name){
   clearTimeout(when.timer)
   when.timer=setTimeout(()=>{when.shown=undefined;drawDates()},1800)
 }
+$('datesChoose').onclick=e=>{
+  const picked=e.target.closest('[data-key]')
+  if(!picked||when.state==='running')return
+  clearTimeout(when.timer)
+  Object.assign(when,{state:'idle',steps:{},shown:undefined,shift:Number(picked.dataset.value)})
+  drawDates()
+}
 $('datesRun').onclick=async()=>{
   clearTimeout(when.timer)
   Object.assign(when,{state:'running',steps:{},shown:undefined})
@@ -311,11 +324,11 @@ $('datesRun').onclick=async()=>{
     await loadLive()
     await IBITILive.rent((name,data)=>{
       if(name==='refused'&&data.code!==14)throw Error('Unexpected rejection code '+data.code)
-      if(name==='paid'&&data.open.join()!=='0,500')throw Error('Unexpected balances '+data.open)
+      if(name==='paid'&&data.open.join()!=='0,500'||name==='netted'&&(data.open.join()!=='0,0'||data.cash.join()!=='500,0'))throw Error('Unexpected balances '+data.open)
       when.steps[name]=data
       when.seconds=Math.round(data.seconds)
       dateFlight(name)
-    })
+    },{shift:when.shift})
     if(when.shown)await pause(1900) // the last banknote is still on its way
     when.state='done'
   }catch(e){console.warn(e);clearTimeout(when.timer);when.shown=undefined;when.state='failed'}

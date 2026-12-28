@@ -38,13 +38,28 @@ funds move from the debtor's wallet to the creditor's. It is possible on any day
 smart contracts enforce signatures, amounts, due dates and permissions, execute netting, and
 make every settlement independently verifiable.
 
+**The same three invoices, two ways**
+
+| | Every invoice paid in full, one by one | With IBITI Loop |
+|---|---|---|
+| Obligations | $2,950 | $2,950 |
+| Starting funds needed | $1,000 | $30, which Anna has |
+| Cleared through netting | $0 | $2,910 |
+| Transfers between participants | $2,950 | $40: $30 from Anna, then $10 of it from Jessica |
+
+The left column is the best of all six possible orders, with received money used again, no
+loans and no part payments: `node web/cash.mjs`. Part payments would change it. Network
+fees are separate. This is one example, not a promise for every group.
+
 ## Check it in five minutes
 
 | | What you do | What you see |
 |---|---|---|
 | 30 s | Open the [live page](https://vovan1980.github.io/ibiti-loop/), press "Run it live on Stellar" | every step with a receipt, the last one "Refused" with the reason |
-| 1 min | On the same page: "Automatic settlement" | a calendar; no action is needed after the start |
-| 10 s | `npm --prefix scripts install` | needed once for the commands below, Node.js 22.12 or newer |
+| 1 min | [The calendar](https://vovan1980.github.io/ibiti-loop/#en/month), choose Anna's funds and limit | with $30 everything is paid; with $0 the netting still works, the payment is refused, and the debts of $30 and $10 stay visible |
+| 25 s | [Due dates](https://vovan1980.github.io/ibiti-loop/#en/dates), without and with Jessica's permission | the same request: refused, then accepted |
+| 1 min | [30 businesses](https://vovan1980.github.io/ibiti-loop/network.html#en), a recorded run | $74,837 cleared in four transactions, each with its receipt |
+| 10 s | `npm --prefix scripts ci` | needed once for the commands below, Node.js 22.12 or newer |
 | 10 s | `node scripts/testnet.mjs ledger` | reads five recorded runs back from Stellar: "All five runs on Stellar match the README." |
 | 3 min | `node scripts/testnet.mjs auto` | new test firms; the scheduler nets and pays without a browser: "All eight cases ended as they should." |
 
@@ -141,7 +156,26 @@ come on top. The contract takes no fee.
 
 **Who pays for it?** Our assumption, not tested yet: the organiser, because the members need
 less cash and have a reason to stay. No real group has tried this so far, and we have not
-interviewed any.
+interviewed any. The next step is a small pilot, a plan so far: three to five firms that already trade
+with each other, their past invoices without names, the result compared with how they really paid.
+
+## Your terms: funds, limit, permission, due date
+
+In the calendar the visitor decides what Anna has ($30 or $0) and how much the contract may
+pay for her by itself ($100, $20 or nothing). With John and Jessica the visitor decides
+whether she lets her money be netted with a debt due later. Nothing is topped up in secret:
+the page reads every wallet and every open invoice back from Stellar and stops if a sum is
+not what was chosen. Recorded with `node scripts/testnet.mjs terms`, one minute:
+
+| Choice | Starting funds | Netting | Payment on the day after | Left |
+|---|---|---|---|---|
+| As planned: limit $100 | Anna $30 | $2,910 [d5449ec4](https://vovan1980.github.io/ibiti-loop/receipt.html#en/d5449ec4d0cb5ca9e586107ffbf8a380390e2f5ff1ac7c158e8aca4e8f7b1e4d) | $30 and $10 paid [9cb97701](https://vovan1980.github.io/ibiti-loop/receipt.html#en/9cb977012d4cbc7f2866ef4525006799093c82eb2ec473fc88d321baf97a6cdb) | $0 |
+| Anna has no money | $0 | $2,910 [5a8db7d5](https://vovan1980.github.io/ibiti-loop/receipt.html#en/5a8db7d509f5f3bba10f9c497a7c7e4b6b836de7257994829d6d88842f4c9496) | **refused**, not enough funds [5ba01002](https://vovan1980.github.io/ibiti-loop/receipt.html#en/5ba010024e3f23261334f4ee84e13312f130fd29c6c29f275b1265ed5ce09a15) | $30 and $10 stay debts |
+| Anna allows only $20 | Anna $30 | $2,910 [9e60c788](https://vovan1980.github.io/ibiti-loop/receipt.html#en/9e60c788635f2d9c7eb6d406eaf1a4d387f621dc290d02be4ad06659f9b77bc1) | **refused**, above the limit [457d025f](https://vovan1980.github.io/ibiti-loop/receipt.html#en/457d025fedbbb6b94670b1df3eae0b787f595e7dcf2c7e585ad5f4f4cf153db9) | $30 and $10 stay debts, Anna keeps her $30 |
+| Anna allows nothing | Anna $30 | $2,910 [b6b1c128](https://vovan1980.github.io/ibiti-loop/receipt.html#en/b6b1c128296d2ed8759be80be0d5ea1d2777b1047ba7ee5f6e95ef5b3eb82a25) | **refused**, no permission [438f1e9e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/438f1e9e320ec7ba94f853818bbf3932eacf69f16e11d337d652405d2e11f6a3) | $30 and $10 stay debts, Anna keeps her $30 |
+| Jessica accepts a debt due up to 200 days later [c6d31d69](https://vovan1980.github.io/ibiti-loop/receipt.html#en/c6d31d698a63a732a1e9f20929d6be395cefa8bf61bbc10a49f9e1d114a18436) | John $500 | both $500 [82be9904](https://vovan1980.github.io/ibiti-loop/receipt.html#en/82be990437a7af6ed8333fe6109d7fa2ad10d4cf5602878164f3f17e64336400) | none | $0; John keeps his $500 |
+
+The debts that stay can be paid on any day.
 
 ## The clearing day, without a button
 
@@ -163,7 +197,7 @@ creditor both sides confirmed, and only within the limit. Too little money? Then
 debt stays. One `revoke` stops everything.
 
 ```sh
-npm --prefix scripts install            # once
+npm --prefix scripts ci                 # once
 node scripts/testnet.mjs auto           # eight cases in three minutes, the program as a second process
 node scripts/testnet.mjs many           # 104 firms with one currency; the program is stopped and started again
 node scripts/robot.mjs --only C...      # serves one group, named by its token, until you stop it
@@ -173,6 +207,9 @@ Without `--only` the program serves every group on the contract. There it meets 
 of all earlier runs. Many of their wallets are empty on purpose, so it prints "cannot pay, the
 debt stays" for them. That is the right answer, not a fault. `--seconds 120` stops it after two
 minutes, once the round it is in has ended.
+
+These cases use other test firms and other sums than Anna's story: a circle of $300, $39 and
+$50, so $117 is netted and $272 paid afterwards.
 
 | Case | What happened | Receipt |
 |---|---|---|
@@ -261,6 +298,19 @@ the same token through the same contract.
 
 ## How it works
 
+```mermaid
+flowchart LR
+  A[Both firms sign the invoice,<br>each firm signs its terms] --> B[(Register in Soroban<br>contracts/loop)]
+  B --> C[Scheduler finds cycles<br>scripts/robot.mjs, day.mjs<br>web/solver.js]
+  C --> D{Contract checks day, due dates,<br>permissions, amounts}
+  D -- yes --> E[Netting, no transfers]
+  D -- no --> F[Refused, nothing changes]
+  E --> G[After the day: the rest is paid from<br>wallet to wallet, within the limit]
+  G --> H[Receipt from Stellar]
+  F --> H
+```
+
+
 1. **Propose and accept.** The creditor issues an invoice, the debtor confirms
    the exact amount and date. Of the document itself only a hash is stored.
 2. **Allow.** Each firm permits netting in one asset, with an expiry date, at any
@@ -317,10 +367,11 @@ node scripts/serve.mjs
 **The same on the command line,** with a link for every step:
 
 ```sh
-npm --prefix scripts install
+npm --prefix scripts ci
 node scripts/testnet.mjs live      # Anna's story, 30 seconds
 node scripts/testnet.mjs group     # five bills of four firms: circles and leftovers in one transaction
 node scripts/testnet.mjs auto      # the agreed day: eight cases, the program clears and pays, three minutes
+node scripts/testnet.mjs terms     # the visitor's choices: no money, low limit, no permission, a later due date
 node scripts/testnet.mjs early     # our own rule about due dates: refused, then allowed by the one who waits
 node scripts/testnet.mjs cafe      # Anna's story with two rejected requests, about a minute
 node scripts/testnet.mjs ledger    # reads five recorded runs back from Stellar, sends nothing

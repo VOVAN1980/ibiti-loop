@@ -11,6 +11,7 @@
 //   node testnet.mjs forgive   somebody who owes tries to forgive the debt herself: refused
 //   node testnet.mjs auto      the agreed day: eight cases, cleared and paid by robot.mjs, a program of its own
 //   node testnet.mjs many      104 firms, 8 independent circles, one currency; the program is stopped and started again
+//   node testnet.mjs terms     the visitor's choices: Anna without money, with a low limit, without permission, and a later date Jessica accepts
 //   node testnet.mjs live      what a visitor's button does, timed
 //   node testnet.mjs network30 30 firms, 96 uneven invoices, 42 overlapping loops
 //   node testnet.mjs ledger    reads our five recorded runs back from Stellar, sends nothing
@@ -30,8 +31,8 @@ import {
 } from '@stellar/stellar-sdk'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { Refused, Testnet, contractError, dates, idList, liveRound, ownBills, sleep } from './live.mjs'
-import { foundGroup, look, planLoops, readWith, tick } from './day.mjs'
+import { Refused, Testnet, contractError, dates, idList, liveRound, ownBills, rent, sleep } from './live.mjs'
+import { foundGroup, liveDay, look, planLoops, readWith, tick } from './day.mjs'
 import { solve } from './solve.mjs'
 
 const server = new rpc.Server('https://soroban-testnet.stellar.org')
@@ -45,6 +46,9 @@ function record(name, data) {
   mkdirSync(file(runs), { recursive: true })
   save(`${runs}${name}.json`, data)
   say(`Saved in ${runs}${name}.json`)
+}
+const expect = (what, got, wanted) => {
+  if (JSON.stringify(got) !== JSON.stringify(wanted)) throw Error(`${what}: ${JSON.stringify(got)} instead of ${JSON.stringify(wanted)}`)
 }
 const save = (name, data) => writeFileSync(file(name), JSON.stringify(data, null, 2) + '\n')
 const explorer = hash => `https://stellar.expert/explorer/testnet/tx/${hash}`
@@ -473,9 +477,6 @@ async function auto() {
   const now = async () => Number((await server.getLatestLedger()).closeTime)
   const until = async time => { while (await now() < time) await sleep(1000) }
   const left = async g => (await net.invoices(g.group.ids)).map(i => Number(i.open / CENT) / 100)
-  const expect = (what, got, wanted) => {
-    if (JSON.stringify(got) !== JSON.stringify(wanted)) throw Error(`${what}: ${JSON.stringify(got)} instead of ${JSON.stringify(wanted)}`)
-  }
   const program = (...options) => new Promise((resolve, reject) => {
     const log = `target/robot/auto-${randomBytes(4).toString('hex')}.json`
     const child = spawn(process.execPath, [fileURLToPath(new URL('robot.mjs', import.meta.url)), '--log', log, '--memory', memory, ...options.map(String)], { stdio: 'inherit' })
@@ -617,6 +618,35 @@ async function early() {
   })
 }
 
+/** What a visitor may choose on the page, each choice once: funds, limit, permission and a later due date. */
+async function terms() {
+  const deployment = load('deployments/testnet.json'), found = {}
+  const month = async (name, choice, open, cash, code) => {
+    const steps = {}
+    await liveDay(deployment, (step, data) => { steps[step] = data }, solve, scValToNative, choice)
+    const last = steps.paid ?? steps.unpaid
+    expect(name, [steps.refused.cash, steps.cleared.open, last.open, last.cash, last.code], [[choice.cash, 0, 0], [30, 10, 0, 500], open, cash, code])
+    found[name] = { ...choice, startingCash: steps.refused.cash, opened: steps.opened.tx, early: steps.refused.tx, cleared: steps.cleared.tx, last: last.tx, contractError: code ?? null, open, cash }
+    say(`${name}: $2,910 netted, then ${code ? 'the payment was refused, error ' + code + '. $30 and $10 stay debts' : '$30 and $10 paid'}. Wallets: ${cash.map(c => '$' + c).join(', ')}. ${last.tx}`)
+  }
+  const shift = async () => {
+    const steps = {}
+    await rent(deployment, (step, data) => { steps[step] = data }, { shift: 200 })
+    expect('shift', [steps.netted.open, steps.netted.cash], [[0, 0], [500, 0]])
+    found.shiftAllowed = { shiftDays: 200, opened: steps.opened.tx, agreed: steps.agreed.tx, netted: steps.netted.tx, open: [0, 0], cash: [500, 0] }
+    say(`shiftAllowed: Jessica accepts a debt due up to 200 days later, both $500 netted. ${steps.netted.tx}`)
+  }
+  await Promise.all([
+    month('asPlanned', { cash: 30, limit: 100 }, [0, 0, 0, 500], [0, 20, 10]),
+    month('noMoney', { cash: 0, limit: 100 }, [30, 10, 0, 500], [0, 0, 0], 10),
+    month('lowLimit', { cash: 30, limit: 20 }, [30, 10, 0, 500], [30, 0, 0], 9),
+    month('noPermission', { cash: 30, limit: 0 }, [30, 10, 0, 500], [30, 0, 0], 9),
+    shift(),
+  ])
+  record('terms', found)
+  say('All five choices ended as they should.')
+}
+
 /**
  * Asks the contract itself for every invoice of the four recorded runs. Nothing
  * is signed or sent.
@@ -674,7 +704,7 @@ async function renew() {
   console.log(explorer(done.hash))
 }
 
-const commands = { ledger, download, renew, deploy, round, finish: finisher, group, forgive, early, auto, many, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
+const commands = { ledger, download, renew, deploy, round, finish: finisher, group, forgive, early, auto, many, terms, live, network30: overlapping, cafe, ring30: () => reference('ring30'), batch30: () => reference('batch30') }
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)

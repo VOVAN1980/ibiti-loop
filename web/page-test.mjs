@@ -4,6 +4,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
+import {cafe,everyOrder} from './cash.mjs'
+import {answerOf} from './answer.mjs'
 const html=readFileSync(new URL('index.html',import.meta.url),'utf8'),script=/<script>([\s\S]*)<\/script>/.exec(html)[1]
 const ids=new Set([...html.matchAll(/ id="(\w+)"/g)].map(m=>m[1]))
 function open(language='#en',search=''){
@@ -16,10 +18,11 @@ function open(language='#en',search=''){
     matchMedia:()=>({matches:true}),IntersectionObserver:class{observe(){}},
     document:{documentElement:{},head:{append(){}},getElementById:$,createElementNS:element,querySelector:element,querySelectorAll:()=>[]}}
   world.window=world
-  vm.runInNewContext(script+';Object.assign(window,{own,run,when,me,month})',world)
+  vm.runInNewContext(script+';Object.assign(window,{own,run,when,me,month,terms})',world)
   const type=(row,key,value)=>$('ownRows').oninput({target:{closest:()=>({dataset:{row}}),dataset:{k:key},value}})
   const paste=(row,text)=>$('ownRows').onpaste({target:{closest:()=>({dataset:{row}})},clipboardData:{getData:()=>text},preventDefault(){}})
-  return Object.assign(world,{type,paste})
+  const pick=(box,key,value)=>$(box).onclick({target:{closest:()=>({dataset:{key,value:String(value)}})}})
+  return Object.assign(world,{type,paste,pick})
 }
 test('the example is as simple as it gets: three people, one circle, one payment',()=>{
   const en=open('#en').$('ownResult').innerHTML,ru=open('#ru').$('ownResult').innerHTML
@@ -183,11 +186,11 @@ test('the month: the calendar follows the ledger, and only a finished month is a
     assert.equal(typeof solve,'function')
     const now=5000 // the ledger's clock, far from ours
     step('opened',{tx,now,start:now-4*2,day:2,first:now+14,length:20,seconds:9});seen.push(day())
-    step('refused',{tx,code:18,seconds:14})
+    step('refused',{tx,code:18,cash:[30,0,0],seconds:14})
     assert.match(p.$('monthSteps').innerHTML,/Contract rejected the request\. The agreed clearing day is 12 January/)
     await new Promise(r=>go=r)
     step('cleared',{tx,open:[30,10,0,500],seconds:40});seen.push(day())
-    step('paid',{tx,open:last,seconds:60});seen.push(day())
+    step('paid',{tx,open:last,cash:[0,20,10],seconds:60});seen.push(day())
   }
   p.IBITILive={month:round([0,0,0,500])}
   p.$('monthRun').onclick();await wait()
@@ -204,16 +207,78 @@ test('the month: the calendar follows the ledger, and only a finished month is a
   assert.match(p.$('monthProblem').innerHTML,/Our recorded run/)
   assert.doesNotMatch(p.$('monthCaption').textContent,/invoices are settled/)
 })
-test('the short way: three buttons under the first story lead to blocks that exist',()=>{
+test('the month on the visitor’s terms: without money or permission the debt stays, and nothing else is accepted',async()=>{
+  const tx='https://stellar.expert/explorer/testnet/tx/'+'e'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
+  for(const [cash,limit,why] of [[0,100,/Anna has \$0, the payment needs \$30/],[30,20,/allowed only \$20/],[30,0,/no permission/],[0,0,/no permission/]]){
+    const p=open(),purses=()=>[...p.$('monthPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
+    assert.match(p.$('monthForecast').innerHTML,/Nothing is left/)
+    p.pick('monthChoose','cash',cash);p.pick('monthChoose','limit',limit)
+    assert.match(p.$('monthForecast').innerHTML,why)
+    assert.match(p.$('monthForecast').innerHTML,/The debts of \$30 and \$10 stay on record/)
+    assert.deepEqual(purses(),['$'+cash,'$0','$0'])
+    let end={open:[30,10,0,500],cash:[cash,0,0]},last='unpaid',asked
+    p.IBITILive={month:async(step,solve,choice)=>{
+      asked=choice
+      step('opened',{tx,now:5000,start:4992,day:2,first:5014,length:20,seconds:9});step('refused',{tx,code:18,cash:[cash,0,0],seconds:14})
+      p.pick('monthChoose','cash',30) // too late: it runs already
+      step('cleared',{tx,open:[30,10,0,500],seconds:40});step(last,{tx,...end,seconds:60})
+    }}
+    p.$('monthRun').onclick();await wait()
+    assert.deepEqual({...asked},{cash,limit})
+    assert.equal(p.month.state,'done')
+    assert.match(p.$('monthHead').textContent,/The rest stays a debt/)
+    assert.match(p.$('monthSteps').innerHTML,/Request rejected: /)
+    assert.match(p.$('monthSteps').innerHTML,why)
+    assert.deepEqual(purses(),['$'+cash,'$0','$0'])
+    assert.match(p.$('monthPicture').innerHTML,/>\$30</);assert.match(p.$('monthPicture').innerHTML,/>\$10</)
+    // Somebody helped out in secret, or the page claims a payment nobody expected: never a success.
+    end={open:[30,10,0,500],cash:[30+cash,0,0]};p.$('monthRun').onclick();await wait()
+    assert.equal(p.month.state,'failed')
+    end={open:[0,0,0,500],cash:[0,20,10]};last='paid';p.$('monthRun').onclick();await wait()
+    assert.equal(p.month.state,'failed')
+  }
+})
+test('due dates on the visitor’s terms: with Jessica’s permission the same request goes through',async()=>{
+  const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'f'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
+  p.pick('datesChoose','shift',200)
+  let cash=[500,0],asked
+  p.IBITILive={rent:async(step,choice)=>{asked=choice;step('opened',{tx,seconds:1});step('agreed',{tx,seconds:2});step('netted',{tx,open:[0,0],cash,seconds:3})}}
+  await p.$('datesRun').onclick()
+  assert.deepEqual([{...asked},p.when.state],[{shift:200},'done'])
+  assert.match(p.$('datesSteps').innerHTML,/both \$500 are cleared, no transfer/)
+  assert.match(p.$('datesPicture').innerHTML,/pay today!/)
+  cash=[0,500];await p.$('datesRun').onclick()
+  assert.equal(p.when.state,'failed')
+  p.pick('datesChoose','shift',0)
+  assert.match(p.$('datesSteps').innerHTML,/His trick did not work/)
+})
+test('the comparison says what the calculation says',()=>{
+  assert.deepEqual(everyOrder(cafe).map(x=>x.funds).sort((a,b)=>a-b),[1000,1000,1010,1970,1980,1980])
+  for(const [language,sums,rule] of [['#en',/\$2,950.*\$1,000.*\$30.*\$2,910.*\$40/s,/paid in full, one after another/],['#ru',/\$2\u00a0950.*\$1\u00a0000.*\$30.*\$2\u00a0910.*\$40/s,/целиком, по очереди, без дробления/]]){
+    assert.match(open(language).$('compareBody').innerHTML,sums)
+    assert.match(html,rule)
+  }
+})
+test('a payment the token refused is told from a refusal of our own contract',()=>{
+  const event=(contract_id,contract)=>({event:{contract_id,body:{v0:{topics:[{symbol:'error'},{error:{contract}}]}}}}),ours={contract:'L',finish:'F'}
+  const answer=(...events)=>answerOf({status:'FAILED',diagnosticEventsJson:events},ours).refused
+  assert.deepEqual([answer(event('T',10),event('L',10)),answer(event('T',9),event('L',9)),answer(event('L',18)),answer(event('F',1)),answer(event('L',9))],['funds','limit',18,'plan',9])
+})
+test('the address may name a block, and keeps its language',()=>{
+  for(const [hash,words] of [['#ru/month',/Подтвердить/],['#en/month',/Confirm/]])assert.match(open(hash).$('monthRun').textContent,words)
+})
+test('the short way: the buttons under the first story lead to blocks that exist',()=>{
   for(const language of ['#en','#ru']){
     const p=open(language)
     for(const [button,block] of [['toMonth','month'],['toDates','dates'],['toGroup','group']]){
       let seen=false
       p.$(block).scrollIntoView=()=>{seen=true}
-      assert(p.$(button).textContent.length>12)
+      assert(html.includes('id="'+button+'"'))
       p.$(button).onclick()
       assert(seen,block)
     }
+    assert.equal([...p.$('checks').innerHTML.matchAll(/<li>/g)].length,4)
+    assert.match(p.$('proofs').innerHTML,/\$117.*\$272/s) // the separate run is not Anna's $2,910
     assert.equal([...p.$('proofs').innerHTML.matchAll(/receipt\.html#(en|ru)\/[a-f0-9]{64}/g)].length,3)
   }
 })

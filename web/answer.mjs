@@ -1,5 +1,5 @@
 // Reads one answer of Stellar's RPC server (getTransaction with xdrFormat json).
-// Returns { refused: 18 } or { refused: 'plan' } or { refused: 'signature' }, or
+// Returns { refused: 'funds' } or { refused: 'limit' } when the token said no, { refused: 18 } or { refused: 'plan' } or { refused: 'signature' }, or
 // { off: [{ amount, bills }] } for circles that were cleared, or null.
 export function answerOf(result,{contract,finish}){
   if(result?.status==='SUCCESS'){
@@ -14,6 +14,9 @@ export function answerOf(result,{contract,finish}){
     const [kind,detail]=event.body?.v0?.topics??[]
     if(kind?.symbol!=='error')continue
     if(detail.error?.auth)return {refused:'signature'}
+    // An automatic payment: the token itself says that the money or the allowance is not enough.
+    const token={9:'limit',10:'funds'}[detail.error?.contract]
+    if(token&&event.contract_id&&![contract,finish].includes(event.contract_id))return {refused:token}
     // The first of our contracts that said no. Number 1 of the helper means: a bill has changed.
     if(detail.error?.contract!==undefined&&[contract,finish].includes(event.contract_id))return {refused:event.contract_id===finish&&detail.error.contract===1?'plan':detail.error.contract}
   }

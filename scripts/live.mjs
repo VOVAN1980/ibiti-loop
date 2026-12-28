@@ -296,17 +296,30 @@ export class Testnet {
    * only, so the entries it reads are listed here by hand. That way the refusal
    * itself is written on the ledger and has a receipt.
    */
-  doomed(account, ids, firms, asset = this.deployment.demoAsset, operation = this.settle(ids)) {
+  doomed(account, ids, firms, asset = this.deployment.demoAsset, operation = this.settle(ids), more = { read: [], write: [] }) {
     const entry = (...key) => this.stored(...key)
     const name = text => nativeToScVal(text, { type: 'symbol' })
     const each = kind => firms.map(f => entry(name(kind), addr(f.publicKey()), addr(asset)))
     const code = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: unhex(this.deployment.wasmHash) }))
     const data = new SorobanDataBuilder()
-      .setReadOnly([this.loop.getFootprint(), code, ...each('Consent')])
-      .setReadWrite([...ids.map(id => entry(name('Invoice'), nativeToScVal(unhex(id)))), ...each('Position')])
+      .setReadOnly([this.loop.getFootprint(), code, ...each('Consent'), ...more.read])
+      .setReadWrite([...ids.map(id => entry(name('Invoice'), nativeToScVal(unhex(id)))), ...each('Position'), ...more.write])
       .setResources(10_000_000, 60_000, 10_000).setResourceFee(5_000_000).build()
     return new TransactionBuilder(account, { fee: '10000', networkPassphrase: this.deployment.passphrase })
       .addOperation(operation).setSorobanData(data).setTimeout(1800).build()
+  }
+
+  /** An automatic payment that the token will refuse: `firms[0]` has too little money or allowed too little. `dollar` as below. */
+  short(account, id, firms, dollar) {
+    const token = new Contract(dollar.id), symbol = text => nativeToScVal(text, { type: 'symbol' })
+    const allowance = nativeToScVal([symbol('Allowance'), map([[symbol('from'), addr(firms[0].publicKey())], [symbol('spender'), addr(this.deployment.contract)]])])
+    return this.doomed(account, [id], firms, dollar.id, this.collect([id]), {
+      read: [token.getFootprint()],
+      write: [
+        ...firms.map(f => xdr.LedgerKey.trustline(new xdr.LedgerKeyTrustLine({ accountId: Keypair.fromPublicKey(f.publicKey()).xdrAccountId(), asset: dollar.asset.toTrustLineXDRObject() }))),
+        xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract: token.address().toScAddress(), key: allowance, durability: xdr.ContractDataDurability.temporary })),
+      ],
+    })
   }
 
   /** The demo dollar of one visitor. Its id is known before it exists. */
@@ -324,6 +337,11 @@ export class Testnet {
       ...firms.flatMap((f, i) => cash[i] ? Operation.payment({ asset, amount: String(cash[i]), destination: f.publicKey() }) : []))
     tx.sign(...firms.filter(f => !f.approve))
     await this.must(issuer, tx)
+  }
+
+  /** What each firm has in its wallet, in whole dollars, as the ledger has it. */
+  async cash(firms, asset) {
+    return Promise.all(firms.map(async f => Number(BigInt((await patient(() => this.server.getTrustline(f.publicKey(), asset))).balance) / UNIT)))
   }
 
   /** The debtor pays an invoice, or what is left of it, in the demo dollar. */
@@ -490,8 +508,11 @@ export async function dates(deployment, onStep = () => {}) {
 /**
  * John does not want to pay. He owes Jessica today, she owes him in summer, and
  * he asks to cancel both. Refused. So he pays her, and she pays her rent.
+ *
+ * With `shift` Jessica has signed that her money may be netted against debts due up
+ * to so many days later. Then the same request goes through, and no money moves.
  */
-export async function rent(deployment, onStep = () => {}) {
+export async function rent(deployment, onStep = () => {}, { shift = 0 } = {}) {
   const started = Date.now()
   const net = new Testnet(deployment)
   const step = (name, data) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
@@ -507,6 +528,18 @@ export async function rent(deployment, onStep = () => {}) {
     { debtor: 1, creditor: 0, amount, due: BigInt(now + 180 * day) },
   ], dollar.id)
   step('opened', { tx: net.link(hash) })
+
+  if (shift) {
+    const hers = await patient(() => net.server.getAccount(jessica.publicKey()))
+    const agreed = await net.must(jessica, await net.prepare(hers, net.allow(jessica, dollar.id, shift)))
+    step('agreed', { tx: net.link(agreed.hash) })
+    const netted = await net.must(payer, await net.prepare(account, net.settle(ids)))
+    const failure = await ready
+    if (failure) throw failure
+    const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT)), cash = await net.cash([john, jessica], dollar.asset)
+    step('netted', { tx: net.link(netted.hash), open, cash })
+    return { ids, open, cash }
+  }
 
   const refused = await net.send(payer, net.doomed(account, ids, [john, jessica], dollar.id))
   const code = refused.ok ? 0 : contractError(refused.done)

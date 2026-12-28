@@ -7,7 +7,7 @@ import { liveDay } from './day.mjs'
 
 export const run = onStep => liveRound(deployment, onStep)
 export const own = (bills, onStep) => ownBills(deployment, bills, onStep)
-export const rent = onStep => rentRound(deployment, onStep)
+export const rent = (onStep, choice) => rentRound(deployment, onStep, choice)
 export const anna = async (onStep, onAsk, signal) => liveRound(deployment, onStep, await connect(deployment.passphrase, onAsk, signal))
 export const tap = (onStep, phone) => liveRound(deployment, onStep, null, phone)
-export const month = (onStep, solve) => liveDay(deployment, onStep, solve, scValToNative)
+export const month = (onStep, solve, choice) => liveDay(deployment, onStep, solve, scValToNative, choice)

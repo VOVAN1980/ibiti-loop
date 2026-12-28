@@ -2,11 +2,17 @@
 // live.js and is loaded only when the button is pressed.
 const $=id=>document.getElementById(id)
 // #ru or #en in the address decides, otherwise what the browser's list names first.
-let ru=location.hash?location.hash==='#ru':/^ru/i.test(navigator.languages.find(l=>/^(ru|en)/i.test(l))??'en')
+// A block may follow: #ru/month.
+let ru=location.hash?/^#ru\b/.test(location.hash):/^ru/i.test(navigator.languages.find(l=>/^(ru|en)/i.test(l))??'en')
 const tr=(a,b)=>ru?b:a
 const money=n=>'$'+Number(n).toLocaleString(ru?'ru-RU':'en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})
 const text={
 code:['Code','Код'],
+kicker:['Automated settlement between businesses on Stellar','Автоматизированные взаиморасчёты между предприятиями на Stellar'],
+compareTitle:['The same three invoices, with and without netting','Те же три счёта: без взаимозачёта и с ним'],
+compareNote:['* Every invoice is paid in full, one after another, received money is used again, no loans. Of all six possible orders this one needs the least money: <a href="https://github.com/VOVAN1980/ibiti-loop/blob/main/web/cash.mjs">the calculation</a>. Part payments would change this figure. Network fees are separate. This is the example of Anna, Jessica and John, not a promise for every group.','* Каждый счёт оплачивают целиком, по очереди, без дробления и кредитов, полученные деньги идут в дело снова. Из шести возможных порядков взят тот, где денег нужно меньше всего: <a href="https://github.com/VOVAN1980/ibiti-loop/blob/main/web/cash.mjs">расчёт</a>. Оплата частями изменила бы эту цифру. Сетевые комиссии отдельно. Это пример Анны, Джессики и Джона, а не обещание для любой группы.'],
+checkTitle:['Check it in five minutes','Проверить за 5 минут'],
+checkMore:['For developers: <code>npm --prefix scripts ci</code>, then <code>node scripts/testnet.mjs ledger</code> reads our recorded runs back from Stellar in 10 seconds. The scheduler as a separate process, 104 firms and all tests: <a href="https://github.com/VOVAN1980/ibiti-loop#check-it-in-five-minutes">README</a>, <a href="https://github.com/VOVAN1980/ibiti-loop/actions/workflows/ci.yml">automatic checks on GitHub</a>.','Для разработчиков: <code>npm --prefix scripts ci</code>, затем <code>node scripts/testnet.mjs ledger</code> за 10 секунд читает записанные запуски из сети Stellar. Планировщик отдельным процессом, 104 предприятия и все тесты: <a href="https://github.com/VOVAN1980/ibiti-loop#check-it-in-five-minutes">README</a>, <a href="https://github.com/VOVAN1980/ibiti-loop/actions/workflows/ci.yml">автоматические проверки на GitHub</a>.'],
 title:['Everyone owes someone. Nobody can pay first.','Все друг другу должны. Первым заплатить не может никто.'],
 intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> Everybody waits for everybody. Press the button and watch how <strong>IBITI Loop</strong> gets them out.','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных пусто.</strong> Все ждут друг друга. Нажмите кнопку и смотрите, как <strong>IBITI Loop</strong> их выручает.'],
 film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
@@ -33,7 +39,7 @@ secretTitle:['How the system protects participants','Как система за�
 secretLimit:['If authorisation or funds are unavailable, the outstanding amount remains recorded as an obligation. The system does not enforce debt collection.','При отсутствии разрешения или средств непогашенная сумма остаётся обязательством в реестре. Принудительное взыскание система не выполняет.'],
 monthTitle:['Automatic settlement on an agreed schedule','Автоматический расчёт по согласованному календарю'],
 monthLead:['The scheduler waits until 12 January and executes netting. <strong>After the clearing day ends, it pays remaining balances from participants’ wallets within their previously approved limits.</strong>','Планировщик ожидает 12 января и проводит взаимозачёт. <strong>После завершения дня зачёта он оплачивает остатки из кошельков участников в пределах заранее утверждённых разрешений.</strong>'],
-monthProof:['On this page the scheduler runs in your browser. <strong>It also runs independently of the browser.</strong> Receipts of that run: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">All eight cases and how to repeat them</a>','На этой странице планировщик работает в вашем браузере. <strong>Он работает и отдельно, без браузера.</strong> Чеки такого запуска: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">Все восемь случаев и как их повторить</a>'],
+monthProof:['On this page the scheduler runs in your browser. <strong>It also runs independently of the browser.</strong> Receipts of a separate run with other firms, which owed each other $300, $39 and $50: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">All eight cases and how to repeat them</a>','На этой странице планировщик работает в вашем браузере. <strong>Он работает и отдельно, без браузера.</strong> Чеки отдельного запуска с другими предприятиями, их счета были $300, $39 и $50: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">Все восемь случаев и как их повторить</a>'],
 pathsLead:['<strong>For groups of businesses that trade with each other regularly.</strong> In 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>Для групп предприятий с регулярными взаимными расчётами.</strong> В 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whoTitle:['Who benefits?','Кому это полезно?'],
 fact:['<strong>Multilateral netting is proven in practice.</strong> In Slovenia a state agency runs it every month. Some companies must take part by law, but 30 to 38% of the obligations were reported voluntarily. In 2025 about €58 million was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). IBITI Loop is for groups that have no such agency.<br>Anna’s situation is common: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>Многосторонний взаимозачёт проверен на практике.</strong> В Словении его ежемесячно проводит государственное агентство. Часть компаний участвует по закону, но 30–38% обязательств заявлены добровольно. В 2025 году погашено около 58 млн евро (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). IBITI Loop предназначен для групп, у которых такой службы нет.<br>Ситуация Анны типична: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
@@ -92,6 +98,7 @@ const why=[
 const honest=[
 ['Stellar Testnet and test funds only. There are no real customers and no security audit yet.','Только Stellar Testnet и тестовые средства. Реальных клиентов и аудита безопасности пока нет.'],
 ['The system pays a remaining balance only with the business’s prior authorisation and within its limit. Without it, the business pays by itself.','Система оплачивает остаток только с предварительного разрешения предприятия и в пределах его лимита. Без разрешения предприятие платит само.'],
+['The scheduler has to run on the clearing day. If it does not, nothing is netted, and afterwards the full invoices may be paid within the limits.','Планировщик должен работать в день зачёта. Если он не работал, взаимозачёта не было, и позже счета могут быть оплачены целиком в пределах лимитов.'],
 ['The businesses and invoices in the demonstration are simulated. Transactions execute on Stellar Testnet using test funds.','Компании и счета в демонстрации смоделированы. Транзакции выполняются в Stellar Testnet с тестовыми средствами.'],
 ['Amounts and addresses are visible on-chain. The contract verifies both parties’ approval of the terms. Businesses verify actual delivery outside the system.','Суммы и адреса доступны в блокчейне. Контракт проверяет подтверждение условий обеими сторонами, факт поставки проверяется предприятиями вне системы.']
 ]
@@ -131,7 +138,7 @@ function drawScene(r=run,at=''){
 function stepList(names,texts,run){
   const next=names.find(n=>!run.steps[n])
   return names.map((name,i)=>{
-    const data=run.steps[name],[title,detail,pending]=texts[name],no=name==='refused'
+    const data=run.steps[name],[title,detail,pending]=texts[name],no=name==='refused'||name==='unpaid'
     return '<li class="'+(data?'ready':run.state==='running'&&name===next?'busy':'')+(no?' cheat':'')+'"><b aria-hidden="true">'+(data?(no?'✕':'✓'):i+1)+'</b><div><strong>'+tr(...title)+'</strong><p>'+tr(...(data||!pending?detail:pending))+(data?.tx?' '+receipt(data.tx,tr('Receipt','Чек')):data?.account?' '+receipt(data.account,tr('The address','Адрес в сети')):'')+'</p></div></li>'
   }).join('')
 }
@@ -187,6 +194,8 @@ function cut(at=''){
   clearTimeout(box.timer)
   box.timer=setTimeout(()=>{box.innerHTML=''},2100)
 }
+/** The visitor's choice between a few values, as a row of buttons. */
+const choice=(label,key,options,value,off)=>'<div role="group" aria-label="'+label+'"><span>'+label+'</span>'+options.map(([v,words])=>'<button type="button" data-key="'+key+'" data-value="'+v+'" aria-pressed="'+(v===value)+'"'+(off?' disabled':'')+'>'+words+'</button>').join('')+'</div>'
 const card=(head,body,extra='')=>'<article>'+extra+'<h3>'+head+'</h3><p>'+body+'</p></article>'
 function render(){
   document.documentElement.lang=ru?'ru':'en'
@@ -207,8 +216,23 @@ function render(){
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://testnet.steexp.com/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
-  $('toMonth').textContent=tr('Automatic settlement','Автоматический расчёт')
-  $('toDates').textContent=tr('What is new: due dates','Что нового: защита сроков')
+  $('sum3').innerHTML=[['$2,950',tr('obligations','обязательств')],['$2,910',tr('cleared through netting','погашено взаимозачётом')],['$30',tr('Anna’s starting funds pay the rest','исходных средств Анны закрывают остаток')]].map(([sum,words])=>'<li><b>'+(ru?sum.replace(',','\u00a0'):sum)+'</b> '+words+'</li>').join('')
+  $('compareHead').innerHTML='<tr><th></th><th scope="col">'+tr('Paid in full, one by one*','Полная оплата по очереди*')+'</th><th scope="col">IBITI Loop</th></tr>'
+  $('compareBody').innerHTML=[
+    [tr('Obligations','Обязательства'),money(2950),money(2950)],
+    [tr('Starting funds needed','Нужно исходных средств'),money(1000),'<b>$30</b> <small>'+tr('Anna has them','они есть у Анны')+'</small>'],
+    [tr('Cleared through netting','Погашено взаимозачётом'),'$0','<b>'+money(2910)+'</b>'],
+    [tr('Transfers between participants','Переводы между участниками'),money(2950),'<b>$40</b> <small>'+tr('$30 from Anna, then $10 of it from Jessica','$30 от Анны, из них $10 дальше от Джессики')+'</small>'],
+    [tr('Left to pay','Остаток к оплате'),'$0','$0']
+  ].map(([head,...cells])=>'<tr><th scope="row">'+head+'</th>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')
+  $('checks').innerHTML=[
+    [tr('30 seconds','30 секунд'),tr('Anna’s story, live','История Анны вживую'),tr('Netting, two payments, a repeated request refused. A receipt for every step.','Взаимозачёт, два платежа, отказ на повторный запрос. У каждого шага чек.'),'<button id="toLive">'+tr('Open','Открыть')+'</button>'],
+    [tr('1 minute','1 минута'),tr('Calendar on your terms','Календарь на ваших условиях'),tr('Choose Anna’s funds and limit. Before the day netting is refused, on the day it runs by itself. With $0 the remaining debt stays visible.','Выберите средства и лимит Анны. До срока взаимозачёт отклонён, в срок он идёт сам. При $0 остаток долга остаётся видимым.'),'<button id="toMonth">'+tr('Open','Открыть')+'</button>'],
+    [tr('25 seconds','25 секунд'),tr('What is new: due dates are protected','Что нового: защита сроков'),tr('John’s request is refused. If Jessica allows a later date, the same contract accepts it.','Запрос Джона отклонён. Если Джессика сама разрешит более поздний срок, тот же контракт его примет.'),'<button id="toDates">'+tr('Open','Открыть')+'</button>'],
+    [tr('1 minute','1 минута'),tr('30 businesses, 96 invoices','30 предприятий, 96 счетов'),tr('$74,837 cleared in four transactions, each with its receipt. A recorded run.','$74\u00a0837 погашено четырьмя транзакциями, у каждой свой чек. Записанный запуск.'),'<a href="network.html'+(ru?'#ru':'#en')+'">'+tr('Open','Открыть')+'</a>']
+  ].map(([time,head,body,go])=>'<li><em>'+time+'</em><div><strong>'+head+'</strong><p>'+body+'</p></div>'+go+'</li>').join('')
+  for(const [button,block] of [['toMonth','month'],['toDates','dates']])$(button).onclick=()=>goTo(block)
+  $('toLive').onclick=()=>inView(document.querySelector('.scene'))
   $('toGroup').textContent=tr('Use by businesses','Как этим пользуются предприятия')
   drawScene();drawSteps();drawTry();drawWhat();drawGroup();drawMonth();drawOwn(true);drawDates()
 }
@@ -273,7 +297,11 @@ $('recorded').onclick=()=>{
   }
   timer=setTimeout(()=>show(0),900)
 }
-for(const [button,block] of [['toMonth','month'],['toDates','dates'],['toGroup','group']])$(button).onclick=()=>$(block).scrollIntoView({behavior:still()?'auto':'smooth'})
+function goTo(block){$(block).scrollIntoView({behavior:still()?'auto':'smooth'})}
+$('toGroup').onclick=()=>goTo('group')
+/** #ru/month opens the page at that block: links for README and the contest entry. */
+const wanted=/^#(?:ru|en)\/(try|own|dates|group|month|compare|check)$/.exec(location.hash)?.[1]
+if(wanted)setTimeout(()=>$(wanted).scrollIntoView())
 $('toOwn').onclick=()=>$('own').scrollIntoView({behavior:'smooth'})
 $('locale').onclick=()=>{ru=!ru;history.replaceState(null,'',ru?'#ru':'#en');render()}
 // The small picture plays when it comes into view, a few times, and then stands still.

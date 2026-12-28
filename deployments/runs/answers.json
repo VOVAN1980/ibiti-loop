@@ -1,6 +1,64 @@
 {
- "note": "Answers of https://soroban-testnet.stellar.org (getTransaction, xdrFormat json), saved 2026-12-27",
+ "note": "Answers of https://soroban-testnet.stellar.org (getTransaction, xdrFormat json), saved 2026-12-28",
  "answers": {
+  "f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a": {
+   "ledger": 6477204,
+   "at": "2026-12-27T22:14:40.000Z",
+   "refused": 18,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 18
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d": {
+   "ledger": 6476178,
+   "at": "2026-12-27T20:49:10.000Z",
+   "refused": 14,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 14
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
+    }
+   ]
+  },
   "7a282305a87a9d40a9e9c935495277e2e94dae8153b753d1d68c7e792640c9d6": {
    "ledger": 6476226,
    "at": "2026-12-27T20:53:10.000Z",
@@ -93,35 +151,6 @@
     }
    ]
   },
-  "f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a": {
-   "ledger": 6477204,
-   "at": "2026-12-27T22:14:40.000Z",
-   "refused": 18,
-   "said": [
-    {
-     "ext": "v0",
-     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
-     "type": "diagnostic",
-     "body": {
-      "v0": {
-       "topics": [
-        {
-         "symbol": "error"
-        },
-        {
-         "error": {
-          "contract": 18
-         }
-        }
-       ],
-       "data": {
-        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
-       }
-      }
-     }
-    }
-   ]
-  },
   "5807c62639142f9e528ea82e33d36bd321a67aff12f2a3c508d584e533f3bc78": {
    "ledger": 6477215,
    "at": "2026-12-27T22:15:35.000Z",
@@ -136,35 +165,6 @@
    "ledger": 6477223,
    "at": "2026-12-27T22:16:15.000Z",
    "off": []
-  },
-  "4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d": {
-   "ledger": 6476178,
-   "at": "2026-12-27T20:49:10.000Z",
-   "refused": 14,
-   "said": [
-    {
-     "ext": "v0",
-     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
-     "type": "diagnostic",
-     "body": {
-      "v0": {
-       "topics": [
-        {
-         "symbol": "error"
-        },
-        {
-         "error": {
-          "contract": 14
-         }
-        }
-       ],
-       "data": {
-        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
-       }
-      }
-     }
-    }
-   ]
   },
   "c062233aa2c3b048bda6bfa895632735a4ba295489536417f8e45dd5550226a3": {
    "ledger": 6476178,
@@ -228,6 +228,387 @@
    "ledger": 6458805,
    "at": "2026-12-26T20:41:25.000Z",
    "off": []
+  },
+  "d5449ec4d0cb5ca9e586107ffbf8a380390e2f5ff1ac7c158e8aca4e8f7b1e4d": {
+   "ledger": 6494969,
+   "at": "2026-12-28T22:55:06.000Z",
+   "off": [
+    {
+     "amount": 970,
+     "bills": 3
+    }
+   ]
+  },
+  "9cb977012d4cbc7f2866ef4525006799093c82eb2ec473fc88d321baf97a6cdb": {
+   "ledger": 6494973,
+   "at": "2026-12-28T22:55:26.000Z",
+   "off": []
+  },
+  "5a8db7d509f5f3bba10f9c497a7c7e4b6b836de7257994829d6d88842f4c9496": {
+   "ledger": 6494969,
+   "at": "2026-12-28T22:55:06.000Z",
+   "off": [
+    {
+     "amount": 970,
+     "bills": 3
+    }
+   ]
+  },
+  "5ba010024e3f23261334f4ee84e13312f130fd29c6c29f275b1265ed5ce09a15": {
+   "ledger": 6494973,
+   "at": "2026-12-28T22:55:26.000Z",
+   "refused": "funds",
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CBXEECZT75HHJTYMI3KK7W5MR4Q6ZZICWG4UFQMALHEFLUO2OSZBU7SQ",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 10
+         }
+        }
+       ],
+       "data": {
+        "vec": [
+         {
+          "string": "resulting balance is not within the allowed range"
+         },
+         {
+          "i64": "0"
+         },
+         {
+          "i64": "-300000000"
+         },
+         {
+          "i64": "9223372036854775807"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 10
+         }
+        }
+       ],
+       "data": {
+        "vec": [
+         {
+          "string": "contract call failed"
+         },
+         {
+          "symbol": "transfer_from"
+         },
+         {
+          "vec": [
+           {
+            "address": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G"
+           },
+           {
+            "address": "GC2JZDM53CK2AYKVCXRVGCZS3ELG5DIJBJZ6TC3KYXX6Q7754NZYAJCX"
+           },
+           {
+            "address": "GCOFO2D23PYVWGIUYFCXD5N3AD66EWIDG2TFFQSMDVUBFOEQSCZMJUIA"
+           },
+           {
+            "i128": "300000000"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 10
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating error to VM trap from failed host function call: call"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "9e60c788635f2d9c7eb6d406eaf1a4d387f621dc290d02be4ad06659f9b77bc1": {
+   "ledger": 6494969,
+   "at": "2026-12-28T22:55:06.000Z",
+   "off": [
+    {
+     "amount": 970,
+     "bills": 3
+    }
+   ]
+  },
+  "457d025fedbbb6b94670b1df3eae0b787f595e7dcf2c7e585ad5f4f4cf153db9": {
+   "ledger": 6494973,
+   "at": "2026-12-28T22:55:26.000Z",
+   "refused": "limit",
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CAPA57FCFD7Q4FPLZOWIAW3F4HP65SIDZSIGZUWXCR72FIM55K3BVIL7",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 9
+         }
+        }
+       ],
+       "data": {
+        "vec": [
+         {
+          "string": "not enough allowance to spend"
+         },
+         {
+          "i128": "200000000"
+         },
+         {
+          "i128": "300000000"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 9
+         }
+        }
+       ],
+       "data": {
+        "vec": [
+         {
+          "string": "contract call failed"
+         },
+         {
+          "symbol": "transfer_from"
+         },
+         {
+          "vec": [
+           {
+            "address": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G"
+           },
+           {
+            "address": "GD7LET2QTU3IAYHE3OVE53D7NXIFLB6XT7ESP3KFVJRJV7JTCBZZXTAX"
+           },
+           {
+            "address": "GC6IJTXCFHFGWP2JKKQP3FCG2NATXDZH35ITFEALA5ZZGAUS2SRHPYUA"
+           },
+           {
+            "i128": "300000000"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 9
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating error to VM trap from failed host function call: call"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "b6b1c128296d2ed8759be80be0d5ea1d2777b1047ba7ee5f6e95ef5b3eb82a25": {
+   "ledger": 6494969,
+   "at": "2026-12-28T22:55:06.000Z",
+   "off": [
+    {
+     "amount": 970,
+     "bills": 3
+    }
+   ]
+  },
+  "438f1e9e320ec7ba94f853818bbf3932eacf69f16e11d337d652405d2e11f6a3": {
+   "ledger": 6494973,
+   "at": "2026-12-28T22:55:26.000Z",
+   "refused": "limit",
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CBC37YGJVDBB7EPR6BV22MEDFA4XYPXMJYUUV64GPWTPBRVA3XMTI4QE",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 9
+         }
+        }
+       ],
+       "data": {
+        "vec": [
+         {
+          "string": "not enough allowance to spend"
+         },
+         {
+          "i128": "0"
+         },
+         {
+          "i128": "300000000"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 9
+         }
+        }
+       ],
+       "data": {
+        "vec": [
+         {
+          "string": "contract call failed"
+         },
+         {
+          "symbol": "transfer_from"
+         },
+         {
+          "vec": [
+           {
+            "address": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G"
+           },
+           {
+            "address": "GDHWF3QQHDCCVLCMJOEXZEO3SEF7SNASMHTMQWJH35F3LALQ37OS25IP"
+           },
+           {
+            "address": "GDEB5LBCN2GFQ2X5PGW7BDFTKKDKT5ARD5D77QAAQFZSNIV26GDONCFM"
+           },
+           {
+            "i128": "300000000"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 9
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating error to VM trap from failed host function call: call"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "c6d31d698a63a732a1e9f20929d6be395cefa8bf61bbc10a49f9e1d114a18436": {
+   "ledger": 6494963,
+   "at": "2026-12-28T22:54:36.000Z",
+   "off": []
+  },
+  "82be990437a7af6ed8333fe6109d7fa2ad10d4cf5602878164f3f17e64336400": {
+   "ledger": 6494964,
+   "at": "2026-12-28T22:54:41.000Z",
+   "off": [
+    {
+     "amount": 500,
+     "bills": 2
+    }
+   ]
   },
   "470a2b146377f40458a4b3eef3f1d6051331b4de278e1049e51bbb6d6468ca43": {
    "ledger": 6477225,

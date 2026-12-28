@@ -1,0 +1,112 @@
+{
+  "shiftAllowed": {
+    "shiftDays": 200,
+    "opened": "https://stellar.expert/explorer/testnet/tx/a69806d8b01fd0a220396c37910ada504a129d7c502bd85c5493ff4842c2f3bf",
+    "agreed": "https://stellar.expert/explorer/testnet/tx/c6d31d698a63a732a1e9f20929d6be395cefa8bf61bbc10a49f9e1d114a18436",
+    "netted": "https://stellar.expert/explorer/testnet/tx/82be990437a7af6ed8333fe6109d7fa2ad10d4cf5602878164f3f17e64336400",
+    "open": [
+      0,
+      0
+    ],
+    "cash": [
+      500,
+      0
+    ]
+  },
+  "asPlanned": {
+    "cash": [
+      0,
+      20,
+      10
+    ],
+    "limit": 100,
+    "startingCash": [
+      30,
+      0,
+      0
+    ],
+    "opened": "https://stellar.expert/explorer/testnet/tx/49599157395b3091f6e76a648898a7ce1440c2fb1f1da4788e1673f3bb237bba",
+    "early": "https://stellar.expert/explorer/testnet/tx/2c498e4c6a3b4cc3d9fd4d6aafd518be5cceab4f8e35e0b14171b4723b6bafb8",
+    "cleared": "https://stellar.expert/explorer/testnet/tx/d5449ec4d0cb5ca9e586107ffbf8a380390e2f5ff1ac7c158e8aca4e8f7b1e4d",
+    "last": "https://stellar.expert/explorer/testnet/tx/9cb977012d4cbc7f2866ef4525006799093c82eb2ec473fc88d321baf97a6cdb",
+    "contractError": null,
+    "open": [
+      0,
+      0,
+      0,
+      500
+    ]
+  },
+  "noMoney": {
+    "cash": [
+      0,
+      0,
+      0
+    ],
+    "limit": 100,
+    "startingCash": [
+      0,
+      0,
+      0
+    ],
+    "opened": "https://stellar.expert/explorer/testnet/tx/274f0e63cdc6551adcf1bf0dce605c05e4fff597923226549636277d566cb632",
+    "early": "https://stellar.expert/explorer/testnet/tx/5b52fab7c6b82a46abc4eb113c5e28394acaf0252885d4eb6daa8332887a191f",
+    "cleared": "https://stellar.expert/explorer/testnet/tx/5a8db7d509f5f3bba10f9c497a7c7e4b6b836de7257994829d6d88842f4c9496",
+    "last": "https://stellar.expert/explorer/testnet/tx/5ba010024e3f23261334f4ee84e13312f130fd29c6c29f275b1265ed5ce09a15",
+    "contractError": 10,
+    "open": [
+      30,
+      10,
+      0,
+      500
+    ]
+  },
+  "lowLimit": {
+    "cash": [
+      30,
+      0,
+      0
+    ],
+    "limit": 20,
+    "startingCash": [
+      30,
+      0,
+      0
+    ],
+    "opened": "https://stellar.expert/explorer/testnet/tx/60186045f1ee1c2613d31d77028481d913746d3f505b20366d0a4056e09ab016",
+    "early": "https://stellar.expert/explorer/testnet/tx/b772c15a476ab6861c2528afbb555261c5af07ed293d1df5409bbbcda780a076",
+    "cleared": "https://stellar.expert/explorer/testnet/tx/9e60c788635f2d9c7eb6d406eaf1a4d387f621dc290d02be4ad06659f9b77bc1",
+    "last": "https://stellar.expert/explorer/testnet/tx/457d025fedbbb6b94670b1df3eae0b787f595e7dcf2c7e585ad5f4f4cf153db9",
+    "contractError": 9,
+    "open": [
+      30,
+      10,
+      0,
+      500
+    ]
+  },
+  "noPermission": {
+    "cash": [
+      30,
+      0,
+      0
+    ],
+    "limit": 0,
+    "startingCash": [
+      30,
+      0,
+      0
+    ],
+    "opened": "https://stellar.expert/explorer/testnet/tx/41d543b47cb978924edf5018f43b0333cff816d1b9ef36ffaf6a477a66b6b5c8",
+    "early": "https://stellar.expert/explorer/testnet/tx/d3c0f2f58a5400c9b85b35adc9ee74e11212f0b911e4fc8edbd149fdb8034e63",
+    "cleared": "https://stellar.expert/explorer/testnet/tx/b6b1c128296d2ed8759be80be0d5ea1d2777b1047ba7ee5f6e95ef5b3eb82a25",
+    "last": "https://stellar.expert/explorer/testnet/tx/438f1e9e320ec7ba94f853818bbf3932eacf69f16e11d337d652405d2e11f6a3",
+    "contractError": 9,
+    "open": [
+      30,
+      10,
+      0,
+      500
+    ]
+  }
+}

@@ -11,9 +11,10 @@
 </div></header>
 <main class="wrap">
 <section class="hero">
-<div><h1 data-t="title"></h1><p data-t="intro"></p></div>
+<div><p class="what" data-t="kicker"></p><h1 data-t="title"></h1><p data-t="intro"></p></div>
 <a class="film" href="https://youtu.be/nGL2Fr_Vu2w" target="_blank" rel="noopener noreferrer"><img src="art:film" alt="" width="640" height="360"><span data-t="film"></span></a>
 </section>
+<ul class="sum3" id="sum3"></ul>
 
 <section class="stage">
 <article class="card scene">
@@ -43,9 +44,21 @@
 </article>
 </section>
 
+<section class="card block" id="compare">
+<h2 data-t="compareTitle"></h2>
+<table class="compare"><thead id="compareHead"></thead><tbody id="compareBody"></tbody></table>
+<p class="small3" data-t="compareNote"></p>
+</section>
+
+<section class="card block check" id="check">
+<h2 data-t="checkTitle"></h2>
+<ol id="checks"></ol>
+<p class="small3" data-t="checkMore"></p>
+</section>
+
 <section class="paths">
 <p data-t="pathsLead"></p>
-<div><button id="toMonth"></button><button id="toDates"></button><button id="toGroup"></button></div>
+<div><button id="toGroup"></button></div>
 </section>
 
 <section class="card block">
@@ -116,6 +129,7 @@
 </article>
 <article class="card play">
 <h2 id="datesHead"></h2>
+<div class="choose" id="datesChoose"></div>
 <button id="datesRun" class="primary"></button>
 <p id="datesProblem" class="problem" hidden></p>
 <p id="datesNote" class="note"></p>
@@ -152,6 +166,8 @@
 </article>
 <article class="card play">
 <h2 id="monthHead"></h2>
+<div class="choose" id="monthChoose"></div>
+<p class="forecast" id="monthForecast" aria-live="polite"></p>
 <button id="monthRun" class="primary"></button>
 <p id="monthProblem" class="problem" hidden></p>
 <p id="monthNote" class="note"></p>
