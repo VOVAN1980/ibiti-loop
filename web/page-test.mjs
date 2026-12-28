@@ -23,8 +23,8 @@ function open(language='#en',search=''){
 }
 test('the example is as simple as it gets: three people, one circle, one payment',()=>{
   const en=open('#en').$('ownResult').innerHTML,ru=open('#ru').$('ownResult').innerHTML
-  assert.match(en,/\$1,000<\/s> → \$100.*The smallest debt in the circle is \$300\. Each of them owes at least that much, and is waiting for at least that much\. So \$300 come off every debt, and nobody pays\..*\$100 is left: the mechanic gives it to the baker\./s)
-  assert.match(ru,/Самый маленький долг в круге: \$300\. Каждый в круге должен не меньше этого и сам ждёт не меньше\. Поэтому \$300 вычитают из каждого долга, и никто не платит\..*механик отдаст их пекарю/s)
+  assert.match(en,/\$1,000<\/s> → \$100.*Eligible for netting: <b>\$900<\/b>\. Each of the 3 invoices in the cycle is reduced by \$300.*Remaining balance: <b>\$100<\/b>\. Starting funds for payments: Mechanic \$100\. Payment: Mechanic → Baker <b>\$100<\/b>/s)
+  assert.match(ru,/К взаимозачёту: <b>\$900<\/b>\. Каждый из счетов цикла \(3\) уменьшается на \$300.*Исходные средства для платежей: Механик \$100\. Платёж: Механик → Пекарь <b>\$100<\/b>/s)
   for(const html of [en,ru])assert.match(html,/<details ontoggle/) // the working is one press away
 })
 const four='Baker\tFarmer\t300\nFarmer\tMechanic\t380\nMechanic\tBaker\t400\nMechanic\tTailor\t100\nTailor\tFarmer\t80'
@@ -33,10 +33,10 @@ test('two circles that share a bill',()=>{
   p.$('ownReset').onclick()
   p.paste(0,four)
   const html=p.$('ownResult').innerHTML
-  assert.match(html,/\$1,140 of debt can just go/)
-  assert.match(html,/2 circles found/)
-  assert.match(html,/Paid from own pocket: Mechanic \$120\./)
-  assert.match(html,/Mechanic owes \$500 and is owed \$380/)
+  assert.match(html,/Eligible for netting: <b>\$1,140<\/b>/)
+  assert.match(html,/2 cycles found/)
+  assert.match(html,/Starting funds for payments: Mechanic \$120\./)
+  assert.match(html,/Mechanic: payable \$500, receivable \$380/)
 })
 test('every step says something, in both languages',()=>{
   for(const language of ['#en','#ru']){
@@ -64,20 +64,20 @@ test('no sum without an owner: every picture says how much each person has',()=>
   assert.deepEqual(purses('monthPicture'),['$30','$0','$0'])
   assert.deepEqual(purses('t_people'),['$30','$0','$0'])
   assert.deepEqual(purses('ownPicture'),['$0','$0','$100']) // Baker, Farmer, Mechanic
-  assert.match(p.$('ownMoney').innerHTML,/Only the mechanic has money: \$100/)
+  assert.match(p.$('ownMoney').innerHTML,/Starting funds: <b>Mechanic \$100<\/b>, the others have \$0/)
   p.type(0,'sum','310')
-  assert.match(p.$('ownMoney').innerHTML,/We give this test money/)
-  assert.match(p.$('ownResult').innerHTML,/from own pocket: Baker \$10?, Mechanic|from own pocket: Mechanic \$100/)
+  assert.match(p.$('ownMoney').innerHTML,/test funds, supplied automatically/)
+  assert.match(p.$('ownResult').innerHTML,/Starting funds for payments: (Baker \$10?, )?Mechanic \$100/)
   p.type(0,'sum','300')
-  assert.match(p.$('ownResult').innerHTML,/\$100 is left\. Paid from own pocket: Mechanic \$100\./)
-  assert.match(p.$('ownResult').innerHTML,/Mechanic owes \$400 and is owed \$300/)
+  assert.match(p.$('ownResult').innerHTML,/Remaining balance: <b>\$100<\/b>\. Starting funds for payments: Mechanic \$100\./)
+  assert.match(p.$('ownResult').innerHTML,/Mechanic: payable \$400, receivable \$300/)
 })
 test('start from zero empties the picture, also when the language changes',()=>{
   const p=open()
   assert.match(p.$('ownPicture').innerHTML,/Baker/)
   p.$('ownReset').onclick()
   assert.doesNotMatch(p.$('ownPicture').innerHTML,/Baker/)
-  assert.match(p.$('ownResult').innerHTML,/first bill/)
+  assert.match(p.$('ownResult').innerHTML,/first invoice/)
   p.$('locale').onclick()
   assert.match(p.$('datesRun').textContent,/Проверить/)
   p.type(0,'from','Mia');p.type(0,'to','Leo');p.type(0,'sum','12,50')
@@ -88,25 +88,25 @@ test('start from zero empties the picture, also when the language changes',()=>{
 test('whatever somebody types: debts outside the circle are explained, the calculation stays',()=>{
   const p=open(),pairs=n=>Array.from({length:n},(_,i)=>'\nX'+i+'\tY'+i+'\t'+(25+i)).join(''),circle='Baker\tFarmer\t300\nFarmer\tMechanic\t300\nMechanic\tBaker\t400'
   p.$('ownReset').onclick();p.paste(0,circle+pairs(2)) // seven people
-  assert.match(p.$('ownResult').innerHTML,/\$1,051<\/s> → \$151.*smallest debt in the circle is \$300.*Not in a circle: X0 → Y0 \$25, X1 → Y1 \$26\. .*simply paid with money/s)
+  assert.match(p.$('ownResult').innerHTML,/\$1,051<\/s> → \$151.*reduced by \$300.*Invoices outside cycles: X0 → Y0 \$25, X1 → Y1 \$26\. These obligations remain payable/s)
   assert.equal(p.$('ownRun').disabled,false)
-  assert.equal([...p.$('ownPicture').innerHTML.matchAll(/not in a circle/g)].length,2)
-  assert.match(p.$('ownResult').innerHTML,/simply paid with money.*\$151 is left in all/s)
+  assert.equal([...p.$('ownPicture').innerHTML.matchAll(/outside cycles/g)].length,2)
+  assert.match(p.$('ownResult').innerHTML,/Remaining balance: <b>\$151<\/b>\. Starting funds for payments: Mechanic \$100, X0 \$25, X1 \$26/)
   p.$('ownReset').onclick();p.$('ownReset').onclick();p.paste(0,circle+pairs(5)) // thirteen
-  assert.match(p.$('ownResult').innerHTML,/smallest debt in the circle is \$300/)
+  assert.match(p.$('ownResult').innerHTML,/reduced by \$300/)
   assert.match(p.$('ownNote').innerHTML,/You have 13/)
   assert.equal(p.$('ownRun').disabled,true)
   p.$('ownReset').onclick();p.$('ownReset').onclick();p.paste(0,'A\tB\t5\nC\tD\t6')
-  assert.match(p.$('ownResult').innerHTML,/no circle here yet.*simply paid with money/)
+  assert.match(p.$('ownResult').innerHTML,/No cycle of obligations was found\. These invoices remain payable/)
 })
 test('a bill that a circle could use, but none does, is not called outside the circle',()=>{
   const p=open() // typed in by the owner of the project
   p.$('ownReset').onclick();p.paste(0,'Baker\tFarmer\t300\nFarmer\tMechanic\t300\nMechanic\tBaker\t400\nfarmer\tdoctor\t250\ndoctor\tMechanic\t700\nBaker\tBarber\t70\nBarber\tdoctor\t1200\nBarber\tFarmer\t100')
   const html=p.$('ownResult').innerHTML
-  assert.match(html,/\$3,320<\/s> → \$1,890.*\$1,430 of debt can just go/s)
-  assert.match(html,/Stays as it is: Barber → doctor \$1,200\./)
-  assert.doesNotMatch(html+p.$('ownPicture').innerHTML,/[Nn]ot in a circle/)
-  assert.match(html,/all that can be cancelled without money/)
+  assert.match(html,/\$3,320<\/s> → \$1,890.*Eligible for netting: <b>\$1,430<\/b>/s)
+  assert.match(html,/Not reduced by netting: Barber → doctor \$1,200\./)
+  assert.doesNotMatch(html+p.$('ownPicture').innerHTML,/[Oo]utside cycles/)
+  assert.match(html,/maximum netting amount, checked/)
 })
 test('a long table, a table that cannot be read',()=>{
   const p=open()
@@ -158,16 +158,16 @@ test('Anna’s phone: nothing goes on before a tap, and “No” stops it',async
   }}
   assert.match(screen(),/You are Anna.*Start/s)
   press('start');await wait()
-  assert.match(screen(),/1 \/ 3.*Confirm your bills/s)
+  assert.match(screen(),/1 \/ 3.*Confirm your invoices/s)
   assert.deepEqual(signed,[])
   press('yes');await wait()
   assert.deepEqual(signed,['bills'])
-  assert.match(screen(),/2 \/ 3.*Cancel the debts in the circle/s)
+  assert.match(screen(),/2 \/ 3.*Execute netting/s)
   press('yes');await wait()
   assert.deepEqual(signed,['bills','clear'])
   assert.match(p.$('t_people').innerHTML,/Anna = you/)
   press('yes');await wait()
-  assert.match(screen(),/Everybody is even/)
+  assert.match(screen(),/All obligations settled/)
   assert.match(p.$('t_big').textContent,/\$0/)
   assert.equal(p.run.state,'idle') // the story above is another round
   press('start');await wait();press('no');await wait()
@@ -177,14 +177,14 @@ test('Anna’s phone: nothing goes on before a tap, and “No” stops it',async
 test('the month: the calendar follows the ledger, and only a finished month is a success',async()=>{
   const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'d'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80)),day=()=>/class="now[^"]*"><rect[^>]*><text[^>]*>(\d+)</.exec(p.$('calendar').innerHTML)?.[1]
   assert.equal(day(),undefined)
-  assert.match(p.$('monthRun').textContent,/Sign and wait for 12 January/)
+  assert.match(p.$('monthRun').textContent,/Confirm and start/)
   let go,seen=[]
   const round=last=>async(step,solve)=>{
     assert.equal(typeof solve,'function')
     const now=5000 // the ledger's clock, far from ours
     step('opened',{tx,now,start:now-4*2,day:2,first:now+14,length:20,seconds:9});seen.push(day())
     step('refused',{tx,code:18,seconds:14})
-    assert.match(p.$('monthSteps').innerHTML,/Refused! They agreed to do that on 12 January/)
+    assert.match(p.$('monthSteps').innerHTML,/Contract rejected the request\. The agreed clearing day is 12 January/)
     await new Promise(r=>go=r)
     step('cleared',{tx,open:[30,10,0,500],seconds:40});seen.push(day())
     step('paid',{tx,open:last,seconds:60});seen.push(day())
@@ -196,13 +196,13 @@ test('the month: the calendar follows the ledger, and only a finished month is a
   go();await wait()
   assert.deepEqual(seen,['5','12','13'])
   assert.equal(p.month.state,'done')
-  assert.match(p.$('monthCaption').textContent,/nobody pressed anything/)
+  assert.match(p.$('monthCaption').textContent,/All three invoices are settled/)
   assert.deepEqual([...p.$('monthPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$0','$20','$10'])
   p.IBITILive.month=round([0,0,0,0]) // the debt of summer must stay
   p.$('monthRun').onclick();await wait();go();await wait()
   assert.equal(p.month.state,'failed')
   assert.match(p.$('monthProblem').innerHTML,/Our recorded run/)
-  assert.doesNotMatch(p.$('monthCaption').textContent,/nobody pressed/)
+  assert.doesNotMatch(p.$('monthCaption').textContent,/invoices are settled/)
 })
 test('the short way: three buttons under the first story lead to blocks that exist',()=>{
   for(const language of ['#en','#ru']){
@@ -241,15 +241,15 @@ test('the live rounds end well, and a wrong answer is never shown as success',as
   for(const id of ['live','ownRun','datesRun'])await p.$(id).onclick()
   await wait()
   assert.deepEqual([p.run.state,p.own.state,p.when.state],['done','done','done'])
-  assert.match(p.$('ownResult').innerHTML,/Paid from own pocket: Mechanic \$100/)
+  assert.match(p.$('ownResult').innerHTML,/All obligations are settled\. Participants’ starting funds: Mechanic \$100/)
   assert.match(p.$('datesPicture').innerHTML,/RENT \$500.*✓ paid/)
   assert.match(p.$('steps').innerHTML,/receipt\.html#en\/a{64}/)
   assert.deepEqual([...p.$('ownPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$100','$0','$0'])
   open_=[0,0,5]
   await p.$('ownRun').onclick()
   assert.equal(p.own.state,'failed')
-  assert.doesNotMatch(p.$('ownResult').innerHTML,/Everybody is even/)
+  assert.doesNotMatch(p.$('ownResult').innerHTML,/obligations are settled/)
   p.IBITILive.own=async()=>{throw Object.assign(Error('no answer'),{tx})}
   await p.$('ownRun').onclick()
-  assert.match(p.$('ownProblem').innerHTML,/The debts are cancelled.*receipt\.html/)
+  assert.match(p.$('ownProblem').innerHTML,/The transaction is confirmed.*receipt\.html/)
 })

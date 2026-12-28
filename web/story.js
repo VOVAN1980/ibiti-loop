@@ -10,38 +10,38 @@ code:['Code','Код'],
 title:['Everyone owes someone. Nobody can pay first.','Все друг другу должны. Первым заплатить не может никто.'],
 intro:['Anna owes Jessica. Jessica owes John. John owes Anna. <strong>Anna has only $30, the others have nothing.</strong> Everybody waits for everybody. Press the button and watch how <strong>IBITI Loop</strong> gets them out.','Анна должна Джессике. Джессика должна Джону. Джон должен Анне. <strong>У Анны есть только $30, у остальных пусто.</strong> Все ждут друг друга. Нажмите кнопку и смотрите, как <strong>IBITI Loop</strong> их выручает.'],
 film:['Watch the story, 3 minutes','Посмотреть историю, 3 минуты'],
-howTitle:['How can a debt just disappear?','Как долг может просто исчезнуть?'],
-how1:['1. The same $970 is in every bill. Out it goes!','1. В каждом счёте одни и те же $970. Убираем!'],
-how2:['2. Anna’s $30 pay for all that is left','2. Весь остаток закрывают $30 Анны'],
-how3:['Everybody is even. Nobody wins, nobody loses.','Все в расчёте. Никто не выиграл и не потерял.'],
-tryTitle:['Try it yourself: here is Anna’s phone','Попробуйте сами: вот телефон Анны'],
-tryLead:['You are Anna. Press Start, then answer three questions and watch the picture.','Вы Анна. Нажмите «Начать», ответьте на три вопроса и смотрите на картинку.'],
-tryNote:['This is a demo phone with test money. The signatures and the receipts are real.','Это демонстрационный телефон, деньги тестовые. Подписи и чеки настоящие.'],
-ownTitle:['Now you: type in your own bills','Теперь вы: впишите свои счета'],
-ownLead:['Every line in the table is one debt: who owes, to whom, how much. Change a name or a sum, or add a line, and the picture and the result change at once. If money is missing, we add test money.','Каждая строка в таблице это один долг: кто должен, кому и сколько. Поменяйте имя или сумму, добавьте строку, и картинка с расчётом сразу изменятся. Если денег не хватит, мы добавим тестовых.'],
+howTitle:['How does netting work?','Как работает взаимозачёт?'],
+how1:['1. Net $970 from each invoice','1. Взаимозачёт по $970 на каждый счёт'],
+how2:['2. Pay the remaining balances using Anna’s $30','2. Оплата остатка из $30 Анны'],
+how3:['All obligations in this example are settled. Netting preserves each participant’s net position.','Все обязательства в примере погашены. При взаимозачёте чистая позиция каждого участника сохранилась.'],
+tryTitle:['Try it yourself: Anna’s test wallet','Попробуйте сами: тестовый кошелёк Анны'],
+tryLead:['You are Anna. Press Start, then confirm three steps and watch the picture.','Вы Анна. Нажмите «Начать», подтвердите три шага и смотрите на картинку.'],
+tryNote:['Demo wallet interface. Signatures and transactions are executed on Stellar Testnet.','Демонстрационный интерфейс кошелька. Подписи и транзакции выполняются в Stellar Testnet.'],
+ownTitle:['Try it with your own invoices','Попробуйте на своих счетах'],
+ownLead:['Each line is one invoice: who owes, to whom, how much. The system calculates netting and the funds each participant needs to pay the remainder.','Каждая строка это один счёт: кто должен, кому и сколько. Система рассчитает взаимозачёт и средства, необходимые каждому участнику для оплаты остатка.'],
 ownFrom:['Who owes','Кто должен'],
 ownTo:['To whom','Кому'],
 ownSum:['How much','Сколько'],
 datesTitle:['John does not want to pay','Джон не хочет платить'],
 datesLead:['Jessica has to pay her rent today. John owes her $500, but he says: “In summer you have to give me $500 too. So let’s say nobody pays anybody!” He would keep his money. And her rent?','Джессике сегодня платить за аренду. Джон должен ей $500, но говорит: «Ты ведь летом тоже обязана отдать мне $500. Давай никто никому не платит!» Деньги останутся у него. А как же аренда?'],
-datesRule:['<strong>IBITI Loop does not cancel a debt against the will of the one who waits for the money.</strong> We read the code of <a href="https://github.com/VOVAN1980/ibiti-loop#what-is-new-here">six similar projects</a>: none of them stops such a trick by itself.','<strong>IBITI Loop не отменит долг, если против тот, кто ждёт денег.</strong> Мы прочитали код <a href="https://github.com/VOVAN1980/ibiti-loop#what-is-new-here">шести похожих проектов</a>: ни один сам такую хитрость не остановит.'],
-whatTitle:['So what is it?','Так что же это такое?'],
-groupTitle:['How will firms use it?','Как фирмы будут этим пользоваться?'],
-groupLead:['<strong>IBITI Loop is for firms that buy from each other all the time.</strong> For example, 30 firms of one trading district make one group and settle up together.','<strong>IBITI Loop нужен фирмам, которые всё время покупают друг у друга.</strong> Например, 30 фирм одного торгового района создают одну группу и рассчитываются вместе.'],
-again:['↻ And so again every month','↻ И так снова каждый месяц'],
-secretTitle:['The main secret: in here nobody can trick the others','Главный секрет: схитрить здесь не получится'],
-secretLimit:['And if somebody does not pay what is left? The program cannot force them. But the debt stays written down, and it cannot be hidden.','А если кто-то не заплатит остаток? Заставить его программа не может. Но долг останется записан, и спрятать его не выйдет.'],
-monthTitle:['See it: the day comes, and nobody presses anything','Посмотрите: день наступает, и никто ничего не нажимает'],
-monthLead:['Anna, Jessica and John sign their bills and agree on 12 January. <strong>Then the program waits for that day, cancels the debts in the circle and pays what is left from their own wallets.</strong>','Анна, Джессика и Джон подписывают счета и договариваются о 12 января. <strong>Дальше программа сама ждёт этого дня, убирает долги по кругу, а то, что осталось, платит из их кошельков.</strong>'],
-monthProof:['On this page the program runs in your browser. <strong>It works without a browser too.</strong> We also ran it separately, on a computer: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">All eight cases, and how to repeat them</a>','На этой странице программа работает в вашем браузере. <strong>Без браузера она работает тоже.</strong> Мы запускали её отдельно, на компьютере: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">Все восемь случаев и как их повторить</a>'],
-pathsLead:['<strong>For groups of firms that buy from each other.</strong> In 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>Это для групп фирм, которые покупают друг у друга.</strong> В 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
-whoTitle:['Who needs this?','Кому это нужно?'],
-fact:['<strong>The idea works in real life.</strong> In Slovenia a state office cancels such circles of debt every month. Some firms have to take part by law, but 30 to 38% of the debts were reported by choice. In 2025 about €58 million of debt was cancelled this way (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). We bring it to people who have no such office.<br>And Anna is not alone: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>В жизни эта идея работает.</strong> В Словении такие долги по кругу каждый месяц убирает государство. Часть фирм обязана по закону, но 30–38% долгов фирмы записали туда сами, по желанию. В 2025 году так убрали около 58 млн евро долга (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). Мы даём это тем, у кого такой службы нет.<br>И Анна не одна: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
+datesRule:['<strong>Soroban rejects netting that violates payment dates and exceeds the creditor’s approved terms.</strong> We read the code of <a href="https://github.com/VOVAN1980/ibiti-loop#what-is-new-here">six similar projects</a> on 27 December 2026 and found no such rule in it.','<strong>Soroban отклоняет взаимозачёт, если он нарушает срок оплаты и выходит за пределы согласия кредитора.</strong> 27 декабря 2026 года мы прочитали код <a href="https://github.com/VOVAN1980/ibiti-loop#what-is-new-here">шести похожих проектов</a> и не нашли в нём такого правила.'],
+whatTitle:['What is IBITI Loop?','Что такое IBITI Loop?'],
+groupTitle:['How will businesses use the system?','Как предприятия будут пользоваться системой?'],
+groupLead:['<strong>IBITI Loop is designed for groups of businesses that trade with each other regularly.</strong> Businesses in a commercial district, for example, could form a settlement group.','<strong>IBITI Loop предназначен для групп предприятий с регулярными взаимными поставками и платежами.</strong> Например, предприятия одного торгового района могут создать расчётную группу.'],
+again:['↻ The settlement repeats every month','↻ Расчёт повторяется каждый месяц'],
+secretTitle:['How the system protects participants','Как система защищает участников'],
+secretLimit:['If authorisation or funds are unavailable, the outstanding amount remains recorded as an obligation. The system does not enforce debt collection.','При отсутствии разрешения или средств непогашенная сумма остаётся обязательством в реестре. Принудительное взыскание система не выполняет.'],
+monthTitle:['Automatic settlement on an agreed schedule','Автоматический расчёт по согласованному календарю'],
+monthLead:['The scheduler waits until 12 January and executes netting. <strong>After the clearing day ends, it pays remaining balances from participants’ wallets within their previously approved limits.</strong>','Планировщик ожидает 12 января и проводит взаимозачёт. <strong>После завершения дня зачёта он оплачивает остатки из кошельков участников в пределах заранее утверждённых разрешений.</strong>'],
+monthProof:['On this page the scheduler runs in your browser. <strong>It also runs independently of the browser.</strong> Receipts of that run: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">All eight cases and how to repeat them</a>','На этой странице планировщик работает в вашем браузере. <strong>Он работает и отдельно, без браузера.</strong> Чеки такого запуска: <span id="proofs"></span>. <a href="https://github.com/VOVAN1980/ibiti-loop#the-clearing-day-without-a-button">Все восемь случаев и как их повторить</a>'],
+pathsLead:['<strong>For groups of businesses that trade with each other regularly.</strong> In 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>Для групп предприятий с регулярными взаимными расчётами.</strong> В 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
+whoTitle:['Who benefits?','Кому это полезно?'],
+fact:['<strong>Multilateral netting is proven in practice.</strong> In Slovenia a state agency runs it every month. Some companies must take part by law, but 30 to 38% of the obligations were reported voluntarily. In 2025 about €58 million was cleared (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">official reports</a>). IBITI Loop is for groups that have no such agency.<br>Anna’s situation is common: in 2025, 52% of companies in the EU had problems because of late payments (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).','<strong>Многосторонний взаимозачёт проверен на практике.</strong> В Словении его ежемесячно проводит государственное агентство. Часть компаний участвует по закону, но 30–38% обязательств заявлены добровольно. В 2025 году погашено около 58 млн евро (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf">официальные отчёты</a>). IBITI Loop предназначен для групп, у которых такой службы нет.<br>Ситуация Анны типична: в 2025 году у 52% компаний ЕС были проблемы из-за поздних платежей (<a href="https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf">EU Payment Observatory</a>).'],
 whyTitle:['What Stellar gives here','Что здесь даёт Stellar'],
-why:['Three friends can sort this out by themselves. Thirty companies that do not know each other can’t. They need a shared record of what is owed that nobody can change in secret. The Stellar blockchain keeps it.','Три друга разберутся и сами. Тридцать предприятий, которые не знают друг друга, нет. Им нужна общая запись обязательств, которую никто не изменит тайком. Её и хранит блокчейн Stellar.'],
-thirty:['<strong>Now 30 invented companies and 96 bills.</strong> They owed $139,528, and only $64,691 is left. That each company pays from its own money. In a <a href="https://www.mdpi.com/1911-8074/13/12/295">study with real bills from Sardinia</a> the same idea cut the sum that firms still had to pay by about 25%.','<strong>А теперь 30 выдуманных компаний и 96 счетов.</strong> Были должны $139 528, осталось только $64 691. Этот остаток каждая платит из своих денег. В <a href="https://www.mdpi.com/1911-8074/13/12/295">исследовании на настоящих счетах с Сардинии</a> та же идея уменьшила сумму, которую фирмам осталось отдать, примерно на 25%.'],
-cheatTitle:['We tried to cheat','Мы пробовали обмануть'],
-honestTitle:['To be honest','Скажем честно'],
+why:['Independent businesses need a shared, verifiable record of obligations. On Stellar, the Soroban smart contract checks the conditions of netting. Participants can independently verify confirmed transactions and their outcomes.','Независимым предприятиям нужен общий, проверяемый реестр обязательств. В Stellar условия взаимозачёта проверяет смарт-контракт Soroban. Участники могут независимо проверить подтверждённые операции и их результаты.'],
+thirty:['<strong>A simulated network of 30 businesses and 96 invoices.</strong> Netting cleared $74,837 of $139,528, confirmed by four Stellar Testnet transactions. The remaining balance is $64,691. In a <a href="https://www.mdpi.com/1911-8074/13/12/295">study with real invoices from Sardinia</a> netting reduced net internal debt by about 25%.','<strong>Модельная сеть из 30 предприятий и 96 счетов.</strong> Взаимозачёт погасил $74 837 из $139 528, это подтверждено четырьмя транзакциями Stellar Testnet. Остаток к оплате: $64 691. В <a href="https://www.mdpi.com/1911-8074/13/12/295">исследовании на реальных счетах с Сардинии</a> взаимозачёт сократил чистый внутренний долг примерно на 25%.'],
+cheatTitle:['Requests the contract rejected','Какие запросы контракт отклонил'],
+honestTitle:['Prototype limitations','Границы прототипа'],
 foot:['IBITI Labs · Built for Stellar Hacks: Full Orbit','IBITI Labs · Сделано для Stellar Hacks: Full Orbit']
 }
 const people=[
@@ -61,38 +61,39 @@ even:{open:[0,0,0],cash:[0,20,10]},
 refused:{open:[0,0,0],cash:[0,20,10]}
 }
 const stepText={
-accounts:[['Anna, Jessica and John join Stellar','Анна, Джессика и Джон входят в сеть Stellar'],['Brand new, only for you. The money is test money.','Совсем новые, только для вас. Деньги тестовые.']],
-opened:[['They write down who owes whom','Они записывают, кто кому должен'],['Anna owes $1,000, Jessica $980, John $970.','Анна должна $1 000, Джессика $980, Джон $970.']],
-netted:[['$970 comes off every bill, all at once','$970 исчезают из всех счетов сразу'],['Nobody had to pay anything for it.','Платить за это никому не пришлось.']],
+accounts:[['Anna, Jessica and John join Stellar','Анна, Джессика и Джон входят в сеть Stellar'],['New accounts, created only for you. Test funds.','Новые счета в сети, созданы только для вас. Средства тестовые.']],
+opened:[['Invoices confirmed by both parties','Счета подтверждены обеими сторонами'],['Anna owes Jessica $1,000, Jessica owes John $980, and John owes Anna $970.','Анна должна Джессике $1 000, Джессика Джону $980, Джон Анне $970.']],
+netted:[['Netting: each invoice reduced by $970','Взаимозачёт: каждый счёт уменьшен на $970'],['No funds were transferred between participants. Network fees are separate.','Между участниками средства не переводились. Сетевая комиссия учитывается отдельно.']],
 paid:[['Anna pays Jessica $30','Анна платит Джессике $30'],['It is all she has, and now it is enough.','Это всё, что у неё есть, и теперь этого хватает.']],
-even:[['Jessica pays John $10','Джессика платит Джону $10'],['The $10 come out of Anna’s $30. Everybody is even.','Она берёт их из тех $30, что дала Анна. Все в расчёте.']],
-refused:[['A cheat sends the same bills again','Обманщик приносит те же счета ещё раз'],['Refused! These bills are already closed.','Отказано! Эти счета уже закрыты.'],['Will it work a second time?','Получится ли у него второй раз?']]
+even:[['Jessica pays John $10','Джессика платит Джону $10'],['The $10 come out of Anna’s $30. All obligations are settled.','Из тех $30, что получила от Анны. Все обязательства погашены.']],
+refused:[['Repeated netting request for closed invoices','Повторный запрос на взаимозачёт закрытых счетов'],['Contract rejected the request: the invoices are already settled.','Контракт отклонил запрос: счета уже погашены.'],['Will the contract let it through?','Пропустит ли его контракт?']]
 }
 const captions={
 idle:['Anna has only $30. She can’t pay Jessica until John pays her. John waits for Jessica. And Jessica waits for Anna.','У Анны только $30. Она не может заплатить Джессике, пока ей не заплатит Джон. Джон ждёт Джессику. А Джессика ждёт Анну.'],
 accounts:['All three are here.','Все трое на месте.'],
-opened:['The debts are written down. Now watch the numbers…','Долги записаны. Теперь следите за цифрами…'],
-netted:['Gone! Anna owed $1,000. Now she owes $30, and she has $30.','Исчезло! Анна была должна $1 000. Теперь она должна $30, и $30 у неё есть.'],
+opened:['The invoices are confirmed. Now watch the numbers…','Счета подтверждены. Теперь следите за цифрами…'],
+netted:['After netting, Anna owes Jessica $30 instead of $1,000. Anna has the $30 needed.','После взаимозачёта Анна должна Джессике $30 вместо $1 000. У Анны есть эти $30.'],
 paid:['Anna paid. Now Jessica can pay John.','Анна заплатила. Теперь Джессика может заплатить Джону.'],
-even:['Everybody is even. Anna’s $30 were enough to close $2,950 of debt.','Все в расчёте. Чтобы закрыть $2 950 долга, хватило $30 Анны.'],
-refused:['A cheat brought the same bills again. No luck: they are already closed.','Обманщик принёс те же счета ещё раз. Не вышло: они уже закрыты.']
+even:['All settled: netting cleared $2,910, and Anna’s $30 paid the remaining $40 in two payments.','Всё погашено: взаимозачёт закрыл $2 910, а $30 Анны оплатили оставшиеся $40 двумя платежами.'],
+refused:['The repeated request was rejected: these invoices are already settled.','Повторный запрос отклонён: эти счета уже погашены.']
 }
 const who=[
-['anna-happy',['Anna, who owes','Анне, которая должна'],['She owed $1,000, now she owes only $30. Without a loan.','Была должна $1 000, теперь должна только $30. Без кредита.']],
-['john-happy',['John, who waits','Джону, который ждёт'],['He no longer waits for somebody else to pay first.','Он больше не ждёт, пока кто-то заплатит первым.']],
-['group',['Small firms that work together','Небольшим фирмам, которые работают вместе'],['Everyone puts in their bills, and the program finds the circle. Nobody has to pay first.','Каждый вносит свои счета, а программа находит круг. Первым платить никому не нужно.']],
-['stellar',['Stellar','Сети Stellar'],['New people: shops and workshops that pay each other there.','Новые люди: магазины и мастерские, которые рассчитываются в ней.']]
+['anna-happy',['Anna, who has to pay','Анне, которая должна платить'],['Her obligation fell from $1,000 to $30. No loan needed.','Её обязательство уменьшилось с $1 000 до $30. Без кредита.']],
+['john-happy',['John, who is waiting to be paid','Джону, который ждёт оплаты'],['He no longer waits for somebody else to pay first.','Он больше не ждёт, пока кто-то заплатит первым.']],
+['group',['Businesses that trade with each other','Предприятиям с взаимными расчётами'],['Less cash is needed to settle the same obligations.','Для погашения тех же обязательств нужно меньше оборотных средств.']],
+['stellar',['Stellar','Сети Stellar'],['New users: businesses whose invoices and payments are processed on the network.','Новые пользователи: предприятия, чьи счета и платежи проходят в сети.']]
 ]
+// The fees are those of our recorded run, its receipts are linked next to them.
 const why=[
-[['You say yes once','Сказал «да» один раз'],['You allow cancelling once, not every month. Only new bills need both signatures. One is on holiday, the others do not wait.','Убирать долги по кругу разрешают один раз, а не каждый месяц. Вдвоём подписывают только новые счета. Один уехал в отпуск, остальные не ждут.']],
-[['Nobody cheats','Никто не подменит'],['Everybody sees the amounts, and nobody can change them in secret. We never hold your money.','Суммы видят все, и тайком их не изменить. А чужих денег мы не держим.']],
-[['Almost free','Почти бесплатно'],['Writing down three bills: about 10 cents. Cancelling the circle: less than a cent.','Записать три счёта: около 10 центов. Убрать долги по кругу: меньше цента.']]
+[['Authorisation for automatic settlement','Разрешение на автоматический расчёт'],['A business sets the terms and validity period. Individual netting operations within that authorisation do not require new signatures. New invoices require both parties’ approval.','Предприятие задаёт условия и срок действия. В пределах разрешения новые подписи для каждого взаимозачёта не требуются. Новые счета подтверждают обе стороны.']],
+[['Independent verification','Независимая проверка'],['Amounts and terms are recorded on-chain. IBITI Loop never holds participants’ funds.','Суммы и условия записаны в блокчейне. IBITI Loop не хранит средства участников.']],
+[['Low network fees','Низкие сетевые комиссии'],['Registering three invoices with authorisations: 0.89 XLM. Netting them: 0.0014 XLM.','Регистрация трёх счетов с разрешениями: 0,89 XLM. Их взаимозачёт: 0,0014 XLM.'],true]
 ]
 const honest=[
-['It is test money. There are no real customers and no security audit yet.','Деньги тестовые. Настоящих клиентов и проверки безопасности пока нет.'],
-['The program pays what is left only if the firm allowed it beforehand, and never more than the sum it named. Without that permission everybody pays by themselves. And nobody can wipe out a debt in secret: two people signed it.','Остаток программа платит, только если фирма заранее это разрешила, и не больше суммы, которую она сама назвала. Без разрешения каждый платит сам. И стереть долг тайком нельзя: под ним две подписи.'],
-['The story and the companies are invented. What happens on Stellar is real.','История и компании выдуманы. А всё, что происходит в сети Stellar, настоящее.'],
-['Everybody can see the amounts. And the program does not know if the goods arrived: it trusts the two signatures.','Суммы видны всем. И программа не знает, привезли ли товар: она верит двум подписям.']
+['Stellar Testnet and test funds only. There are no real customers and no security audit yet.','Только Stellar Testnet и тестовые средства. Реальных клиентов и аудита безопасности пока нет.'],
+['The system pays a remaining balance only with the business’s prior authorisation and within its limit. Without it, the business pays by itself.','Система оплачивает остаток только с предварительного разрешения предприятия и в пределах его лимита. Без разрешения предприятие платит само.'],
+['The businesses and invoices in the demonstration are simulated. Transactions execute on Stellar Testnet using test funds.','Компании и счета в демонстрации смоделированы. Транзакции выполняются в Stellar Testnet с тестовыми средствами.'],
+['Amounts and addresses are visible on-chain. The contract verifies both parties’ approval of the terms. Businesses verify actual delivery outside the system.','Суммы и адреса доступны в блокчейне. Контракт проверяет подтверждение условий обеими сторонами, факт поставки проверяется предприятиями вне системы.']
 ]
 const glyph={
 group:'<svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="28" fill="#d9f7ec"/><g fill="#159574"><circle cx="28" cy="19" r="7"/><circle cx="16" cy="25" r="5.5"/><circle cx="40" cy="25" r="5.5"/><path d="M16 43c0-9 5-14 12-14s12 5 12 14zM7 40c0-7 3-9.500 8-9.500-1.500 3-2 6-2 9.500zM49 40c0-7-3-9.500-8-9.500 1.500 3 2 6 2 9.500z"/></g></svg>',
@@ -121,7 +122,7 @@ function drawScene(r=run,at=''){
     return '<g transform="translate('+billAt[i]+')" class="'+(done?'done':happy?'less':'')+'"><rect x="-56" y="-23" width="112" height="46" rx="14"/><text y="9">'+(done?'✓ ':'')+money(sum)+'</text></g>'
   }).join('')
   $(at+'big').textContent=even?'$0':happy?'$2,910'.replace(',',ru?' ':','):money(2950)
-  $(at+'small').textContent=even?tr('left to pay','осталось заплатить'):happy?tr('of debt gone','долга исчезло'):tr('of debt, all stuck','долга, и все ждут')
+  $(at+'small').textContent=even?tr('left to pay','осталось заплатить'):happy?tr('cleared through netting','погашено взаимозачётом'):tr('of debt, all stuck','долга, и все ждут')
   $(at+'big').setAttribute('class','big'+(happy?' good':''))
   $(at+'caption').textContent=tr(...(r===me&&herself[step]||captions[step??'idle']))
   $(at+'picture').textContent=people.map((p,i)=>tr(...p.name)+' → '+tr(...people[(i+1)%3].name)+' '+money(open[i])).join(', ')
@@ -137,16 +138,16 @@ function stepList(names,texts,run){
 const silent=['The test network did not answer. Please press again. ','Тестовая сеть не ответила. Нажмите ещё раз. ']
 function drawSteps(){
   const busy=run.state==='running',ended=run.state==='done'
-  $('playTitle').textContent=ended?tr('Everybody is even!','Все в расчёте!'):busy?(run.mode==='live'?tr('Happening right now','Происходит прямо сейчас'):tr('Our recorded run','Наш записанный запуск')):tr('Help Anna. Press the button.','Помогите Анне. Нажмите кнопку.')
+  $('playTitle').textContent=ended?tr('All obligations settled','Все обязательства погашены'):busy?(run.mode==='live'?tr('Happening right now','Происходит прямо сейчас'):tr('Our recorded run','Наш записанный запуск')):tr('Help Anna. Press the button.','Помогите Анне. Нажмите кнопку.')
   $('live').disabled=busy
   $('live').textContent=busy?(run.mode==='live'?tr('Running on Stellar…','Идёт в сети Stellar…'):tr('Playing…','Показываем…')):run.steps.netted&&run.mode==='live'?tr('Run it again','Запустить ещё раз'):tr('Run it live on Stellar','Запустить вживую в Stellar')
-  $('note').innerHTML=ended?(run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: it asks Stellar itself. The last one says <b>Refused</b>, because the cheat did not get through.','Откройте любой чек: он спрашивает саму сеть Stellar. На последнем написано <b>Отказано</b>, потому что обман не прошёл.'):busy&&run.mode==='recorded'?tr('A recording, about 15 seconds. Its receipts are real.','Это запись, около 15 секунд. Чеки в ней настоящие.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
+  $('note').innerHTML=ended?(run.mode==='live'?tr('Done in '+run.seconds+' seconds. ','Готово за '+run.seconds+' с. '):tr('This was a recording. ','Это была запись. '))+tr('Open any receipt: it asks Stellar itself. The last one says <b>Refused</b> and gives the reason.','Откройте любой чек: он спрашивает саму сеть Stellar. На последнем написано <b>Отказано</b> и указана причина.'):busy&&run.mode==='recorded'?tr('A recording, about 15 seconds. Its receipts are real.','Это запись, около 15 секунд. Чеки в ней настоящие.'):tr('Free. No wallet. About 30 seconds. Test money, real transactions.','Бесплатно. Без кошелька. Около 30 секунд. Деньги тестовые, операции настоящие.')
   $('steps').innerHTML=stepList(names,stepText,run)
   $('problem').hidden=run.state!=='failed'
   $('problem').textContent=tr('The test network did not answer. Please press again, or watch our recorded run below: its receipts are real too. ','Тестовая сеть не ответила. Нажмите ещё раз или посмотрите нашу запись ниже: её чеки тоже настоящие. ')+(run.error??'')
   $('recorded').hidden=busy
   $('toOwn').hidden=!ended
-  $('toOwn').textContent=tr('Now try your own bills ↓','Теперь попробуйте свои счета ↓')
+  $('toOwn').textContent=tr('Try your own invoices ↓','Попробуйте свои счета ↓')
   $('recorded').textContent=tr('No time? Watch our recorded run','Нет времени? Посмотрите нашу запись')
 }
 const note=(sum,attributes='')=>{
@@ -195,20 +196,20 @@ function render(){
   $('bars').innerHTML=[1000,980,970].map((sum,i)=>'<div class="bar3"><span>'+[tr('Anna owes Jessica','Анна должна Джессике'),tr('Jessica owes John','Джессика должна Джону'),tr('John owes Anna','Джон должен Анне')][i]+' <b>'+money(sum)+'</b></span><div><i><s>$970</s></i><em'+(sum>970?'':' class="zero"')+'>'+(sum>970?money(sum-970):'✓ $0')+'</em></div></div>').join('')
   drawChain()
   $('who').innerHTML=who.map(([pic,head,body])=>card(tr(...head),tr(...body),faces[pic]?'<img src="'+faces[pic]+'" alt="" width="56" height="56">':glyph[pic])).join('')
-  $('why').innerHTML=why.map(([head,body])=>card(tr(...head),tr(...body))).join('')
-  $('thirtyLink').textContent=tr('See the 30 companies','Посмотреть 30 компаний')
+  $('why').innerHTML=why.map(([head,body,fees])=>card(tr(...head),tr(...body)+(fees?' '+receipt(recorded.opened.tx,tr('Registration','Регистрация'))+' '+receipt(recorded.netted.tx,tr('Netting','Взаимозачёт')):''))).join('')
+  $('thirtyLink').textContent=tr('View the network of 30','Открыть сеть из 30 предприятий')
   $('thirtyLink').href='network.html'+(ru?'#ru':'#en')
   $('cheats').innerHTML=[
-    [['John does not want to pay today','Джон не хочет платить сегодня'],['He wants to swap it for Jessica’s summer debt. Not allowed: he still owes it today.','Он хотел вычеркнуть его за счёт летнего долга Джессики. Нельзя: долг остаётся на сегодня.'],proof.early],
-    [['Jessica wants to wipe out her debt for summer','Джессика хочет стереть свой летний долг'],['Only John could, she owes it to him. The debt stays.','Стереть его мог бы только Джон: это ему должны. Долг остаётся.'],proof.forgive],
-    [['The same bills twice','Те же счета дважды'],['They are already closed. A second time does not work.','Они уже закрыты. Второй раз не пройдёт.'],proof.repeat],
-    [['Anna’s bill: $1,100 instead of $1,000','Счёт Анны: $1 100 вместо $1 000'],['Both must sign the same amount. It was not the same.','Подписать должны оба, и одну сумму. А она не совпала.'],proof.altered]
+    [['John does not want to pay today','Джон не хочет платить сегодня'],['He asked to net today’s debt against Jessica’s summer debt. That violates the payment dates: the debt is still due today.','Он хотел зачесть сегодняшний долг против летнего долга Джессики. Это нарушает сроки оплаты: долг остаётся на сегодня.'],proof.early],
+    [['Jessica wants to wipe out her debt for summer','Джессика хочет стереть свой летний долг'],['Only the creditor, John, can authorise that. The debt stays.','Это может разрешить только кредитор, Джон. Долг остаётся.'],proof.forgive],
+    [['The same invoices twice','Те же счета дважды'],['The invoices are already settled. Repeated netting is rejected.','Счета уже погашены. Повторный взаимозачёт отклонён.'],proof.repeat],
+    [['Anna’s invoice: $1,100 instead of $1,000','Счёт Анны: $1 100 вместо $1 000'],['Both parties must confirm the same amount. The amounts did not match.','Обе стороны подтверждают одну и ту же сумму. Суммы не совпали.'],proof.altered]
   ].map(([head,body,url])=>card(tr(...head),tr(...body)+' '+receipt(url,tr('See the refusal','Посмотреть отказ')),'<span class="stamp">'+tr('REFUSED','ОТКАЗАНО')+'</span>')).join('')
   $('honest').innerHTML=honest.map(line=>'<li>'+tr(...line)+'</li>').join('')
   $('links').innerHTML='<a href="https://github.com/VOVAN1980/ibiti-loop">'+tr('Code and tests','Код и тесты')+'</a> · <a href="https://testnet.steexp.com/contract/'+proof.contract+'">'+tr('Contract on Stellar','Контракт в Stellar')+'</a>'
-  $('toMonth').textContent=tr('See it run by itself','Посмотреть, как всё идёт само')
-  $('toDates').textContent=tr('What is new: John’s trick','Что нового: Джон хитрит')
-  $('toGroup').textContent=tr('How firms will use it','Как фирмы будут этим пользоваться')
+  $('toMonth').textContent=tr('Automatic settlement','Автоматический расчёт')
+  $('toDates').textContent=tr('What is new: due dates','Что нового: защита сроков')
+  $('toGroup').textContent=tr('Use by businesses','Как этим пользуются предприятия')
   drawScene();drawSteps();drawTry();drawWhat();drawGroup();drawMonth();drawOwn(true);drawDates()
 }
 function loadLive(){

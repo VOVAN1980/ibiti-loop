@@ -18,7 +18,8 @@ function drawNetwork(m,rows){
  }).join('')
  const route=rows.map(e=>e.debtor).concat(rows[0].debtor).join(' → ')
  $('desc').textContent=route
- $('explain').textContent=route+' · '+tr('off every bill: ','с каждого счёта: ')+money(m.least)
+ // One business stands in a cycle once, so invoices and participants are equally many.
+ $('explain').innerHTML=route+'<br>'+tr('This cycle: '+rows.length+' businesses × ','Этот цикл: '+rows.length+(/(^|[^1])[2-4]$/.test(rows.length)?' предприятия × ':' предприятий × '))+money(m.least)+' = <strong>'+money(BigInt(m.least)*BigInt(rows.length))+'</strong> '+(done?tr('netted','зачтено'):tr('eligible for netting','к зачёту'))
 }
 function computeDemo(){
  if(choice!==3){
@@ -43,10 +44,10 @@ function showSource(){
  const i=run.batches?.findIndex(b=>part<b.end)
  proof.hidden=false
  proof.href=receiptUrl(run.batches?run.batches[i].tx:run.tx)
- proof.textContent=run.batches?tr('See transaction ','Операция ')+(i+1)+tr(' of ',' из ')+run.batches.length+tr(' on Stellar',' в Stellar')+' ↗':tr('See the transaction on Stellar ↗','Операция в Stellar ↗')
- $('dataLabel').innerHTML=tr('Real transactions on the Stellar test network. Fee: ','Настоящие операции в тестовой сети Stellar. Комиссия: ')+Number(run.feeXlm).toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:4})+' XLM'+
-   (run.batches?'<br>'+run.batches.map(b=>txAnchor(b.tx,tr('Circles ','Круги ')+(b.end-b.loops+1)+'–'+b.end)).join(' · '):'')
- $('footText').textContent=tr('Invented companies and test money. This page shows a recording and sends nothing.','Выдуманные компании и тестовые деньги. Страница показывает запись и ничего не отправляет.')
+ proof.textContent=run.batches?tr('Transaction ','Транзакция ')+(i+1)+tr(' of ',' из ')+run.batches.length+tr(' on Stellar',' в Stellar')+' ↗':tr('Transaction on Stellar ↗','Транзакция в Stellar ↗')
+ $('dataLabel').innerHTML=tr('Transactions executed on Stellar Testnet. Network fee: ','Транзакции выполнены в Stellar Testnet. Сетевая комиссия: ')+Number(run.feeXlm).toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:4})+' XLM'+
+   (run.batches?'<br>'+run.batches.map(b=>txAnchor(b.tx,tr('Cycles ','Циклы ')+(b.end-b.loops+1)+'–'+b.end)).join(' · '):'')
+ $('footText').textContent=tr('Simulated businesses and test funds. This page replays a recorded run and sends no transactions.','Модельные предприятия и тестовые средства. Страница воспроизводит записанный запуск и не отправляет транзакций.')
 }
 /** Our receipt page asks Stellar itself and links to other explorers. */
 function receiptUrl(url){

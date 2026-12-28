@@ -3,7 +3,7 @@
 An automated system in which companies settle what they owe each other, on the Stellar
 blockchain.
 
-**$2,910 of debt gone. $0 moved.**
+**$2,910 cleared through netting. $0 transferred.**
 
 **[Try it live](https://vovan1980.github.io/ibiti-loop/)**, no wallet needed ·
 **[Watch the story](https://youtu.be/nGL2Fr_Vu2w)**, 3 minutes
@@ -14,35 +14,39 @@ Anna's café owes Jessica's print shop $1,000. Anna has only $30.
 John, the courier, owes Anna $970, but he waits for $980 from Jessica.
 And Jessica waits for Anna. *Anna is waiting for herself.*
 
-IBITI Loop takes the same $970 off all three bills in one Stellar transaction.
-Now Anna owes $30, and she has $30. She pays Jessica, Jessica takes $10 out of it
-for John, and everybody is even: $2,950 of debt closed with Anna's $30 and no
-loan.
+IBITI Loop nets $970 from each of the three invoices in one Stellar transaction.
+Now Anna owes $30, and she has $30. She pays Jessica, and Jessica passes $10 of it on
+to John. All obligations are settled: $2,950 with Anna's $30 and no loan.
 
-**What is new:** one permission is enough, because the contract itself says no. It refuses
-[any day but the agreed one](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a), and it refuses to swap
-[money you should get today for a debt due later](https://vovan1980.github.io/ibiti-loop/receipt.html#en/4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d).
+**What is new:** one permission is enough, because the contract itself enforces its limits. It rejects
+netting on [any day but the agreed one](https://vovan1980.github.io/ibiti-loop/receipt.html#en/f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a), and it rejects netting
+[money due today against a debt due later](https://vovan1980.github.io/ibiti-loop/receipt.html#en/4dc84f7f36baf38146377b72380c8012fcc1f0133c45837f34ea5e9b02435c7d)
+beyond the terms the creditor approved.
 
-**Who needs this?** Small firms that wait for money from each other.
+**Who is it for?** Groups of businesses that trade with each other regularly.
 
-**What do they get?** The firm that owes: a much smaller debt, without a loan. The
-firm that waits: an end to the waiting. Whoever runs the group: less cash needed
-for the same business. Stellar: everyday firms whose bills and payments are
-transactions on its network.
+**What do they gain?** The debtor: a much smaller obligation, without a loan. The
+creditor: no more waiting for somebody else to pay first. The organiser of the group: less cash
+needed to settle the same obligations. Stellar: businesses whose invoices and payments are
+processed on its network.
 
-**Two words that matter here.** *Cancel* or *clear*: the same sum comes off every bill of a
-circle, and nobody pays. That happens only on the agreed day. *Pay*: real money moves from
-one wallet to another. Anybody may do that on any day, also earlier.
+**Two terms.** *Netting* (also: clearing): every invoice in a cycle of obligations is reduced by the same
+amount, and no funds move between participants. It happens only on the agreed day. *Payment*:
+funds move from the debtor's wallet to the creditor's. It is possible on any day, also earlier.
+
+**Why Stellar?** Stellar maintains a shared, verifiable record of confirmed invoices. Soroban
+smart contracts enforce signatures, amounts, due dates and permissions, execute netting, and
+make every settlement independently verifiable.
 
 ## Check it in five minutes
 
 | | What you do | What you see |
 |---|---|---|
 | 30 s | Open the [live page](https://vovan1980.github.io/ibiti-loop/), press "Run it live on Stellar" | every step with a receipt, the last one "Refused" with the reason |
-| 1 min | On the same page: "See it run by itself" | a calendar; nobody presses anything after the start |
+| 1 min | On the same page: "Automatic settlement" | a calendar; no action is needed after the start |
 | 10 s | `npm --prefix scripts install` | needed once for the commands below, Node.js 22.12 or newer |
 | 10 s | `node scripts/testnet.mjs ledger` | reads five recorded runs back from Stellar: "All five runs on Stellar match the README." |
-| 3 min | `node scripts/testnet.mjs auto` | new test firms; the program clears and pays without a browser: "All eight cases ended as they should." |
+| 3 min | `node scripts/testnet.mjs auto` | new test firms; the scheduler nets and pays without a browser: "All eight cases ended as they should." |
 
 With Rust there is also `cargo test`: 2 to 3 minutes for the first build, then 8, 50 and 5 passed.
 
@@ -53,27 +57,28 @@ and press "Run it live on Stellar".** No wallet, nothing to install. In about 30
 seconds you see the story happen on Stellar Testnet, with a receipt for every payment and every refusal:
 
 1. Anna, Jessica and John get new test accounts.
-2. They put in their three bills. Each signs once.
-3. $970 comes off every bill, all at once. No money moves.
+2. Their three invoices are registered. Each signs once.
+3. Netting: each invoice is reduced by $970, all at once. No funds move between them.
 4. Anna pays Jessica the $30 she has.
-5. Jessica passes $10 of them on to John. Everybody is even.
-6. A cheat sends the same bills again. **Refused.**
+5. Jessica passes $10 of it on to John. All obligations are settled.
+6. The same netting request is sent again. **Refused.**
 
 Four more things to try on the same page:
 
-- **Nobody presses a button.** Anna, Jessica and John sign their bills and agree on
-  12 January. A calendar runs, two seconds a day. Somebody asks to cancel the debts
-  before the day: **refused.** On the 12th the program cancels them, on the 13th it pays
-  the rest from their own wallets, as they allowed beforehand, up to $100. What Jessica owes John in summer stays.
-- **Anna's phone.** You are Anna. Confirm your bills, cancel the debts, pay Jessica
-  $30: three taps, three real signatures on Testnet. The phone is a demonstration
+- **Automatic settlement.** Anna, Jessica and John confirm their invoices and agree on
+  12 January as the clearing day. A calendar runs, two seconds a day. A netting request
+  before that day: **refused.** On the 12th the scheduler executes netting, on the 13th it pays
+  the remaining balances from their own wallets, within the limit of $100 they approved
+  beforehand. What Jessica owes John in summer stays.
+- **Anna's test wallet.** You are Anna. Confirm your invoices, confirm netting, pay Jessica
+  $30: three taps, three real signatures on Testnet. It is a demonstration
   wallet drawn by the page. Its key is made in your browser for one round.
-- **Your own bills.** Type in who owes whom and how much, or paste three columns
-  from a spreadsheet. The program finds the circles and proves how much debt can go
-  without any cash. Then one transaction clears all circles and pays the rest. In
-  the example a baker, a farmer and a mechanic owe each other $1,000. $900 of it just goes,
-  and the mechanic pays the last $100 from his own pocket, in about 20 seconds.
-  This runs with test money: no real money moves and no real debt is paid.
+- **Your own invoices.** Type in who owes whom and how much, or paste three columns
+  from a spreadsheet. The system finds the cycles of obligations and the maximum netting
+  amount. Then one transaction nets all cycles and pays the remaining balances. In
+  the example a baker, a farmer and a mechanic owe each other $1,000. Netting clears $900,
+  and the mechanic pays the last $100, in about 20 seconds.
+  This runs with test funds: no real money moves and no real debt is paid.
 - **John does not want to pay.** Jessica has to pay her rent today. John owes her
   $500, but she will owe him $500 in summer, so he says: "Nobody pays anybody!" He
   would keep his money, and she could not pay the rent. **Refused.** So John gives her
@@ -113,7 +118,7 @@ that evening.
 **Who brings the firms together:** the organiser of a cooperative or a supplier
 network. The members already buy from each other. They agree on a clearing day,
 for example once a month, and put in their bills whenever they come. On that day
-the program clears the circles, before anyone looks for cash.
+the scheduler nets the cycles of obligations, before anyone looks for cash.
 
 **The idea works in real life.** In Slovenia a state office has done this for companies
 since the early 1990s. In 2025 about 1,000 firms a month sent in their bills, and
@@ -130,7 +135,7 @@ IBITI Loop is for groups that have no such office.
 in 2025 ([EU Payment Observatory](https://single-market-economy.ec.europa.eu/document/download/00d8a6aa-3457-4b0c-ae90-44ca421c2b15_en?filename=Summary+of+findings.pdf)).
 
 **What it costs.** By the prices measured below, a group of 30 firms with 96 bills a month
-pays about $3 a month: $2.06 to write the bills down, less than a cent to clear them, about
+pays about $3 a month: $2.06 to register the invoices, less than a cent to net them, about
 $0.80 for the rent of the contracts. Payments of what is left and a computer for the program
 come on top. The contract takes no fee.
 
@@ -140,16 +145,18 @@ interviewed any.
 
 ## The clearing day, without a button
 
+The scheduler is the program `scripts/robot.mjs`.
+
 1. **Once:** each firm signs one permission: until when, on which days, and how much
    time it may lose. If it wants its leftovers paid by themselves, it also allows the
    contract to take up to a limit from its wallet, with the token's own `approve`.
 2. **Every day:** bills come in, each with its own date. Both sides confirm.
-3. **On the agreed day** `scripts/robot.mjs` finds the circles of everything that is
-   due and clears them. **After it** the program pays what is left, from the debtor's
-   own wallet to the one who waits.
+3. **On the agreed day** `scripts/robot.mjs` finds the cycles of obligations that are
+   due and nets them. **After it** the program pays the remaining balances, from the debtor's
+   own wallet to the creditor.
 
 The program is a process of its own: no page, no key of a firm, no rights. It finds
-the groups and their bills on Stellar. **It cannot cheat, and nobody can get past it:**
+the groups and their bills on Stellar. **Neither the program nor anybody else can break the terms:**
 the contract itself checks the day, so a direct call on any other day is refused.
 It pays a bill only when it is due, after one whole clearing day, only to the
 creditor both sides confirmed, and only within the limit. Too little money? Then the
@@ -234,10 +241,10 @@ netting on Stellar; we have not compared them. Cycles Protocol works on it outsi
 ## Why a ledger, and why Stellar
 
 Netting has traditionally needed an operator whom all firms trust with their
-books and with the power to change them. Here a program does the work and cannot
-cheat, because the rules are in a contract that every member can check:
+books and with the power to change them. Here a program does the work, and
+the rules are enforced by a contract that every member can check:
 
-- **The caller cannot cheat on the numbers.** Anyone may submit a loop, but only
+- **The caller cannot change the numbers.** Anyone may submit a loop, but only
   by naming invoices. The contract checks every link and computes the amount. The
   caller cannot add an invoice, set the amount or change any firm's net balance.
   A bad caller can still pick a worse loop: one that clears less, or one that uses
@@ -280,8 +287,8 @@ the same token through the same contract.
 | Ten loops | 30 | 30 | $34,350 | $4,350 | 1 | 0.0132 |
 | Uneven network, 42 overlapping loops | 30 | 96 | $139,528 | $64,691 | 4 | 0.0598 |
 
-Money moved by netting: $0 in every row. What is left each firm pays from its own money. In the last row the $74,837 that
-disappeared is the mathematical maximum for reducing existing invoices without
+Transfers between participants for netting: $0 in every row. The remaining balance is still payable by each firm. In the last row the $74,837
+cleared is the mathematical maximum for reducing existing invoices without
 creating new debts. The networks are synthetic, and all their invoices were
 already due; for the uneven network the due dates were moved back 20 days.
 
@@ -315,7 +322,7 @@ node scripts/testnet.mjs live      # Anna's story, 30 seconds
 node scripts/testnet.mjs group     # five bills of four firms: circles and leftovers in one transaction
 node scripts/testnet.mjs auto      # the agreed day: eight cases, the program clears and pays, three minutes
 node scripts/testnet.mjs early     # our own rule about due dates: refused, then allowed by the one who waits
-node scripts/testnet.mjs cafe      # Anna's story with two cheats, about a minute
+node scripts/testnet.mjs cafe      # Anna's story with two rejected requests, about a minute
 node scripts/testnet.mjs ledger    # reads five recorded runs back from Stellar, sends nothing
 ```
 

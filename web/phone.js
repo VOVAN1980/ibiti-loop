@@ -7,19 +7,19 @@ const me={state:'idle',mode:'phone',steps:{},seconds:0,balance:null,ask:'',tap:n
 // What the picture says here instead of the words of the story above.
 const herself={
 accounts:['Anna’s new address is ready. It is yours now.','Новый адрес Анны готов. Теперь он ваш.'],
-opened:['All three bills are confirmed by both sides. Now the debts in the circle can be cancelled.','Все три счёта подтвердили обе стороны. Теперь долги по кругу можно убрать.']
+opened:['Both parties confirmed all three invoices. Netting can start.','Все три счёта подтверждены обеими сторонами. Можно проводить взаимозачёт.']
 }
 // The visitor's own wallet: what it asks, in order, and why a round may stop.
 const walletRules=[
 ['It needs the free extension for a computer browser <a href="https://varialwallet.com/" target="_blank" rel="noopener noreferrer">Varial</a>, called Freighter until autumn 2026. Switch it to the <b>test network</b>: Settings, Network. If you can, use a new empty account.','Нужно бесплатное расширение для браузера на компьютере <a href="https://varialwallet.com/" target="_blank" rel="noopener noreferrer">Varial</a>, до осени 2026 года Freighter. Переключите его на <b>тестовую сеть</b>: Settings, Network. Лучше взять новый пустой счёт.'],
-['You are Anna: you sign three times. We play Jessica, John and the cheat.','Вы будете Анной и подпишете три раза. За Джессику, Джона и обманщика играем мы.'],
+['You are Anna: you sign three times. We sign for Jessica and John.','Вы будете Анной и подпишете три раза. За Джессику и Джона подписываем мы.'],
 ['Test money only. We never ask for your secret words. Never tell them to anybody.','Только тестовые деньги. Секретные слова мы никогда не спрашиваем. Не говорите их никому.'],
 ['Everybody can see your address on the test network. It pays about 1 test XLM in fees and keeps an empty line “DEMOUSD”, which you can remove in the wallet.','Ваш адрес в тестовой сети видят все. С него уйдёт около 1 тестового XLM на плату сети, и в кошельке останется пустая строка «DEMOUSD». Её можно удалить.']
 ]
 const asks=[
 ['Look at your wallet','Посмотрите в кошелёк','May this page see your address? Say yes there.','Можно ли странице видеть ваш адрес? Подтвердите там.'],
 ['Signature 1 of 3','Подпись 1 из 3','You agree to hold our test dollar.','Вы соглашаетесь хранить наш тестовый доллар.'],
-['Signature 2 of 3','Подпись 2 из 3','You confirm Anna’s bills and allow the debts in the circle to be cancelled. This holds only for our test dollar and ends by itself in one hour.','Вы подтверждаете счета Анны и разрешаете убрать долги по кругу. Это только для нашего тестового доллара и само закончится через час.'],
+['Signature 2 of 3','Подпись 2 из 3','You confirm Anna’s invoices and authorise netting of them. This holds only for our test dollar and expires in one hour.','Вы подтверждаете счета Анны и разрешаете их взаимозачёт. Разрешение действует только для нашего тестового доллара и истекает через час.'],
 ['Signature 3 of 3','Подпись 3 из 3','You pay Jessica the last $30, in test money.','Вы платите Джессике последние $30, тестовыми деньгами.']
 ]
 const walletStops={
@@ -41,30 +41,30 @@ const order=['bills','clear','pay']
 const button=(tap,words)=>'<button type="button" class="'+(tap==='no'?'no':'yes')+'" data-tap="'+tap+'">'+words+'</button>'
 const sheets={
 start:()=>'<h3>'+tr('You are Anna','Вы Анна')+'</h3><p>'+tr('You owe $1,000 and have only $30. Let’s get you out of this.','Вы должны $1 000, а есть только $30. Давайте это исправим.')+'</p>'+button('start',tr('Start','Начать')),
-bills:()=>'<h3>'+tr('Confirm your bills?','Подтвердить ваши счета?')+'</h3><ul>'+
+bills:()=>'<h3>'+tr('Confirm your invoices?','Подтвердить ваши счета?')+'</h3><ul>'+
   '<li><span>'+tr('You owe Jessica','Вы должны Джессике')+'</span><b>'+money(1000)+'</b></li>'+
   '<li><span>'+tr('John owes you','Джон должен вам')+'</span><b>'+money(970)+'</b></li>'+
-  '<li><span>'+tr('I allow my debts in the circle to be cancelled','Разрешаю убирать мои долги по кругу')+'</span><b>'+tr('for 1 hour','на 1 час')+'</b></li></ul>'+button('yes',tr('Confirm','Подтвердить'))+button('no',tr('No','Нет')),
-clear:()=>'<h3>'+tr('Cancel the debts in the circle?','Убрать долги по кругу?')+'</h3><p>'+tr('Each of the three debts gets $970 smaller at once. Nobody pays anything. All three have said yes. Today you press the button.','Каждый из трёх долгов сразу станет меньше на $970. Никто ничего не платит. Все трое уже согласились. Сегодня кнопку нажимаете вы.')+'</p>'+button('yes',tr('Cancel them','Убрать'))+button('no',tr('No','Нет')),
+  '<li><span>'+tr('I authorise netting of my confirmed invoices','Разрешаю взаимозачёт моих подтверждённых счетов')+'</span><b>'+tr('for 1 hour','на 1 час')+'</b></li></ul>'+button('yes',tr('Confirm','Подтвердить'))+button('no',tr('No','Нет')),
+clear:()=>'<h3>'+tr('Execute netting?','Провести взаимозачёт?')+'</h3><p>'+tr('Each of the three invoices will be reduced by $970 in one transaction. All parties have agreed. No transfers between them are required.','Каждый из трёх счетов уменьшится на $970 в одной транзакции. Все участники подтвердили согласие. Переводы средств между ними не требуются.')+'</p>'+button('yes',tr('Confirm netting','Подтвердить взаимозачёт'))+button('no',tr('No','Нет')),
 pay:()=>'<h3>'+tr('Pay Jessica $30?','Заплатить Джессике $30?')+'</h3><p>'+tr('Your debt fell from $1,000 to $30. And $30 is just what you have!','Ваш долг уменьшился с $1 000 до $30. И у вас есть как раз $30!')+'</p>'+button('yes',tr('Pay $30','Заплатить $30'))+button('no',tr('No','Нет'))
 }
 function tryWaiting(){
   const {steps,balance}=me
   return me.mode==='wallet'&&!steps.accounts?tr('Looking for your wallet…','Ищем ваш кошелёк…'):!steps.accounts?tr('Making a new test wallet…','Создаём новый тестовый кошелёк…'):
-    !steps.opened?tr('Stellar is writing down your bills…','Stellar записывает ваши счета…'):
-    !steps.netted?!me.said?tr('Your bills are written down.','Ваши счета записаны.'):tr('Look at the picture! Stellar is cancelling the debts…','Смотрите на картинку! Stellar убирает долги по кругу…'):
-    !steps.paid?balance===null&&me.mode==='phone'?tr('We are sending you $30 of test money…','Присылаем вам тестовые $30…'):!me.said?tr('Gone! $970 off every bill.','Исчезло! С каждого счёта −$970.'):(tr('Your $30 are going to Jessica…','Ваши $30 идут к Джессике…')):
-    !steps.even?tr('Jessica is paying John…','Джессика платит Джону…'):tr('A cheat tries the same bills again…','Обманщик пробует те же счета ещё раз…')
+    !steps.opened?tr('Registering your invoices on Stellar…','Регистрируем ваши счета в Stellar…'):
+    !steps.netted?!me.said?tr('Your invoices are registered.','Ваши счета зарегистрированы.'):tr('Look at the picture! Netting in progress…','Смотрите на картинку! Идёт взаимозачёт…'):
+    !steps.paid?balance===null&&me.mode==='phone'?tr('We are sending you $30 of test money…','Присылаем вам тестовые $30…'):!me.said?tr('Netting completed: each invoice is $970 smaller.','Взаимозачёт выполнен: каждый счёт меньше на $970.'):(tr('Your $30 are going to Jessica…','Ваши $30 идут к Джессике…')):
+    !steps.even?tr('Jessica is paying John…','Джессика платит Джону…'):tr('Sending the same netting request again…','Повторяем тот же запрос на взаимозачёт…')
 }
 function drawPhone(){
   const {steps,state,ask}=me,own=me.mode==='wallet',balance=own&&steps.paid?0:me.balance,busy=state==='running',open=(after[last(me)]??start).open
   const tile=(cls,head,sum)=>'<div class="'+cls+(sum?'':' zero')+'">'+head+'<b>'+(sum?money(sum):'✓ $0')+'</b></div>'
-  const did=[['opened','✓',tr('Bills confirmed','Счета подтверждены')],['netted','✓',tr('$970 off each bill','С каждого счёта −$970')],['paid','✓',tr('You paid Jessica $30','Вы заплатили Джессике $30')],
-    ['even','✓',tr('Jessica paid John $10','Джессика заплатила Джону $10')],['refused','✕',tr('A cheat was refused','Обманщику отказано')]].filter(([name])=>steps[name])
+  const did=[['opened','✓',tr('Invoices confirmed','Счета подтверждены')],['netted','✓',tr('Netting: −$970 per invoice','Взаимозачёт: −$970 на счёт')],['paid','✓',tr('You paid Jessica $30','Вы заплатили Джессике $30')],
+    ['even','✓',tr('Jessica paid John $10','Джессика заплатила Джону $10')],['refused','✕',tr('Repeated request rejected','Повторный запрос отклонён')]].filter(([name])=>steps[name])
   const clock=new Date().toLocaleTimeString(ru?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})
   const coming=busy&&balance===null
   const sheet=busy?(ask&&own?'<h3>'+tr(asks[ask-1][0],asks[ask-1][1])+'</h3><p>'+tr(asks[ask-1][2],asks[ask-1][3])+' '+tr('No wallet window? Open Varial yourself.','Окно кошелька не открылось? Откройте Varial сами.')+'</p>'+button('stop',tr('Stop','Остановить')):ask?'<small class="count">'+(order.indexOf(ask)+1)+' / 3</small>'+sheets[ask]():'<p class="wait2">'+tryWaiting()+'</p>'):
-    state==='done'?'<h3>'+tr('Everybody is even!','Все в расчёте!')+'</h3><p>'+(own?tr('Signed by your own wallet.','Подписал ваш кошелёк.'):tr('Your three taps, '+me.seconds+' seconds.','Три ваших нажатия, '+me.seconds+' с.'))+'</p>'+button('start',own?tr('Now with the demo phone','Теперь с демо-телефоном'):tr('Once more','Ещё раз')):
+    state==='done'?'<h3>'+tr('All obligations settled','Все обязательства погашены')+'</h3><p>'+(own?tr('Signed by your own wallet.','Подписал ваш кошелёк.'):tr('Your three taps, '+me.seconds+' seconds.','Три ваших нажатия, '+me.seconds+' с.'))+'</p>'+button('start',own?tr('Now with the demo phone','Теперь с демо-телефоном'):tr('Once more','Ещё раз')):
     state==='failed'?'<small class="problem2">'+tr(...me.problem)+'</small>'+button('start',own?tr('Use the demo phone','Взять демо-телефон'):tr('Start again','Начать снова')):sheets.start()
   const key=state+ask+(busy&&!ask),fresh=me.sheet!==key // the card slides in only when it is another one
   me.sheet=key
