@@ -68,8 +68,8 @@ Four more things to try on the same page:
 - **Your own bills.** Type in who owes whom and how much, or paste three columns
   from a spreadsheet. The program finds the circles and proves how much debt can go
   without any cash. Then one transaction clears all circles and pays the rest. In
-  the example $1,260 of debt becomes $0, in about 20 seconds. The mechanic owes $500
-  and is owed $380, so he adds the missing $120 from his own pocket. Nobody else pays.
+  the example a baker, a farmer and a mechanic owe each other $1,000. $900 of it just goes,
+  and the mechanic pays the last $100 from his own pocket, in about 20 seconds.
   This runs with test money: no real money moves and no real debt is paid.
 - **John does not want to pay.** Jessica has to pay her rent today. John owes her
   $500, but she will owe him $500 in summer, so he says: "Nobody pays anybody!" He

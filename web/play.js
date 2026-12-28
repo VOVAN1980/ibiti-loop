@@ -7,10 +7,8 @@ const brief=name=>{const c=[...name];return c.length>14?c.slice(0,8).join('')+'�
 // ---- Your own bills --------------------------------------------------------
 const example=()=>[
 [['Baker','Пекарь'],['Farmer','Фермер'],300],
-[['Farmer','Фермер'],['Mechanic','Механик'],380],
-[['Mechanic','Механик'],['Baker','Пекарь'],400],
-[['Mechanic','Механик'],['Tailor','Швея'],100],
-[['Tailor','Швея'],['Farmer','Фермер'],80]
+[['Farmer','Фермер'],['Mechanic','Механик'],300],
+[['Mechanic','Механик'],['Baker','Пекарь'],400]
 ].map(([from,to,sum])=>({from:tr(...from),to:tr(...to),sum:String(sum)}))
 const colors=['#2659ee','#0b7a5c','#b4460b','#7a3fd0','#b0246a','#35607f']
 // `paid`: undefined until Stellar has confirmed the end, then how many of the last payments are already shown.
@@ -99,7 +97,7 @@ const firstBill=()=>tr('Type in the first bill: who owes, to whom, how much.','�
 function drawOwnResult(){
   // Whose money closes the rest, and why it is just that much.
   const owes=p=>plan.bills.reduce((s,b)=>s+(b.debtor===p?b.amount:0),0),gets=p=>plan.bills.reduce((s,b)=>s+(b.creditor===p?b.amount:0),0)
-  const payers=plan.names.map((name,p)=>({name:esc(name),p,sum:plan.cash[p]})).filter(x=>x.sum),one=payers.length===1&&payers[0]
+  const payers=plan.names.map((name,p)=>({name:esc(name),p,sum:plan.cash[p]})).filter(x=>x.sum)
   const pockets=payers.map(x=>x.name+' '+usd(x.sum)).join(', ')
   const gone=plan.total-plan.left,cash=plan.cash.reduce((s,x)=>s+x,0),shown=own.paid!==undefined,done=shown&&own.paid===plan.payments.length
   const sums='<s>'+usd(plan.total)+'</s> → '+usd(shown?ownLeft().reduce((s,x)=>s+x,0):plan.left)
@@ -108,20 +106,27 @@ function drawOwnResult(){
   if(plan.tooMany)html='<p>'+tooMany()+'</p>'
   else if(!plan.bills.length)html='<p>'+firstBill()+'</p>'
   else if(!plan.loops.length)html='<p>'+noCircle()
-  else html='<p class="sums">'+sums+'</p><p>'+(
-      done?(cash?tr('Everybody is even! Paid from own pocket: '+pockets+'.','Все в расчёте! Из своих денег: '+pockets+'.'):tr('Everybody is even! Nobody paid anything.','Все в расчёте! Никто ничего не платил.')):
-      shown?tr(usd(gone)+' is gone. Now the rest is paid…',usd(gone)+' исчезло. Теперь платят остаток…'):
-      found+tr(usd(gone)+' of debt can just go.',usd(gone)+' долга можно просто убрать.')+
-        (!cash?'':cash<plan.left?tr(' '+usd(plan.left)+' is left. Who pays it from own pocket: '+pockets+'. That is enough, the same money goes from hand to hand.',' Останется '+usd(plan.left)+'. Кто платит из своих: '+pockets+'. Этого хватит, одни и те же деньги пройдут через несколько рук.'):
-          !own.touched?tr(' '+usd(plan.left)+' is left, and the mechanic pays it from the till.',' Останется '+usd(plan.left)+', их механик заплатит из своей кассы.'):one?tr(' '+usd(plan.left)+' is left. '+one.name+' has '+usd(one.sum)+' and pays it.',' Останется '+usd(plan.left)+'. Столько и лежит в кармане: '+one.name+' '+usd(one.sum)+'.'):tr(' '+usd(plan.left)+' is left. Who pays it from own pocket: '+pockets+'.',' Останется '+usd(plan.left)+'. Кто платит из своих: '+pockets+'.')))+'</p><ul>'+
-    plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+usd(plan.cuts[i])+' on each bill','−'+usd(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+
-    payers.map(x=>'<li>'+tr(x.name+' owes '+usd(owes(x.p))+' and is owed '+usd(gets(x.p))+'. The difference, ',x.name+': долг '+usd(owes(x.p))+', а ждёт '+usd(gets(x.p))+'. Разница, ')+'<b>'+usd(x.sum)+'</b>'+tr(', comes from this person’s own pocket.',', из своего кармана.')+'</li>').join('')+
-    (plan.payments.length?'<li>'+tr('Then paid: ','Потом платят: ')+plan.payments.map(({bill,amount})=>esc(plan.names[plan.bills[bill].debtor])+' → '+esc(plan.names[plan.bills[bill].creditor])+' <b>'+usd(amount)+'</b>').join(', ')+'</li>':'')+
-    '<li class="most">'+(gone===plan.most?tr('That is all that can be cancelled without money. The program has checked it.','Это всё, что можно убрать без денег. Программа это проверила.'):tr('The most that can be cancelled without money: '+usd(plan.most)+'.','Самое большее без денег: '+usd(plan.most)+'.'))+'</li></ul>'
+  else{
+    // Two plain sentences. How it was worked out is one press away.
+    const go=plan.loops.length===1?tr('The smallest debt in the circle is '+usd(plan.cuts[0])+'. Each of them owes at least that much, and is waiting for at least that much. So '+usd(plan.cuts[0])+' come off every debt, and nobody pays.','Самый маленький долг в круге: '+usd(plan.cuts[0])+'. Каждый в круге должен не меньше этого и сам ждёт не меньше. Поэтому '+usd(plan.cuts[0])+' вычитают из каждого долга, и никто не платит.'):
+      tr(usd(gone)+' of debt can just go. Nobody pays for that.',usd(gone)+' долга можно просто убрать. Платить за это никому не нужно.')
+    const rest=!cash?tr('And then nobody owes anybody anything.','И больше никто никому не должен.'):
+      !own.touched?tr(usd(plan.left)+' is left: the mechanic gives it to the baker.','Останется '+usd(plan.left)+': механик отдаст их пекарю.'):
+      cash<plan.left?tr(usd(plan.left)+' is left. Paid from own pocket: '+pockets+'. That is enough, the same money goes from hand to hand.','Останется '+usd(plan.left)+'. Из своих заплатят: '+pockets+'. Этого хватит, одни и те же деньги пройдут через несколько рук.'):
+      tr(usd(plan.left)+' is left. Paid from own pocket: '+pockets+'.','Останется '+usd(plan.left)+'. Из своих заплатят: '+pockets+'.')
+    html='<p class="sums"><small>'+tr('All debts: ','Всего долгов: ')+'</small>'+sums+'</p>'+(
+      done?'<p>'+(cash?tr('Everybody is even! Paid from own pocket: '+pockets+'.','Все в расчёте! Из своих денег: '+pockets+'.'):tr('Everybody is even! Nobody paid anything.','Все в расчёте! Никто ничего не платил.'))+'</p>':
+      shown?'<p>'+tr(usd(gone)+' is gone. Now the rest is paid…',usd(gone)+' исчезло. Теперь платят остаток…')+'</p>':'<p>'+go+'</p><p>'+rest+'</p>')+
+      '<details'+(own.details?' open':'')+' ontoggle="own.details=this.open"><summary>'+tr('How the program worked it out','Как программа это посчитала')+'</summary><ul><li>'+found+'</li>'+
+      plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+usd(plan.cuts[i])+' on each bill','−'+usd(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+
+      payers.map(x=>'<li>'+tr(x.name+' owes '+usd(owes(x.p))+' and is owed '+usd(gets(x.p))+'. The difference, ',x.name+': долг '+usd(owes(x.p))+', а ждёт '+usd(gets(x.p))+'. Разница, ')+'<b>'+usd(x.sum)+'</b>'+tr(', comes from this person’s own pocket.',', из своего кармана.')+'</li>').join('')+
+      (plan.payments.length?'<li>'+tr('Then paid: ','Потом платят: ')+plan.payments.map(({bill,amount})=>esc(plan.names[plan.bills[bill].debtor])+' → '+esc(plan.names[plan.bills[bill].creditor])+' <b>'+usd(amount)+'</b>').join(', ')+'</li>':'')+
+      '<li class="most">'+(gone===plan.most?tr('That is all that can be cancelled without money. The program has checked it.','Это всё, что можно убрать без денег. Программа это проверила.'):tr('The most that can be cancelled without money: '+usd(plan.most)+'.','Самое большее без денег: '+usd(plan.most)+'.'))+'</li></ul></details>'
+  }
   // Said before any other number: who has money at all, and where it comes from.
   $('ownMoney').innerHTML=!plan.loops.length||plan.tooMany?'':!payers.length?tr('Nobody here has any money. And nobody will need it!','Денег нет ни у кого. И они не понадобятся!'):
     own.touched?tr('Money: <b>'+pockets+'</b>, the others have nothing. We give this test money, just as much as is missing.','Деньги: <b>'+pockets+'</b>, у остальных пусто. Эти тестовые деньги даём мы, ровно столько, сколько не хватает.'):
-    tr('Another example: four neighbours owe each other '+usd(plan.total)+'. '+(shown?'At the start only the mechanic had money: <b>$120 in the till.</b>':'<b>Only the mechanic has money: $120 in the till.</b> The others have nothing.'),'Другой пример: четыре соседа должны друг другу '+usd(plan.total)+'. '+(shown?'В начале деньги были только у механика: <b>$120 в кассе.</b>':'<b>Деньги есть только у механика: $120 в кассе.</b> У остальных пусто.'))
+    tr('Another example. A baker, a farmer and a mechanic owe each other in a circle. '+(shown?'At the start only the mechanic had money: <b>$100.</b>':'<b>Only the mechanic has money: $100.</b>'),'Другой пример. Пекарь, фермер и механик должны друг другу по кругу. '+(shown?'В начале деньги были только у механика: <b>$100.</b>':'<b>Деньги есть только у механика: $100.</b>'))
   $('ownShort').innerHTML=plan.loops.length&&!plan.tooMany?(shown?'':found)+'<b>'+sums+'</b>':''
   $('ownResult').innerHTML=html
 }
@@ -143,14 +148,14 @@ function drawOwn(form){
   $('ownAdd').disabled=own.rows.length>=OWN.bills
   $('ownReset').textContent=own.touched?tr('Back to the example','Вернуть пример'):tr('Start from zero','Начать с нуля')
   $('ownRun').disabled=busy||!ready
-  $('ownRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Cancel the debts live on Stellar','Убрать долги вживую в Stellar')
+  $('ownRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Try it live with test money','Попробовать на тестовых деньгах')
   $('ownNote').innerHTML=(own.message?'<p class="tell">'+tr(...own.message)+'</p>':'')+'<p>'+(
     done?tr('Done in '+own.seconds+' seconds. Stellar confirmed: in this test nobody owes anybody anything.','Готово за '+own.seconds+' с. Stellar подтвердил: в этой пробе все долги закрыты, никто никому не должен.')+'</p>':
     plan.tooMany?tooMany()+'</p>':
     Object.keys(plan.bad).length?(Object.values(plan.bad).includes('empty')?tr('Finish the line: both names and the amount.','Допишите строку: оба имени и сумму.'):tr('Correct the red line first.','Сначала исправьте красную строку.'))+'</p>':
     !plan.bills.length?firstBill()+'</p>':
     plan.missing?noCircle():
-    tr('Free. No wallet. About 20 seconds. Test money: no real money moves, and real debts stay as they are.','Бесплатно. Без кошелька. Около 20 секунд. Деньги тестовые: настоящие не двигаются, и настоящие долги остаются как есть.')+'</p>')
+    tr('Free. No wallet. About 20 seconds. Test money: nobody touches your money, and your debts do not change.','Бесплатно. Без кошелька. Около 20 секунд. Деньги тестовые: ваши никто не тронет, и ваши долги не изменятся.')+'</p>')
   $('ownSteps').innerHTML=stepList(ownSteps,ownText,own)
   $('ownProblem').hidden=own.state!=='failed'
   $('ownProblem').innerHTML=own.tx?tr('The debts are cancelled. Only our last question to Stellar got no answer. ','Долги погашены. Только на наш последний вопрос Stellar не ответил. ')+receipt(own.tx,tr('Receipt','Чек')):esc(tr(...silent)+(own.error??''))

@@ -21,9 +21,22 @@ function open(language='#en',search=''){
   const paste=(row,text)=>$('ownRows').onpaste({target:{closest:()=>({dataset:{row}})},clipboardData:{getData:()=>text},preventDefault(){}})
   return Object.assign(world,{type,paste})
 }
-test('starts in both languages, the example has two circles',()=>{
-  assert.match(open('#en').$('ownResult').innerHTML,/2 circles found/)
-  assert.match(open('#ru').$('ownResult').innerHTML,/Найдено кругов: 2/)
+test('the example is as simple as it gets: three people, one circle, one payment',()=>{
+  const en=open('#en').$('ownResult').innerHTML,ru=open('#ru').$('ownResult').innerHTML
+  assert.match(en,/\$1,000<\/s> → \$100.*The smallest debt in the circle is \$300\. Each of them owes at least that much, and is waiting for at least that much\. So \$300 come off every debt, and nobody pays\..*\$100 is left: the mechanic gives it to the baker\./s)
+  assert.match(ru,/Самый маленький долг в круге: \$300\. Каждый в круге должен не меньше этого и сам ждёт не меньше\. Поэтому \$300 вычитают из каждого долга, и никто не платит\..*механик отдаст их пекарю/s)
+  for(const html of [en,ru])assert.match(html,/<details ontoggle/) // the working is one press away
+})
+const four='Baker\tFarmer\t300\nFarmer\tMechanic\t380\nMechanic\tBaker\t400\nMechanic\tTailor\t100\nTailor\tFarmer\t80'
+test('two circles that share a bill',()=>{
+  const p=open()
+  p.$('ownReset').onclick()
+  p.paste(0,four)
+  const html=p.$('ownResult').innerHTML
+  assert.match(html,/\$1,140 of debt can just go/)
+  assert.match(html,/2 circles found/)
+  assert.match(html,/Paid from own pocket: Mechanic \$120\./)
+  assert.match(html,/Mechanic owes \$500 and is owed \$380/)
 })
 test('every step says something, in both languages',()=>{
   for(const language of ['#en','#ru']){
@@ -50,15 +63,14 @@ test('no sum without an owner: every picture says how much each person has',()=>
   assert.deepEqual(purses('datesPicture'),['$500','$0'])
   assert.deepEqual(purses('monthPicture'),['$30','$0','$0'])
   assert.deepEqual(purses('t_people'),['$30','$0','$0'])
-  assert.deepEqual(purses('ownPicture'),['$0','$0','$120','$0']) // Baker, Farmer, Mechanic, Tailor
-  assert.match(p.$('ownResult').innerHTML,/the mechanic pays it from the till/)
-  assert.match(p.$('ownMoney').innerHTML,/Only the mechanic has money: \$120/)
+  assert.deepEqual(purses('ownPicture'),['$0','$0','$100']) // Baker, Farmer, Mechanic
+  assert.match(p.$('ownMoney').innerHTML,/Only the mechanic has money: \$100/)
   p.type(0,'sum','310')
   assert.match(p.$('ownMoney').innerHTML,/We give this test money/)
-  assert.match(p.$('ownResult').innerHTML,/from own pocket: Mechanic \$120\. That is enough/)
+  assert.match(p.$('ownResult').innerHTML,/from own pocket: Baker \$10?, Mechanic|from own pocket: Mechanic \$100/)
   p.type(0,'sum','300')
-  assert.match(p.$('ownResult').innerHTML,/Mechanic has \$120 and pays it/)
-  assert.match(p.$('ownResult').innerHTML,/Mechanic owes \$500 and is owed \$380/)
+  assert.match(p.$('ownResult').innerHTML,/\$100 is left\. Paid from own pocket: Mechanic \$100\./)
+  assert.match(p.$('ownResult').innerHTML,/Mechanic owes \$400 and is owed \$300/)
 })
 test('start from zero empties the picture, also when the language changes',()=>{
   const p=open()
@@ -198,7 +210,7 @@ test('a name is only text',()=>{
 })
 test('the live rounds end well, and a wrong answer is never shown as success',async()=>{
   const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'a'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
-  let open_=[0,0,0,0,0]
+  let open_=[0,0,0]
   p.IBITILive={
     own:async(plan,step)=>{step('accounts',{seconds:1});step('opened',{tx,seconds:2});step('even',{tx,open:open_,seconds:3})},
     rent:async step=>{step('opened',{tx,seconds:1});step('refused',{tx,code:14,seconds:2});step('paid',{tx,open:[0,500],seconds:3});step('rent',{tx,seconds:4})},
@@ -207,11 +219,11 @@ test('the live rounds end well, and a wrong answer is never shown as success',as
   for(const id of ['live','ownRun','datesRun'])await p.$(id).onclick()
   await wait()
   assert.deepEqual([p.run.state,p.own.state,p.when.state],['done','done','done'])
-  assert.match(p.$('ownResult').innerHTML,/Paid from own pocket: Mechanic \$120/)
+  assert.match(p.$('ownResult').innerHTML,/Paid from own pocket: Mechanic \$100/)
   assert.match(p.$('datesPicture').innerHTML,/RENT \$500.*✓ paid/)
   assert.match(p.$('steps').innerHTML,/receipt\.html#en\/a{64}/)
-  assert.deepEqual([...p.$('ownPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$100','$0','$0','$20'])
-  open_=[0,0,0,5,0]
+  assert.deepEqual([...p.$('ownPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1]),['$100','$0','$0'])
+  open_=[0,0,5]
   await p.$('ownRun').onclick()
   assert.equal(p.own.state,'failed')
   assert.doesNotMatch(p.$('ownResult').innerHTML,/Everybody is even/)

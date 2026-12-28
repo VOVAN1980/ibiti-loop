@@ -18,7 +18,7 @@ tryTitle:['Try it yourself: here is Anna’s phone','Попробуйте сам
 tryLead:['You are Anna. Press Start, then answer three questions and watch the picture.','Вы Анна. Нажмите «Начать», ответьте на три вопроса и смотрите на картинку.'],
 tryNote:['The phone is a toy and the money is test money. The signatures and the receipts are real.','Телефон игрушечный, деньги тестовые. А подписи и чеки настоящие.'],
 ownTitle:['Now you: type in your own bills','Теперь вы: впишите свои счета'],
-ownLead:['Write who owes whom, invented names are fine. The program finds by itself what can go. Have a table? Copy three columns (who, to whom, how much) and paste them into the first box.','Напишите, кто кому должен, имена можно выдумать. Программа сама найдёт, что можно убрать. Есть таблица? Скопируйте три столбца (кто, кому, сколько) и вставьте в первое окошко.'],
+ownLead:['Every line in the table is one debt: who owes, to whom, how much. Change a name or a sum, or add a line, and the picture and the result change at once. If money is missing, we add test money.','Каждая строка в таблице это один долг: кто должен, кому и сколько. Поменяйте имя или сумму, добавьте строку, и картинка с расчётом сразу изменятся. Если денег не хватит, мы добавим тестовых.'],
 ownFrom:['Who owes','Кто должен'],
 ownTo:['To whom','Кому'],
 ownSum:['How much','Сколько'],
