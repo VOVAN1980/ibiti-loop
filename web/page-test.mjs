@@ -99,6 +99,15 @@ test('whatever somebody types: debts outside the circle are explained, the calcu
   p.$('ownReset').onclick();p.$('ownReset').onclick();p.paste(0,'A\tB\t5\nC\tD\t6')
   assert.match(p.$('ownResult').innerHTML,/no circle here yet.*simply paid with money/)
 })
+test('a bill that a circle could use, but none does, is not called outside the circle',()=>{
+  const p=open() // typed in by the owner of the project
+  p.$('ownReset').onclick();p.paste(0,'Baker\tFarmer\t300\nFarmer\tMechanic\t300\nMechanic\tBaker\t400\nfarmer\tdoctor\t250\ndoctor\tMechanic\t700\nBaker\tBarber\t70\nBarber\tdoctor\t1200\nBarber\tFarmer\t100')
+  const html=p.$('ownResult').innerHTML
+  assert.match(html,/\$3,320<\/s> → \$1,890.*\$1,430 of debt can just go/s)
+  assert.match(html,/Stays as it is: Barber → doctor \$1,200\./)
+  assert.doesNotMatch(html+p.$('ownPicture').innerHTML,/[Nn]ot in a circle/)
+  assert.match(html,/all that can be cancelled without money/)
+})
 test('a long table, a table that cannot be read',()=>{
   const p=open()
   p.paste(0,Array.from({length:9},(_,i)=>'P'+i+'\tP'+(i+1)+'\t10').join('\n'))

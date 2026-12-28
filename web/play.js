@@ -73,7 +73,7 @@ function drawOwnPicture(){
   })
   const before=own.drawn??[],purse=plan.loops.length?ownPurses():null
   own.drawn=lines.map(l=>l.sum)
-  const pill=(l,i)=>{const s=(l.cls==='done'?'✓ ':'')+usd(l.sum),w=s.length*7+16;return '<g transform="translate('+l.x+' '+l.y+') scale('+scale+')" class="'+l.cls+(done&&before[i]!==l.sum?' fresh':'')+'"><rect x="'+-w+'" y="-20" width="'+2*w+'" height="40" rx="12"/><text y="8">'+s+'</text>'+(l.cls==='idle'&&plan.loops.length&&n<9?'<text y="37" class="out">'+tr('not in a circle','не в круге')+'</text>':'')+'</g>'}
+  const pill=(l,i)=>{const s=(l.cls==='done'?'✓ ':'')+usd(l.sum),w=s.length*7+16;return '<g transform="translate('+l.x+' '+l.y+') scale('+scale+')" class="'+l.cls+(done&&before[i]!==l.sum?' fresh':'')+'"><rect x="'+-w+'" y="-20" width="'+2*w+'" height="40" rx="12"/><text y="8">'+s+'</text>'+(l.cls==='idle'&&plan.loops.length&&plan.outside.includes(i)&&n<9?'<text y="37" class="out">'+tr('not in a circle','не в круге')+'</text>':'')+'</g>'}
   if(!n){
     // Nothing typed yet: three people nobody knows.
     own.drawn=[]
@@ -114,10 +114,11 @@ function drawOwnResult(){
       cash<plan.left?tr(usd(plan.left)+' is left. Paid from own pocket: '+pockets+'. That is enough, the same money goes from hand to hand.','Останется '+usd(plan.left)+'. Из своих заплатят: '+pockets+'. Этого хватит, одни и те же деньги пройдут через несколько рук.'):
       payers.length>1?tr(usd(plan.left)+' is left in all. That is paid with money.','Всего останется '+usd(plan.left)+'. Это заплатят деньгами.'):
       tr(usd(plan.left)+' is left. Paid from own pocket: '+pockets+'.','Останется '+usd(plan.left)+'. Из своих заплатят: '+pockets+'.')
-    const inside=new Set(plan.loops.flat()),alone=plan.bills.flatMap((b,i)=>inside.has(i)?[]:[esc(plan.names[b.debtor])+' → '+esc(plan.names[b.creditor])+' '+usd(b.amount)]).join(', ')
+    const inside=new Set(plan.loops.flat()),list=of=>of.map(i=>esc(plan.names[plan.bills[i].debtor])+' → '+esc(plan.names[plan.bills[i].creditor])+' '+usd(plan.bills[i].amount)).join(', ')
+    const alone=list(plan.outside),whole=list([...plan.bills.keys()].filter(i=>!inside.has(i)&&!plan.outside.includes(i)))
     html='<p class="sums"><small>'+tr('All debts: ','Всего долгов: ')+'</small>'+sums+'</p>'+(
       done?'<p>'+(cash?tr('Everybody is even! Paid from own pocket: '+pockets+'.','Все в расчёте! Из своих денег: '+pockets+'.'):tr('Everybody is even! Nobody paid anything.','Все в расчёте! Никто ничего не платил.'))+'</p>':
-      shown?'<p>'+tr(usd(gone)+' is gone. Now the rest is paid…',usd(gone)+' исчезло. Теперь платят остаток…')+'</p>':'<p>'+go+'</p>'+(alone?'<p class="alone">'+tr('Not in a circle: '+alone+'. Such a debt does not come back round to its start, so it cannot disappear. It is simply paid with money.','Не в круге: '+alone+'. Такой долг не возвращается по кругу к началу, поэтому исчезнуть не может. Его просто платят деньгами.')+'</p>':'')+'<p>'+rest+'</p>')+
+      shown?'<p>'+tr(usd(gone)+' is gone. Now the rest is paid…',usd(gone)+' исчезло. Теперь платят остаток…')+'</p>':'<p>'+go+'</p>'+(whole?'<p class="alone">'+tr('Stays as it is: '+whole+'. A circle leads through it too, but the program has taken others'+(gone===plan.most?': they remove the most debt possible.':'.'),'Остаётся целиком: '+whole+'. Круг через него тоже есть, но программа взяла другие'+(gone===plan.most?': так уходит больше всего долга.':'.'))+'</p>':'')+(alone?'<p class="alone">'+tr('Not in a circle: '+alone+'. Such a debt does not come back round to its start, so it cannot disappear. It is simply paid with money.','Не в круге: '+alone+'. Такой долг не возвращается по кругу к началу, поэтому исчезнуть не может. Его просто платят деньгами.')+'</p>':'')+'<p>'+rest+'</p>')+
       '<details'+(own.details?' open':'')+' ontoggle="own.details=this.open"><summary>'+tr('How the program worked it out','Как программа это посчитала')+'</summary><ul><li>'+found+'</li>'+
       plan.loops.map((loop,i)=>'<li>'+route(loop)+' <b>'+tr('−'+usd(plan.cuts[i])+' on each bill','−'+usd(plan.cuts[i])+' с каждого счёта')+'</b></li>').join('')+
       payers.map(x=>'<li>'+tr(x.name+' owes '+usd(owes(x.p))+' and is owed '+usd(gets(x.p))+'. The difference, ',x.name+': долг '+usd(owes(x.p))+', а ждёт '+usd(gets(x.p))+'. Разница, ')+'<b>'+usd(x.sum)+'</b>'+tr(', comes from this person’s own pocket.',', из своего кармана.')+'</li>').join('')+

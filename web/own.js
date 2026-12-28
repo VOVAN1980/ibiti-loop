@@ -29,7 +29,7 @@ function ownPlan(rows){
     else bills.push({row:i,debtor:person(from),creditor:person(to),amount})
   })
   const total=bills.reduce((s,b)=>s+b.amount,0)
-  const plan={names,bills,bad,loops:[],cuts:[],after:bills.map(b=>b.amount),total,left:total,most:0,cash:names.map(()=>0),payments:[],tooMany:names.length>OWN.people}
+  const plan={names,bills,bad,loops:[],cuts:[],after:bills.map(b=>b.amount),total,left:total,most:0,cash:names.map(()=>0),payments:[],outside:[],tooMany:names.length>OWN.people}
   if(!bills.length)return plan
   const solved=solveNetwork(bills.map((b,i)=>({id:'B'+i,debtor:'P'+b.debtor,creditor:'P'+b.creditor,asset:'USD',eligible:true,remaining:String(b.amount)})))
   plan.loops=solved.loops.map(loop=>loop.map(id=>Number(id.slice(1))))
@@ -39,6 +39,7 @@ function ownPlan(rows){
   plan.most=Number(solved.upper) // nobody could clear more, the solver checks the proof
   Object.assign(plan,ownRest(plan))
   if(!plan.loops.length)plan.missing=ownMissing(bills)
+  plan.outside=bills.flatMap((b,i)=>ownReaches(bills,b.creditor,b.debtor)?[]:[i])
   return plan
 }
 /**
@@ -74,6 +75,12 @@ function ownPaste(rows,at,text){
   const fresh=cells.map(([from,to,sum])=>({from,to,sum}))
   const all=[...rows.slice(0,at),...fresh,...rows.slice(at)].filter(r=>!ownEmpty(r))
   return {rows:all.slice(0,OWN.bills),more:Math.max(0,all.length-OWN.bills)}
+}
+/** Does the chain of debts lead from one person to another? If not back to who owes, the bill is in no circle at all. */
+function ownReaches(bills,from,to){
+  const seen=new Set([from])
+  for(const person of seen)for(const b of bills)if(b.debtor===person)seen.add(b.creditor)
+  return seen.has(to)
 }
 /** The one bill that turns the longest chain of debts into a circle. */
 function ownMissing(bills){
