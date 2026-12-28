@@ -40,9 +40,9 @@ test('mistakes are marked and left out',()=>{
   assert.equal(p.bills[0].amount,155500) // 1.555 is one thousand, as in Germany
 })
 test('an empty form and too many people still give a complete plan',()=>{
-  const none=plan([['','',''],['','','']]),many=plan([['A','B','1'],['C','D','1'],['E','F','1'],['G','A','1']])
-  assert.equal(many.tooMany,true)
-  for(const p of [none,many])assert.deepEqual([p.payments,p.loops,p.cash.length],[[],[],p.names.length])
+  const none=plan([['','',''],['','','']]),many=plan([['A','B','2'],['B','A','3'],['C','D','1'],['E','F','1'],['G','H','1'],['I','J','1'],['K','L','1']])
+  assert.deepEqual([none.payments,none.loops,none.cash],[[],[],[]])
+  assert.deepEqual([many.tooMany,many.names.length,many.cuts,many.left],[true,12,[200],600])
 })
 test('rows copied from a spreadsheet',()=>{
   const none=[['','',''],['','','']]

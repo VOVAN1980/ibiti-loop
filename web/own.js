@@ -1,7 +1,7 @@
 // The visitor's own bills: reads the form, finds the circles, and when there is
 // none, says which bill would close one. No page and no network in here.
 // Amounts are whole cents.
-const OWN={people:6,bills:8,sum:99999999}
+const OWN={people:10,bills:8,sum:99999999}
 const OWN_CURRENCY=/[$€£₽₴₸¥]|(?:usd|eur|gbp|rub|uah|chf|pln|zł|руб|грн)\.?/gi
 /** An amount as people write it: 1200, 1,200, 1.200, 1 200.50, 12,50 €. NaN for everything else. */
 function ownSum(text){
@@ -30,7 +30,7 @@ function ownPlan(rows){
   })
   const total=bills.reduce((s,b)=>s+b.amount,0)
   const plan={names,bills,bad,loops:[],cuts:[],after:bills.map(b=>b.amount),total,left:total,most:0,cash:names.map(()=>0),payments:[],tooMany:names.length>OWN.people}
-  if(!bills.length||plan.tooMany)return plan
+  if(!bills.length)return plan
   const solved=solveNetwork(bills.map((b,i)=>({id:'B'+i,debtor:'P'+b.debtor,creditor:'P'+b.creditor,asset:'USD',eligible:true,remaining:String(b.amount)})))
   plan.loops=solved.loops.map(loop=>loop.map(id=>Number(id.slice(1))))
   plan.cuts=solved.cuts.map(Number)

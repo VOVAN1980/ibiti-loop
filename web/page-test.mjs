@@ -85,10 +85,23 @@ test('start from zero empties the picture, also when the language changes',()=>{
   p.$('ownReset').onclick()
   assert.match(p.$('ownPicture').innerHTML,/Пекарь/)
 })
-test('seven people, a long table, a table that cannot be read',()=>{
+test('whatever somebody types: debts outside the circle are explained, the calculation stays',()=>{
+  const p=open(),pairs=n=>Array.from({length:n},(_,i)=>'\nX'+i+'\tY'+i+'\t'+(25+i)).join(''),circle='Baker\tFarmer\t300\nFarmer\tMechanic\t300\nMechanic\tBaker\t400'
+  p.$('ownReset').onclick();p.paste(0,circle+pairs(2)) // seven people
+  assert.match(p.$('ownResult').innerHTML,/\$1,051<\/s> → \$151.*smallest debt in the circle is \$300.*Not in a circle: X0 → Y0 \$25, X1 → Y1 \$26\. .*simply paid with money/s)
+  assert.equal(p.$('ownRun').disabled,false)
+  assert.equal([...p.$('ownPicture').innerHTML.matchAll(/not in a circle/g)].length,2)
+  assert.match(p.$('ownResult').innerHTML,/simply paid with money.*\$151 is left in all/s)
+  p.$('ownReset').onclick();p.$('ownReset').onclick();p.paste(0,circle+pairs(5)) // thirteen
+  assert.match(p.$('ownResult').innerHTML,/smallest debt in the circle is \$300/)
+  assert.match(p.$('ownNote').innerHTML,/You have 13/)
+  assert.equal(p.$('ownRun').disabled,true)
+  p.$('ownReset').onclick();p.$('ownReset').onclick();p.paste(0,'A\tB\t5\nC\tD\t6')
+  assert.match(p.$('ownResult').innerHTML,/no circle here yet.*simply paid with money/)
+})
+test('a long table, a table that cannot be read',()=>{
   const p=open()
   p.paste(0,Array.from({length:9},(_,i)=>'P'+i+'\tP'+(i+1)+'\t10').join('\n'))
-  assert.match(p.$('ownResult').innerHTML,/You have 9/)
   assert.match(p.$('ownNote').innerHTML,/Left out: 1/)
   p.paste(0,'a,b,3\nb,a,3')
   assert.match(p.$('ownNote').innerHTML,/exactly three columns/)

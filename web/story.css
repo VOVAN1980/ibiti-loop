@@ -110,13 +110,14 @@ fieldset:disabled{opacity:.75}
 #ownPicture .letter{font-size:32px;font-weight:800;fill:#fff}
 .bills .idle rect{stroke:#9aa7bf}.bills .idle text{fill:#4d5b73}
 .way.idle{stroke:#9aa7bf;marker-end:url(#gray)}
-#ownPicture .bills text{font-size:21px}
+#ownPicture .bills text{font-size:21px}#ownPicture .bills .out{font-size:15px;font-weight:650;stroke:#fff;stroke-width:5px;paint-order:stroke}
 #ownResult{padding:4px 24px 22px;text-align:center}
 #ownResult .sums{font-size:33px;font-weight:800;letter-spacing:-.8px;color:var(--green)}
 #ownResult .sums small{font-size:18px;font-weight:650;color:var(--gray);letter-spacing:0}#ownResult .sums s{color:#b45a06;text-decoration-thickness:3px}
 #ownResult p{font-size:18px;font-weight:600;text-wrap:balance}
 #ownResult ul{list-style:none;padding:0;margin:8px 0 0;font-size:16px;color:var(--gray)}
 #ownResult details{margin-top:12px;font-size:16px;color:var(--gray)}#ownResult summary{cursor:pointer;color:#1447cc;font-weight:600;min-height:32px}
+#ownResult .alone{font-weight:500;color:var(--gray);margin-top:8px}
 #ownResult .most{color:var(--green);font-weight:650}#ownResult li{margin-top:3px;overflow-wrap:anywhere}#ownResult li b{color:var(--green);white-space:nowrap}
 #ownResult button,.note button{border:2px solid var(--blue);color:var(--blue);border-radius:12px;font-weight:700;padding:9px 16px;margin-top:10px}
 #ownResult button:hover{background:#edf2ff}.note button{border-color:var(--mint);color:var(--mint);display:block}
