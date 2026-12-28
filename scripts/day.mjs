@@ -341,7 +341,7 @@ export async function foundGroup(net, { bills, cash, limits = cash.map(() => 0),
   const agreed = days(Number((await patient(() => net.server.getLatestLedger())).closeTime))
   const { hash, ids } = await net.open(payer, account, firms,
     bills.map(b => ({ ...b, amount: BigInt(b.amount) * CENT, due: BigInt(agreed.start + b.due) })), dollar.id, permission, agreed)
-  await onStep('opened', { hash, tx: net.link(hash), ids, days: agreed })
+  await onStep('opened', { hash, tx: net.link(hash), ids, days: agreed, payer, keys: firms, asset: dollar.id })
   const failure = await ready
   if (failure) throw failure
   await Promise.all(firms.map((firm, i) => limits[i] && net.approve(firm, dollar.id, BigInt(limits[i]) * CENT)))
@@ -368,7 +368,9 @@ export async function liveDay(deployment, onStep, solve, readNative, { cash = 30
   const started = Date.now(), net = new Testnet(deployment), { DAY, clearing, length } = JANUARY
   const step = (name, data = {}) => onStep(name, { ...data, seconds: (Date.now() - started) / 1000 })
   const dollars = units => Number(units / UNIT)
+  const enough = cash >= 30 && limit >= 30, start = [cash, 0, 0]
   let ahead = 0 // the ledger's clock against ours, which may be wrong
+  let early = null
   const { group, payer, keys, dollar } = await foundGroup(net, {
     bills: CAFE.map(([debtor, creditor, amount, day]) => ({ debtor, creditor, amount: amount * 100, due: (day - 1) * DAY })),
     cash: [cash * 100, 0, 0], limits: [limit * 100, 10_000, 10_000], permission: 3600,
@@ -376,50 +378,57 @@ export async function liveDay(deployment, onStep, solve, readNative, { cash = 30
       ahead = now + 2 - Date.now() / 1000
       return { start: now + 10, first: now + 10 + (clearing - 1) * DAY, every: 30 * DAY, length }
     },
-    onStep: (name, data) => name === 'opened' && step('opened', { tx: data.tx, now: Date.now() / 1000 + ahead, start: data.days.start, first: data.days.first, day: DAY, length }),
+    onStep: (name, data) => {
+      if (name !== 'opened') return
+      step('opened', { tx: data.tx, now: Date.now() / 1000 + ahead, start: data.days.start, first: data.days.first, day: DAY, length })
+      // Somebody tries to clear the circle before the day. At once, so that a slow network does not make it the right day.
+      early = patient(() => net.server.getAccount(data.payer.publicKey()))
+        .then(account => net.send(data.payer, net.doomed(account, data.ids.slice(0, 3), data.keys, data.asset))).then(sent => ({ sent }), error => ({ error }))
+    },
   })
-
-  // On the way somebody tries to clear the circle before the day.
-  const early = await net.send(payer, net.doomed(await patient(() => net.server.getAccount(payer.publicKey())), group.ids.slice(0, 3), keys, group.asset))
-  const code = early.ok ? 0 : contractError(early.done)
-  if (code !== 18) throw Error('Expected a refusal before the day: ' + net.link(early.hash))
-  step('refused', { tx: net.link(early.hash), code, cash: await net.cash(keys, dollar.asset) })
+  const { sent: tooEarly, error } = await early
+  if (error) throw error
+  const code = tooEarly.ok ? 0 : contractError(tooEarly.done)
+  if (code !== 18) throw Error('Expected a refusal before the day: ' + net.link(tooEarly.hash))
+  step('refused', { tx: net.link(tooEarly.hash), code, cash: await net.cash(keys, dollar.asset, start) })
 
   // From here on it is only the program. Another copy of it may run somewhere and be
   // faster, so what the page shows is what the ledger says, not what we did ourselves.
-  let open = [], cleared = false, paid = false, unpaid = false
+  let open = [], cleared = false, paid = false, unpaid = false, short = false
   const report = async () => {
     open = (await net.invoices(group.ids)).map(i => dollars(i.open))
     if (!cleared && open.join() === '1000,980,970,500') return
-    const { events } = await patient(() => net.server.getEvents({ startLedger: early.done.ledger, filters: [{ type: 'contract', contractIds: [deployment.contract] }], limit: 1000 }))
-    const find = (name, mine) => events.findLast(e => readNative(e.topic[0]) === name && mine(readNative(e.topic[1])))?.txHash
+    const { events } = await patient(() => net.server.getEvents({ startLedger: tooEarly.done.ledger, filters: [{ type: 'contract', contractIds: [deployment.contract] }], limit: 1000 }))
+    const find = (name, mine) => events.findLast(e => readNative(e.topic[0]) === name && mine(readNative(e.topic[1])))
     const netted = find('netted', asset => asset === group.asset), last = find('paid', id => group.ids.includes(hex(id)))
     if (!cleared && netted) {
+      const off = dollars(readNative(netted.value).amount) // as the contract announced it
       cleared = true
-      step('cleared', { tx: net.link(netted), open: [30, 10, 0, 500] })
+      step('cleared', { tx: net.link(netted.txHash), open: [1000 - off, 980 - off, 970 - off, 500] })
     }
-    if (cleared && !paid && last && open.slice(0, 3).every(x => x === 0)) {
-      const purses = await net.cash(keys, dollar.asset)
+    if (cleared && !paid && enough && last && open.slice(0, 3).every(x => x === 0)) {
+      const purses = await net.cash(keys, dollar.asset, [cash - 30, 20, 10])
       paid = true
-      step('paid', { tx: net.link(last), open, cash: purses })
+      step('paid', { tx: net.link(last.txHash), open, cash: purses })
     }
-  }
-  // The program only asks and hears no. For a receipt the same payment is also sent once.
-  const refusal = async () => {
-    const sent = await net.send(payer, net.short(await patient(() => net.server.getAccount(payer.publicKey())), group.ids[0], keys, dollar))
-    const code = sent.ok ? 0 : contractError(sent.done)
-    if (code !== (limit < 30 ? 9 : 10)) throw Error('Expected a refused payment: ' + net.link(sent.hash))
-    open = (await net.invoices(group.ids)).map(i => dollars(i.open))
-    const purses = await net.cash(keys, dollar.asset)
-    unpaid = true
-    step('unpaid', { tx: net.link(sent.hash), code, open, cash: purses })
+    // The program only asks and hears no. For a receipt the same payment is also sent once. If
+    // the network fails just then, the next round tries again.
+    if (cleared && short && !unpaid) {
+      const sent = await net.send(payer, net.short(await patient(() => net.server.getAccount(payer.publicKey())), group.ids[0], keys, dollar))
+      const code = sent.ok ? 0 : contractError(sent.done)
+      if (code !== (limit < 30 ? 9 : 10)) throw Error('Expected a refused payment: ' + net.link(sent.hash))
+      open = (await net.invoices(group.ids)).map(i => dollars(i.open))
+      const purses = await net.cash(keys, dollar.asset, start)
+      unpaid = true
+      step('unpaid', { tx: net.link(sent.hash), code, open, cash: purses })
+    }
   }
   let trouble = null
   await robot(net, payer, async () => [group], solve, async (name, data) => {
     if (name === 'trouble') trouble = data.reason
+    if (name === 'unpaid') short = !enough // with enough money it was a passing trouble, the program tries again
     if (name === 'cleared' || name === 'paid') await report()
-    if (name === 'unpaid' && cleared && !unpaid) await refusal()
-  }, () => paid || unpaid || Date.now() - started > 150_000, 1000, report)
-  if (open.join() !== (cash < 30 || limit < 30 ? '30,10,0,500' : '0,0,0,500')) throw Error('The month did not end as planned: ' + (trouble ?? open))
+  }, () => paid || unpaid || Date.now() - started > 240_000, 1000, report)
+  if (!(enough ? paid : unpaid) || open.join() !== (enough ? '0,0,0,500' : '30,10,0,500')) throw Error('The month did not end as planned: ' + (trouble ?? open))
   return { open }
 }

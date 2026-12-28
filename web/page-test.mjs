@@ -209,12 +209,12 @@ test('the month: the calendar follows the ledger, and only a finished month is a
 })
 test('the month on the visitor’s terms: without money or permission the debt stays, and nothing else is accepted',async()=>{
   const tx='https://stellar.expert/explorer/testnet/tx/'+'e'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
-  for(const [cash,limit,why] of [[0,100,/Anna has \$0, the payment needs \$30/],[30,20,/allowed only \$20/],[30,0,/no permission/],[0,0,/no permission/]]){
+  for(const [cash,limit,why] of [[0,100,/Anna has \$0 in her wallet, but \$30 is due/],[30,20,/allowed only \$20/],[30,0,/no permission/],[0,0,/no permission/]]){
     const p=open(),purses=()=>[...p.$('monthPicture').innerHTML.matchAll(/>has (\$[\d,.]+)</g)].map(m=>m[1])
-    assert.match(p.$('monthForecast').innerHTML,/Nothing is left/)
+    assert.match(p.$('monthForecast').innerHTML,/three January invoices are settled\. The \$500 for summer stay open/)
     p.pick('monthChoose','cash',cash);p.pick('monthChoose','limit',limit)
     assert.match(p.$('monthForecast').innerHTML,why)
-    assert.match(p.$('monthForecast').innerHTML,/The debts of \$30 and \$10 stay on record/)
+    assert.match(p.$('monthForecast').innerHTML,/still owe Jessica \$30, and Jessica John \$10\. They can pay by hand on any day/)
     assert.deepEqual(purses(),['$'+cash,'$0','$0'])
     let end={open:[30,10,0,500],cash:[cash,0,0]},last='unpaid',asked
     p.IBITILive={month:async(step,solve,choice)=>{
@@ -226,7 +226,7 @@ test('the month on the visitor’s terms: without money or permission the debt s
     p.$('monthRun').onclick();await wait()
     assert.deepEqual({...asked},{cash,limit})
     assert.equal(p.month.state,'done')
-    assert.match(p.$('monthHead').textContent,/The rest stays a debt/)
+    assert.match(p.$('monthHead').textContent,/\$30 and \$10 are still owed/)
     assert.match(p.$('monthSteps').innerHTML,/Request rejected: /)
     assert.match(p.$('monthSteps').innerHTML,why)
     assert.deepEqual(purses(),['$'+cash,'$0','$0'])
@@ -242,7 +242,7 @@ test('due dates on the visitor’s terms: with Jessica’s permission the same r
   const p=open(),tx='https://stellar.expert/explorer/testnet/tx/'+'f'.repeat(64),wait=()=>new Promise(r=>setTimeout(r,80))
   p.pick('datesChoose','shift',200)
   let cash=[500,0],asked
-  p.IBITILive={rent:async(step,choice)=>{asked=choice;step('opened',{tx,seconds:1});step('agreed',{tx,seconds:2});step('netted',{tx,open:[0,0],cash,seconds:3})}}
+  p.IBITILive={rent:async(step,choice)=>{asked=choice;step('opened',{tx,seconds:1});step('agreed',{tx,cash:[500,0],seconds:2});step('netted',{tx,open:[0,0],cash,seconds:3})}}
   await p.$('datesRun').onclick()
   assert.deepEqual([{...asked},p.when.state],[{shift:200},'done'])
   assert.match(p.$('datesSteps').innerHTML,/both \$500 are cleared, no transfer/)
@@ -254,7 +254,7 @@ test('due dates on the visitor’s terms: with Jessica’s permission the same r
 })
 test('the comparison says what the calculation says',()=>{
   assert.deepEqual(everyOrder(cafe).map(x=>x.funds).sort((a,b)=>a-b),[1000,1000,1010,1970,1980,1980])
-  for(const [language,sums,rule] of [['#en',/\$2,950.*\$1,000.*\$30.*\$2,910.*\$40/s,/paid in full, one after another/],['#ru',/\$2\u00a0950.*\$1\u00a0000.*\$30.*\$2\u00a0910.*\$40/s,/целиком, по очереди, без дробления/]]){
+  for(const [language,sums,rule] of [['#en',/\$2,950.*\$1,000.*\$30.*\$2,910.*\$40/s,/one after another, each in full, with no part payments/],['#ru',/\$2\u00a0950.*\$1\u00a0000.*\$30.*\$2\u00a0910.*\$40/s,/по очереди, каждый целиком, без дробления/]]){
     assert.match(open(language).$('compareBody').innerHTML,sums)
     assert.match(html,rule)
   }
@@ -300,7 +300,7 @@ test('the live rounds end well, and a wrong answer is never shown as success',as
   let open_=[0,0,0]
   p.IBITILive={
     own:async(plan,step)=>{step('accounts',{seconds:1});step('opened',{tx,seconds:2});step('even',{tx,open:open_,seconds:3})},
-    rent:async step=>{step('opened',{tx,seconds:1});step('refused',{tx,code:14,seconds:2});step('paid',{tx,open:[0,500],seconds:3});step('rent',{tx,seconds:4})},
+    rent:async step=>{step('opened',{tx,seconds:1});step('refused',{tx,code:14,cash:[500,0],seconds:2});step('paid',{tx,open:[0,500],cash:[0,500],seconds:3});step('rent',{tx,cash:[0,0],seconds:4})},
     run:async step=>{step('accounts',{seconds:1});step('opened',{tx,open:[1000,980,970],seconds:2});step('netted',{tx,open:[30,10,0],seconds:3});step('paid',{tx,seconds:4});step('even',{tx,open:[0,0,0],seconds:5});step('refused',{tx,code:5,seconds:6})}
   }
   for(const id of ['live','ownRun','datesRun'])await p.$(id).onclick()

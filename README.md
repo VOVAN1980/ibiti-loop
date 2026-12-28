@@ -47,7 +47,7 @@ make every settlement independently verifiable.
 | Cleared through netting | $0 | $2,910 |
 | Transfers between participants | $2,950 | $40: $30 from Anna, then $10 of it from Jessica |
 
-The left column is the best of all six possible orders, with received money used again, no
+The first column of figures is the best of all six possible orders, with received money used again, no
 loans and no part payments: `node web/cash.mjs`. Part payments would change it. Network
 fees are separate. This is one example, not a promise for every group.
 
@@ -56,12 +56,16 @@ fees are separate. This is one example, not a promise for every group.
 | | What you do | What you see |
 |---|---|---|
 | 30 s | Open the [live page](https://vovan1980.github.io/ibiti-loop/), press "Run it live on Stellar" | every step with a receipt, the last one "Refused" with the reason |
-| 1 min | [The calendar](https://vovan1980.github.io/ibiti-loop/#en/month), choose Anna's funds and limit | with $30 everything is paid; with $0 the netting still works, the payment is refused, and the debts of $30 and $10 stay visible |
-| 25 s | [Due dates](https://vovan1980.github.io/ibiti-loop/#en/dates), without and with Jessica's permission | the same request: refused, then accepted |
+| 1 min each | [The calendar](https://vovan1980.github.io/ibiti-loop/#en/month), choose Anna's funds and limit | with $30 and a limit of $100 everything is paid; with $0 or a lower limit the netting still works, the payment is refused, and the debts of $30 and $10 stay visible |
+| 25 s each | [Due dates](https://vovan1980.github.io/ibiti-loop/#en/dates), without and with Jessica's permission | the same request: refused, then accepted |
 | 1 min | [30 businesses](https://vovan1980.github.io/ibiti-loop/network.html#en), a recorded run | $74,837 cleared in four transactions, each with its receipt |
-| 10 s | `npm --prefix scripts ci` | needed once for the commands below, Node.js 22.12 or newer |
+| up to 1 min | `npm --prefix scripts ci` | needed once for the commands below, Node.js 22.12 or newer |
 | 10 s | `node scripts/testnet.mjs ledger` | reads five recorded runs back from Stellar: "All five runs on Stellar match the README." |
 | 3 min | `node scripts/testnet.mjs auto` | new test firms; the scheduler nets and pays without a browser: "All eight cases ended as they should." |
+
+The first rows, on the page, take about five minutes; the last three are for the command line.
+Testnet is a public network and busy at times: if a command stops with an error of the network,
+run it again. `node scripts/serve.mjs` takes the next port if 4180 is busy.
 
 With Rust there is also `cargo test`: 2 to 3 minutes for the first build, then 8, 50 and 5 passed.
 
@@ -164,16 +168,17 @@ with each other, their past invoices without names, the result compared with how
 In the calendar the visitor decides what Anna has ($30 or $0) and how much the contract may
 pay for her by itself ($100, $20 or nothing). With John and Jessica the visitor decides
 whether she lets her money be netted with a debt due later. Nothing is topped up in secret:
-the page reads every wallet and every open invoice back from Stellar and stops if a sum is
-not what was chosen. Recorded with `node scripts/testnet.mjs terms`, one minute:
+the page reads the wallets back from Stellar before the netting and at the end, and the open
+invoices after every payment, and stops if a sum is not what was chosen. Recorded with
+`node scripts/testnet.mjs terms`, a bit over a minute:
 
 | Choice | Starting funds | Netting | Payment on the day after | Left |
 |---|---|---|---|---|
-| As planned: limit $100 | Anna $30 | $2,910 [d5449ec4](https://vovan1980.github.io/ibiti-loop/receipt.html#en/d5449ec4d0cb5ca9e586107ffbf8a380390e2f5ff1ac7c158e8aca4e8f7b1e4d) | $30 and $10 paid [9cb97701](https://vovan1980.github.io/ibiti-loop/receipt.html#en/9cb977012d4cbc7f2866ef4525006799093c82eb2ec473fc88d321baf97a6cdb) | $0 |
-| Anna has no money | $0 | $2,910 [5a8db7d5](https://vovan1980.github.io/ibiti-loop/receipt.html#en/5a8db7d509f5f3bba10f9c497a7c7e4b6b836de7257994829d6d88842f4c9496) | **refused**, not enough funds [5ba01002](https://vovan1980.github.io/ibiti-loop/receipt.html#en/5ba010024e3f23261334f4ee84e13312f130fd29c6c29f275b1265ed5ce09a15) | $30 and $10 stay debts |
-| Anna allows only $20 | Anna $30 | $2,910 [9e60c788](https://vovan1980.github.io/ibiti-loop/receipt.html#en/9e60c788635f2d9c7eb6d406eaf1a4d387f621dc290d02be4ad06659f9b77bc1) | **refused**, above the limit [457d025f](https://vovan1980.github.io/ibiti-loop/receipt.html#en/457d025fedbbb6b94670b1df3eae0b787f595e7dcf2c7e585ad5f4f4cf153db9) | $30 and $10 stay debts, Anna keeps her $30 |
-| Anna allows nothing | Anna $30 | $2,910 [b6b1c128](https://vovan1980.github.io/ibiti-loop/receipt.html#en/b6b1c128296d2ed8759be80be0d5ea1d2777b1047ba7ee5f6e95ef5b3eb82a25) | **refused**, no permission [438f1e9e](https://vovan1980.github.io/ibiti-loop/receipt.html#en/438f1e9e320ec7ba94f853818bbf3932eacf69f16e11d337d652405d2e11f6a3) | $30 and $10 stay debts, Anna keeps her $30 |
-| Jessica accepts a debt due up to 200 days later [c6d31d69](https://vovan1980.github.io/ibiti-loop/receipt.html#en/c6d31d698a63a732a1e9f20929d6be395cefa8bf61bbc10a49f9e1d114a18436) | John $500 | both $500 [82be9904](https://vovan1980.github.io/ibiti-loop/receipt.html#en/82be990437a7af6ed8333fe6109d7fa2ad10d4cf5602878164f3f17e64336400) | none | $0; John keeps his $500 |
+| As planned: limit $100 | Anna $30 | $2,910 [51014152](https://vovan1980.github.io/ibiti-loop/receipt.html#en/51014152dd4c2706b5d5eac62b760bbe9021c365ae475975184396bcf4b2ec32) | $30 and $10 paid [bb041e8c](https://vovan1980.github.io/ibiti-loop/receipt.html#en/bb041e8c4f0c607f88f2589a226e68eb424dacc07d1f2969aa7f6c44491a9e65) | $0 |
+| Anna has no money | $0 | $2,910 [e7e554fe](https://vovan1980.github.io/ibiti-loop/receipt.html#en/e7e554fe1aee2fb0da269d86aeb2d93ab92a50ade85db7dfce59399228fa5329) | **refused**, not enough funds [92842d03](https://vovan1980.github.io/ibiti-loop/receipt.html#en/92842d03c86b1733464377589d0be11b6625cd4bec7699fdf18b0416f6208b1e) | $30 and $10 stay debts |
+| Anna allows only $20 | Anna $30 | $2,910 [83c49040](https://vovan1980.github.io/ibiti-loop/receipt.html#en/83c49040bd938a1ae730d51f8a5b25cb5fab5884a5a308bb2e4c97d372eddfe5) | **refused**, above the limit [5c62f283](https://vovan1980.github.io/ibiti-loop/receipt.html#en/5c62f283199c8983305eb7a6530433737c7d5bd17d391ba8cd6f5a48a7a9803a) | $30 and $10 stay debts, Anna keeps her $30 |
+| Anna allows nothing | Anna $30 | $2,910 [a0be3ca9](https://vovan1980.github.io/ibiti-loop/receipt.html#en/a0be3ca9b5a576ef458c2abe797ef247154deb6bb0aab8ef80f4643878772826) | **refused**, no permission [ce36eba3](https://vovan1980.github.io/ibiti-loop/receipt.html#en/ce36eba3b893754e81fe95200b65428d787a1a61934b99f350f35a52f51e381f) | $30 and $10 stay debts, Anna keeps her $30 |
+| Jessica accepts a debt due up to 200 days later [6578d3b6](https://vovan1980.github.io/ibiti-loop/receipt.html#en/6578d3b67fd0ad8637eb1fb4fba8115dc26f001100879f36a7e18df90847890c) | John $500 | both $500 [e5d351d4](https://vovan1980.github.io/ibiti-loop/receipt.html#en/e5d351d4b727247af25381927b0a99f22ef87bf458c5f58db088e949e234a1bc) | none | $0; John keeps his $500 |
 
 The debts that stay can be paid on any day.
 
@@ -208,8 +213,8 @@ of all earlier runs. Many of their wallets are empty on purpose, so it prints "c
 debt stays" for them. That is the right answer, not a fault. `--seconds 120` stops it after two
 minutes, once the round it is in has ended.
 
-These cases use other test firms and other sums than Anna's story: a circle of $300, $39 and
-$50, so $117 is netted and $272 paid afterwards.
+These cases use other test firms and other sums than Anna's story: invoices of $300, $39 and
+$50. In the first case $117 is netted and $272 paid afterwards.
 
 | Case | What happened | Receipt |
 |---|---|---|

@@ -255,8 +255,8 @@ const dateSteps=()=>when.shift?['opened','agreed','netted']:['opened','refused',
 const dateText={
 opened:[['John owes Jessica $500 today','Джон должен Джессике $500 сегодня'],['And in summer she has to give him $500.','А летом она обязана отдать ему $500.']],
 refused:[['John: “Nobody pays anybody!”','Джон: «Никто никому не платит!»'],['Refused! He has to pay today.','Отказано! Платить надо сегодня.'],['Will it work?','Получится?']],
-agreed:[['Jessica allows netting with a debt due up to 200 days later','Джессика разрешает зачёт с долгом, срок которого до 200 дней позже'],['She signs it herself, and it is recorded on Stellar.','Она подписывает это сама, и согласие записано в Stellar.']],
-netted:[['John asks for the same netting again','Джон просит о том же взаимозачёте'],['The contract accepts it: both $500 are cleared, no transfer. In summer Jessica owes nothing, but she got no money for the rent today.','Контракт принял запрос: оба долга по $500 погашены, перевода нет. Летом Джессика ничего не должна, но и денег на аренду сегодня не получила.'],['Will the contract let it through now?','Пропустит ли его контракт теперь?']],
+agreed:[['Jessica agrees: today’s debt may be netted with one due up to 200 days later','Джессика согласна зачесть сегодняшний долг с тем, что надо отдать позже, но не более чем на 200 дней'],['She signs it herself, and it is recorded on Stellar.','Она подписывает это сама, и согласие записано в Stellar.']],
+netted:[['John asks to net the two debts','Джон просит зачесть эти два долга'],['The contract accepts it: both $500 are cleared, no transfer. In summer Jessica owes nothing, but she got no money for the rent today.','Контракт принял запрос: оба долга по $500 погашены, перевода нет. Летом Джессика ничего не должна, но и денег на аренду сегодня не получила.'],['Jessica has agreed. Will the contract let it through?','Джессика согласна. Пропустит ли контракт?']],
 paid:[['John gives Jessica the $500','Джон отдаёт Джессике $500'],['Now she has money for the rent.','Теперь ей есть чем платить за аренду.'],['His trick did not work: he still owes it today.','Хитрость не прошла, он всё ещё должен сегодня.']],
 rent:[['Jessica pays her rent, $500','Джессика платит за аренду $500'],['In time! And in summer she has to give John his $500.','Успела! А летом она обязана отдать Джону его $500.'],['Will she make it today?','Успеет ли она сегодня?']]
 }
@@ -266,7 +266,7 @@ opened:['Now John tries to get out of it…','Сейчас Джон попроб
 refused:['No luck! He still owes her $500 today.','Не вышло! Он по-прежнему должен ей $500 сегодня.'],
 paid:['John gave Jessica the $500. Now she can pay her rent.','Джон отдал Джессике $500. Теперь она может заплатить за аренду.'],
 agreed:['It is her decision. Now the contract may net today’s debt with the one of summer.','Это её решение. Теперь контракт может зачесть сегодняшний долг с летним.'],
-netted:['Both debts are cleared. John keeps his $500, and Jessica has to find the rent elsewhere. That is why the rule asks her first.','Оба долга погашены. $500 остались у Джона, а деньги на аренду Джессике придётся искать. Поэтому правило сначала спрашивает её.'],
+netted:['Both debts are cleared. John keeps his $500, and Jessica has to find the rent money elsewhere. That is why this is possible only with her consent.','Оба долга погашены. $500 остались у Джона, а деньги на аренду Джессике придётся искать в другом месте. Поэтому без её согласия так сделать нельзя.'],
 rent:['The rent is paid. And in summer Jessica has to give John his $500.','Аренда оплачена. А летом Джессика обязана отдать Джону его $500.']
 }
 // Money in the pockets of John and Jessica.
@@ -292,8 +292,8 @@ function drawDates(){
   $('datesHead').textContent=done&&when.shift?tr('Netted, because Jessica allowed it','Зачтено, потому что Джессика разрешила'):done?tr('Jessica made it in time','Джессика успела'):busy?tr('Happening right now','Происходит прямо сейчас'):tr('Will John get his way?','Получится ли у Джона?')
   $('datesRun').disabled=busy
   $('datesRun').textContent=busy?tr('Running on Stellar…','Идёт в сети Stellar…'):done?tr('Run it again','Запустить ещё раз'):tr('Try it live on Stellar','Проверить вживую в Stellar')
-  $('datesNote').innerHTML=done&&when.shift?tr('Done in '+when.seconds+' seconds. The same request was refused without her permission: choose “No” and compare.','Готово за '+when.seconds+' с. Без её разрешения такой же запрос отклонён: выберите «Нет» и сравните.'):done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>.'):tr('Free. No wallet. About 25 seconds. Test money.','Бесплатно. Без кошелька. Около 25 секунд. Деньги тестовые.')
-  $('datesChoose').innerHTML=choice(tr('Jessica allows netting with a later debt','Джессика разрешает зачёт с более поздним долгом'),'shift',[[0,tr('No','Нет')],[200,tr('Yes, up to 200 days','Да, до 200 дней')]],when.shift,busy)
+  $('datesNote').innerHTML=done&&when.shift?tr('Done in '+when.seconds+' seconds. Without her permission the contract refuses the same request: choose “No”, run it and compare.','Готово за '+when.seconds+' с. Без её разрешения контракт отклоняет такой же запрос: выберите «Нет», запустите и сравните.'):done?tr('Done in '+when.seconds+' seconds. The second receipt says <b>Refused</b>.','Готово за '+when.seconds+' с. На втором чеке написано <b>Отказано</b>.'):tr('Free. No wallet. About 25 seconds. Test money.','Бесплатно. Без кошелька. Около 25 секунд. Деньги тестовые.')
+  $('datesChoose').innerHTML=choice(tr('Does Jessica agree to net today’s debt with the one due in summer?','Согласна ли Джессика зачесть сегодняшний долг с летним?'),'shift',[[0,tr('No','Нет')],[200,tr('Yes, up to 200 days later','Да, до 200 дней позже')]],when.shift,busy)
   $('datesSteps').innerHTML=stepList(dateSteps(),dateText,when)
   $('datesProblem').hidden=when.state!=='failed'
   $('datesProblem').innerHTML=when.state==='failed'?tr(...silent)+receipt(proof.early,tr('Our recorded refusal','Наш записанный отказ')):''
@@ -324,7 +324,8 @@ $('datesRun').onclick=async()=>{
     await loadLive()
     await IBITILive.rent((name,data)=>{
       if(name==='refused'&&data.code!==14)throw Error('Unexpected rejection code '+data.code)
-      if(name==='paid'&&data.open.join()!=='0,500'||name==='netted'&&(data.open.join()!=='0,0'||data.cash.join()!=='500,0'))throw Error('Unexpected balances '+data.open)
+      const open={paid:'0,500',netted:'0,0'}[name],cash=name==='opened'?'':(datePurses[name]??[500,0]).join()
+      if(open&&data.open.join()!==open||cash&&data.cash.join()!==cash)throw Error('Unexpected balances '+data.open)
       when.steps[name]=data
       when.seconds=Math.round(data.seconds)
       dateFlight(name)

@@ -10,7 +10,7 @@ All commands start in the root of the repository. No secrets, no environment var
 4. Anna's story on Testnet, 30 seconds: `node scripts/testnet.mjs live`.
 5. The agreed day, cleared and paid by a program of its own, eight cases, 3 minutes:
    `node scripts/testnet.mjs auto`. It ends with "All eight cases ended as they should."
-6. The choices a visitor has on the page, five at once, 1 minute: `node scripts/testnet.mjs terms`.
+6. The choices a visitor has on the page, five at once, a bit over a minute: `node scripts/testnet.mjs terms`.
    It ends with "All five choices ended as they should."
 7. More runs: `many` (104 firms, the program stopped and started again), `group` (circles and
    leftovers in one transaction), `early` (the rule about due dates).

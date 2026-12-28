@@ -339,9 +339,17 @@ export class Testnet {
     await this.must(issuer, tx)
   }
 
-  /** What each firm has in its wallet, in whole dollars, as the ledger has it. */
-  async cash(firms, asset) {
-    return Promise.all(firms.map(async f => Number(BigInt((await patient(() => this.server.getTrustline(f.publicKey(), asset))).balance) / UNIT)))
+  /**
+   * What each firm has in its wallet, in whole dollars, as the ledger has it. A server may
+   * be a moment behind: if it is not `expected`, it is asked again for some seconds. The
+   * answer is always the one of the ledger, also if it stays different.
+   */
+  async cash(firms, asset, expected) {
+    for (let attempt = 1; ; attempt++) {
+      const purses = await Promise.all(firms.map(async f => Number(BigInt((await patient(() => this.server.getTrustline(f.publicKey(), asset))).balance) / UNIT)))
+      if (attempt === 8 || purses.join() === expected.join()) return purses
+      await sleep(1000)
+    }
   }
 
   /** The debtor pays an invoice, or what is left of it, in the demo dollar. */
@@ -528,15 +536,18 @@ export async function rent(deployment, onStep = () => {}, { shift = 0 } = {}) {
     { debtor: 1, creditor: 0, amount, due: BigInt(now + 180 * day) },
   ], dollar.id)
   step('opened', { tx: net.link(hash) })
+  const purses = async expected => {
+    const failure = await ready
+    if (failure) throw failure
+    return net.cash([john, jessica], dollar.asset, expected)
+  }
 
   if (shift) {
     const hers = await patient(() => net.server.getAccount(jessica.publicKey()))
     const agreed = await net.must(jessica, await net.prepare(hers, net.allow(jessica, dollar.id, shift)))
-    step('agreed', { tx: net.link(agreed.hash) })
+    step('agreed', { tx: net.link(agreed.hash), cash: await purses([500, 0]) })
     const netted = await net.must(payer, await net.prepare(account, net.settle(ids)))
-    const failure = await ready
-    if (failure) throw failure
-    const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT)), cash = await net.cash([john, jessica], dollar.asset)
+    const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT)), cash = await purses([500, 0])
     step('netted', { tx: net.link(netted.hash), open, cash })
     return { ids, open, cash }
   }
@@ -544,17 +555,15 @@ export async function rent(deployment, onStep = () => {}, { shift = 0 } = {}) {
   const refused = await net.send(payer, net.doomed(account, ids, [john, jessica], dollar.id))
   const code = refused.ok ? 0 : contractError(refused.done)
   if (code !== 14) throw Error('Expected a refusal for the dates: ' + net.link(refused.hash))
-  step('refused', { tx: net.link(refused.hash), code })
+  step('refused', { tx: net.link(refused.hash), code, cash: await purses([500, 0]) })
 
-  const failure = await ready
-  if (failure) throw failure
   const paid = await net.pay(john, ids[0], amount)
   const open = (await net.openAmounts(account, ids)).map(x => Number(x / UNIT))
-  step('paid', { tx: net.link(paid.hash), open })
+  step('paid', { tx: net.link(paid.hash), open, cash: await purses([0, 500]) })
 
   const hers = await patient(() => net.server.getAccount(jessica.publicKey()))
   const done = await net.must(jessica, net.build(hers, Operation.payment({ asset: dollar.asset, amount: '500', destination: landlord.publicKey() })))
-  step('rent', { tx: net.link(done.hash) })
+  step('rent', { tx: net.link(done.hash), cash: await purses([0, 0]) })
   return { ids, open, code }
 }
 

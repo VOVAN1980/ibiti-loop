@@ -632,7 +632,7 @@ async function terms() {
   const shift = async () => {
     const steps = {}
     await rent(deployment, (step, data) => { steps[step] = data }, { shift: 200 })
-    expect('shift', [steps.netted.open, steps.netted.cash], [[0, 0], [500, 0]])
+    expect('shift', [steps.agreed.cash, steps.netted.open, steps.netted.cash], [[500, 0], [0, 0], [500, 0]])
     found.shiftAllowed = { shiftDays: 200, opened: steps.opened.tx, agreed: steps.agreed.tx, netted: steps.netted.tx, open: [0, 0], cash: [500, 0] }
     say(`shiftAllowed: Jessica accepts a debt due up to 200 days later, both $500 netted. ${steps.netted.tx}`)
   }
@@ -708,4 +708,10 @@ const commands = { ledger, download, renew, deploy, round, finish: finisher, gro
 const command = commands[process.argv[2]]
 if (!command) throw Error('use one of: ' + Object.keys(commands).join(', '))
 if (process.argv[2] !== 'deploy') loop = new Contract(load('deployments/testnet.json').contract)
-await command()
+try {
+  await command()
+} catch (error) {
+  console.error('Stopped: ' + error.message)
+  console.error('Testnet is a public network and busy at times. If this looks like the network, please run the command again.')
+  process.exit(1)
+}
