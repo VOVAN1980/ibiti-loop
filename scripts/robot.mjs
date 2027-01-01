@@ -97,6 +97,7 @@ remember()
 await robot(net, key, mine, solve, tell, () => Date.now() > end, 3000, remember)
 
 // Who still owes whom, how much, until when.
+if (!only) console.log('Time is up. Writing down who still owes whom in every group, this takes two to three minutes')
 for (const group of await mine()) {
   const { bills } = await look(net, group)
   if (!only && bills.every(b => b.open === 0n)) continue

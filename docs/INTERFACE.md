@@ -54,8 +54,26 @@ ones not yet due, and netting is final. Two safe habits follow:
 - Before paying outside the contract, the debtor calls `revoke`, and `allow`
   again once the creditor has recorded the `write_off`. `pay` does not need this.
 - A disputed invoice cannot be written off either. To correct one, the debtor
-  calls `revoke`, then `lift_dispute`; the creditor calls `write_off`; then the
-  debtor calls `allow` again.
+  calls `revoke`; whoever froze it calls `lift_dispute`; the creditor calls
+  `write_off`; then the debtor calls `allow` again.
+
+What the views return:
+
+- `Invoice { creditor, debtor, asset, amount: i128, open: i128, due: u64, doc_hash: BytesN<32>, status, since: u64, disputed_by: Option<Address> }`:
+  `amount` never changes, `open` is what is still owed
+- `Consent { max_shift: u64, expires_at: u64, schedule: Schedule, since: u64 }`
+- `Position { receivable: i128, payable: i128 }`: totals of one firm in one asset
+
+Events: `proposed`, `accepted`, `withdrawn`, `disputed`, `dispute_lifted`, `consent_set`,
+`consent_revoked`, `netted`, `paid`, `written_off`. Their fields are in
+`contracts/loop/src/events.rs`.
+
+Helper `open(registry, asset, expires_at: u64, schedule: Schedule, firms: Vec<Address>, bills: Vec<Bill>)`,
+`Bill { debtor: u32, creditor: u32, amount: i128, due: u64, doc_hash: BytesN<32> }`, where
+`debtor` and `creditor` are positions in `firms`: calls `allow_on` for every firm, then
+`propose` and `accept` for every bill, and returns the invoice ids. Every firm signs once.
+All or nothing. A position outside `firms` fails with error 1, UnknownFirm. The new
+permission has `max_shift` 0 and replaces the one a firm gave before in that asset.
 
 Helper `finish(registry, loops: Vec<Netting>, payments: Vec<Payment>)`,
 `Netting { ids, amount }`, `Payment { debtor, id, amount }`: calls `settle_batch`,
@@ -145,7 +163,7 @@ to `target/loop-check/`; `node check/check.mjs target/loop-check/cafe.json`.
 
 The first three are one transaction each. `check.mjs` accepts the ledger state
 of all four. 74,837 is the mathematical maximum for `network30` without creating new debts.
-Its due dates were moved back 20 days for the run, so that all were due.
+All its invoices were already due.
 CPU is what the transaction reserved. The networks of 30 are synthetic.
 
 Evidence in `deployments/runs/`, in `cafe.json` where no other file is named:

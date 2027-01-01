@@ -24,7 +24,7 @@ tryTitle:['Try it yourself: Anna’s test wallet','Попробуйте сами
 tryLead:['You are Anna. Press Start, then confirm three steps and watch the picture.','Вы Анна. Нажмите «Начать», подтвердите три шага и смотрите на картинку.'],
 tryNote:['Demo wallet interface. Signatures and transactions are executed on Stellar Testnet.','Демонстрационный интерфейс кошелька. Подписи и транзакции выполняются в Stellar Testnet.'],
 ownTitle:['Try it with your own invoices','Попробуйте на своих счетах'],
-ownLead:['Each line is one invoice: who owes, to whom, how much. The system calculates netting and the funds each participant needs to pay the remainder.','Каждая строка это один счёт: кто должен, кому и сколько. Система рассчитает взаимозачёт и средства, необходимые каждому участнику для оплаты остатка.'],
+ownLead:['Each line is one invoice: who owes, to whom, how much. Type them in or paste three columns from a spreadsheet. The system calculates netting and the funds each participant needs to pay the remainder.','Каждая строка это один счёт: кто должен, кому и сколько. Введите счета или вставьте три столбца из таблицы. Система рассчитает взаимозачёт и средства, необходимые каждому участнику для оплаты остатка.'],
 ownFrom:['Who owes','Кто должен'],
 ownTo:['To whom','Кому'],
 ownSum:['How much','Сколько'],

@@ -2,7 +2,7 @@ name: Page
 on:
   push:
     branches: [main]
-    paths: ['web/index.html', 'web/network.html', 'web/receipt.html', 'web/live.js', '.github/workflows/pages.yml']
+    paths: ['web/index.html', 'web/network.html', 'web/receipt.html', 'web/live.js', 'web/THIRD-PARTY.txt', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && cp web/index.html web/network.html web/receipt.html web/live.js site/
+      - run: mkdir site && cp web/index.html web/network.html web/receipt.html web/live.js web/THIRD-PARTY.txt site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -1,5 +1,5 @@
 {
- "note": "Answers of https://soroban-testnet.stellar.org (getTransaction, xdrFormat json), saved 2026-12-28",
+ "note": "Answers of https://soroban-testnet.stellar.org (getTransaction, xdrFormat json), saved 2027-01-01",
  "answers": {
   "f822e0e63090f6ebb1af6cc437970358d59eab4c0e3bbfa1fdf0da06dd5ee98a": {
    "ledger": 6477204,
@@ -763,6 +763,308 @@
     {
      "amount": 66,
      "bills": 13
+    }
+   ]
+  },
+  "5a208c082a932c10fba98ddb5904a79bfd0517bd16ba3404483c77c8845657e8": {
+   "ledger": 6476230,
+   "at": "2026-12-27T20:53:30.000Z",
+   "off": []
+  },
+  "57632c7b88dd4cec2b64666ef41a76a6ce23d1fde8b5a7464dfa2a20c2353a5e": {
+   "ledger": 6476231,
+   "at": "2026-12-27T20:53:35.000Z",
+   "off": []
+  },
+  "4d3b9ac4dc039087e16e705ab4d36837c728d19ea48a6f5439c394555ef77e46": {
+   "ledger": 6476225,
+   "at": "2026-12-27T20:53:05.000Z",
+   "off": [
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    },
+    {
+     "amount": 1000,
+     "bills": 3
+    }
+   ]
+  },
+  "4a7c3c41bba11a597441da83c05938b08fe0599d3a09a217fdb1c2201bb3ecfd": {
+   "ledger": 6476229,
+   "at": "2026-12-27T20:53:25.000Z",
+   "off": [
+    {
+     "amount": 1459,
+     "bills": 5
+    },
+    {
+     "amount": 1032,
+     "bills": 7
+    },
+    {
+     "amount": 888,
+     "bills": 7
+    },
+    {
+     "amount": 668,
+     "bills": 9
+    },
+    {
+     "amount": 508,
+     "bills": 13
+    },
+    {
+     "amount": 795,
+     "bills": 10
+    },
+    {
+     "amount": 755,
+     "bills": 4
+    },
+    {
+     "amount": 347,
+     "bills": 7
+    },
+    {
+     "amount": 795,
+     "bills": 3
+    },
+    {
+     "amount": 449,
+     "bills": 7
+    },
+    {
+     "amount": 344,
+     "bills": 6
+    }
+   ]
+  },
+  "9de88407f4e730b3fc17021a43dc712514883ad9c88b58dae124cee82695c2bc": {
+   "ledger": 6476230,
+   "at": "2026-12-27T20:53:30.000Z",
+   "off": [
+    {
+     "amount": 216,
+     "bills": 9
+    },
+    {
+     "amount": 803,
+     "bills": 2
+    },
+    {
+     "amount": 258,
+     "bills": 6
+    },
+    {
+     "amount": 270,
+     "bills": 5
+    },
+    {
+     "amount": 249,
+     "bills": 4
+    },
+    {
+     "amount": 96,
+     "bills": 8
+    },
+    {
+     "amount": 224,
+     "bills": 3
+    },
+    {
+     "amount": 126,
+     "bills": 14
+    },
+    {
+     "amount": 248,
+     "bills": 5
+    },
+    {
+     "amount": 119,
+     "bills": 16
+    },
+    {
+     "amount": 73,
+     "bills": 9
+    }
+   ]
+  },
+  "e8fc39177d92331ab1423b141caa76373c264ad230c999c6cb787ca7beb2a7b1": {
+   "ledger": 6476231,
+   "at": "2026-12-27T20:53:35.000Z",
+   "off": [
+    {
+     "amount": 92,
+     "bills": 7
+    },
+    {
+     "amount": 44,
+     "bills": 8
+    },
+    {
+     "amount": 63,
+     "bills": 5
+    },
+    {
+     "amount": 26,
+     "bills": 11
+    },
+    {
+     "amount": 12,
+     "bills": 11
+    },
+    {
+     "amount": 12,
+     "bills": 3
+    },
+    {
+     "amount": 5,
+     "bills": 7
+    },
+    {
+     "amount": 28,
+     "bills": 8
+    },
+    {
+     "amount": 4,
+     "bills": 5
+    },
+    {
+     "amount": 3,
+     "bills": 7
+    },
+    {
+     "amount": 2,
+     "bills": 7
+    }
+   ]
+  },
+  "77e03128abe4b3deaf0f3aacd871adb97c9e6daf5ab8b8d0d759cfce3014471b": {
+   "ledger": 6476232,
+   "at": "2026-12-27T20:53:40.000Z",
+   "off": [
+    {
+     "amount": 57,
+     "bills": 2
+    },
+    {
+     "amount": 1,
+     "bills": 8
+    },
+    {
+     "amount": 11,
+     "bills": 6
+    },
+    {
+     "amount": 270,
+     "bills": 6
+    },
+    {
+     "amount": 230,
+     "bills": 7
+    },
+    {
+     "amount": 41,
+     "bills": 9
+    },
+    {
+     "amount": 12,
+     "bills": 2
+    },
+    {
+     "amount": 27,
+     "bills": 5
+    },
+    {
+     "amount": 7,
+     "bills": 3
+    }
+   ]
+  },
+  "a0adfadb721cfd623d900e3ec4dea965f544ddbc8ebe587ddf6b78dc1421b71a": {
+   "ledger": 6476177,
+   "at": "2026-12-27T20:49:05.000Z",
+   "off": []
+  },
+  "8dcb6ed34b1623cd7bb9549b18722084de63e89a74ad130e2f60a0f575d26388": {
+   "ledger": 6476178,
+   "at": "2026-12-27T20:49:10.000Z",
+   "off": [
+    {
+     "amount": 970,
+     "bills": 3
+    }
+   ]
+  },
+  "a57e09a5ca9f6cc412c7a39b11534204a0d4d43af46471c204c8445eb4827405": {
+   "ledger": 6476179,
+   "at": "2026-12-27T20:49:15.000Z",
+   "off": []
+  },
+  "2ae3fd5555ad64c9c8c24cadb08cfd9f10eac3438eda404430218472905b2ad6": {
+   "ledger": 6476180,
+   "at": "2026-12-27T20:49:20.000Z",
+   "off": []
+  },
+  "610ef148b53fa85af8b60a83ab5e2e0f9921e4840f1deb2cb16ff8033088f64f": {
+   "ledger": 6476181,
+   "at": "2026-12-27T20:49:25.000Z",
+   "refused": 5,
+   "said": [
+    {
+     "ext": "v0",
+     "contract_id": "CANAKW42COOGZVI2PCN6W5JPB777ANZLVM26557UNWIVXQCXGA66VJ5G",
+     "type": "diagnostic",
+     "body": {
+      "v0": {
+       "topics": [
+        {
+         "symbol": "error"
+        },
+        {
+         "error": {
+          "contract": 5
+         }
+        }
+       ],
+       "data": {
+        "string": "escalating Ok(ScErrorType::Contract) frame-exit to Err"
+       }
+      }
+     }
     }
    ]
   }

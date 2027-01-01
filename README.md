@@ -31,7 +31,8 @@ needed to settle the same obligations. Stellar: businesses whose invoices and pa
 processed on its network.
 
 **Two terms.** *Netting* (also: clearing): every invoice in a cycle of obligations is reduced by the same
-amount, and no funds move between participants. It happens only on the agreed day. *Payment*:
+amount, and no funds move between participants. If the firms agreed on
+clearing days, it happens only on those days. *Payment*:
 funds move from the debtor's wallet to the creditor's. It is possible on any day, also earlier.
 
 **Why Stellar?** Stellar maintains a shared, verifiable record of confirmed invoices. Soroban
@@ -124,7 +125,8 @@ on Testnet:
 
 Each link opens a receipt in plain words: "Successful" or "Refused", and how much
 money moved. Your browser reads it from Stellar's own server, not from us, and the
-receipt links to three independent explorers.
+receipt links to three independent explorers. Stellar's server forgets the reason and the netted
+amount after a week; then the receipt shows our saved copy of its answer and says so.
 
 The story and the firms are invented, the document hashes are random, and the
 dollars are our own test token. The transactions are real. Built for Stellar
@@ -210,8 +212,13 @@ node scripts/robot.mjs --only C...      # serves one group, named by its token, 
 
 Without `--only` the program serves every group on the contract. There it meets the test groups
 of all earlier runs. Many of their wallets are empty on purpose, so it prints "cannot pay, the
-debt stays" for them. That is the right answer, not a fault. `--seconds 120` stops it after two
-minutes, once the round it is in has ended.
+debt stays" for them. That is the right answer, not a fault. `--seconds 120` stops the work after
+two minutes; then it writes down who still owes whom in every group, which takes another two
+to three minutes.
+
+The contract is shared. If another copy without `--only` is running, here or elsewhere, it may
+clear a test circle first, and `auto` or `many` can then stop with a mismatch. Stop your copy
+and run the command again.
 
 These cases use other test firms and other sums than Anna's story: invoices of $300, $39 and
 $50. In the first case $117 is netted and $272 paid afterwards.
@@ -243,7 +250,9 @@ into one transaction than Stellar allows. One circle can have at most 32 bills, 
 limit of the contract. The biggest run on Testnet so far is this one with 104 firms.
 
 **Not there yet:** a server that runs the program round the clock, a screen where firms
-join a group, real money, accounting software. It is a tested, automated prototype.
+join a group, real money, accounting software. The scheduler nets only bills that are already
+due; it does not yet use a permission for later due dates, which the contract and the due-dates
+demo do. It is a tested, automated prototype.
 
 ## What is new here
 
@@ -276,7 +285,8 @@ netting on Stellar; we have not compared them. Cycles Protocol works on it outsi
    Test: `anyone_can_settle_without_a_single_signature`.
 3. **Netting first, money second.** Each firm sets its own clearing days, an end date and a
    limit. The contract takes a payment only when a whole clearing day has passed with the bill
-   and the permission in place, so every debt first has its chance to go away without money.
+   and the permission in place, so a debt already due when that day begins first
+   has its chance to go away without money.
    We found this in none of the six. The payment itself uses the ordinary allowance of a
    Stellar token.
 
@@ -345,7 +355,7 @@ flowchart LR
 Transfers between participants for netting: $0 in every row. The remaining balance is still payable by each firm. In the last row the $74,837
 cleared is the mathematical maximum for reducing existing invoices without
 creating new debts. The networks are synthetic, and all their invoices were
-already due; for the uneven network the due dates were moved back 20 days.
+already due.
 
 Registering permissions and invoices costs more than netting them, mostly rent
 for half a year of storage: about 0.89 XLM in total for the café, 17.9 XLM for
@@ -466,7 +476,7 @@ deployments` brings ours back.
 | `contracts/round` | optional helper: a group signs up with one signature each |
 | `contracts/finish` | optional helper: circles cleared and the rest paid in one transaction |
 | `scripts` | the program of the clearing day (`robot.mjs`, `day.mjs`), Testnet deployment and runs, the live rounds of the page |
-| `web` | the pages, the solver, recorded results; `web/live.js` is a generated bundle with the Stellar JavaScript SDK |
+| `web` | the pages, the solver, recorded results; `web/live.js` is a generated bundle with the Stellar JavaScript SDK, the licences of the libraries in it are in `web/THIRD-PARTY.txt` |
 | `check` | the independent checker and the planted bugs |
 | `docs/INTERFACE.md` | functions, errors and data formats |
 
